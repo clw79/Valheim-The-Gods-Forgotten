@@ -6,7 +6,7 @@
   -->
   <PropertyGroup>
     <ValheimDir Condition="'$(ValheimDir)' == ''">F:\Steam\steamapps\common\Valheim</ValheimDir>
-    <ProfileDir Condition="'$(ProfileDir)' == ''">F:\Thunderstore Mod Manager\DataFolder\Valheim\profiles\Realms Reforged</ProfileDir>
+    <ProfileDir Condition="'$(ProfileDir)' == ''">F:\Thunderstore Mod Manager\DataFolder\Valheim\profiles\The Gods Forgotten</ProfileDir>
     <BepInExCoreDir Condition="'$(BepInExCoreDir)' == ''">$(ProfileDir)\BepInEx\core</BepInExCoreDir>
     <ManagedDir Condition="'$(ManagedDir)' == ''">$(ValheimDir)\valheim_Data\Managed</ManagedDir>
     <!-- Set to true to copy the DLL into the test profile after each build (close Valheim first). -->
@@ -41,6 +41,13 @@
     <Compile Include="src\**\*.cs" />
     <!-- Every file in src\Assets is embedded as TheGodsForgotten.Assets.<file name> (see Util.ReadAsset). -->
     <EmbeddedResource Include="src\Assets\*" Exclude="src\Assets\.gitkeep" LogicalName="TheGodsForgotten.Assets.%(Filename)%(Extension)" />
+    <!--
+      Picture folders: only the JPGs are packed, as TheGodsForgotten.Assets.<folder>.<file name>.
+      The original PNGs can stay next to them without making the DLL bigger. Keep in step with
+      tools/cloud-build/build.sh.
+    -->
+    <EmbeddedResource Include="src\Assets\StartScreens\*.jpg;src\Assets\StartScreens\*.jpeg" LogicalName="TheGodsForgotten.Assets.StartScreens.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="src\Assets\LoadingScreens\*.jpg;src\Assets\LoadingScreens\*.jpeg" LogicalName="TheGodsForgotten.Assets.LoadingScreens.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

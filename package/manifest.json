@@ -1,8 +1,8 @@
 {
   "name": "TheGodsForgotten",
-  "version_number": "0.1.0",
+  "version_number": "0.2.0",
   "website_url": "",
-  "description": "Short description of the mod (Thunderstore allows at most 250 characters).",
+  "description": "A large overhaul of Valheim with a modern, clean look. 0.2.0: The Gods Forgotten start screens and loading screens, a different picture each time.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360"
   ]
