@@ -1,0 +1,53 @@
+# Tags each release by itself (added in 1.44.0).
+#
+# Every time something lands on main, this reads the version from package/manifest.json.
+# If there's no tag for that version yet, it tags the commit (for example v1.44.0) and makes a
+# GitHub release whose notes are that version's section of CHANGELOG.md.
+# If the tag already exists (a fix that didn't change the version), it does nothing.
+name: Tag release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          v=$(jq -r .version_number package/manifest.json)
+          if ! [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "manifest.json has no usable version_number ($v)"; exit 1
+          fi
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists, nothing to do."
+            exit 0
+          fi
+          # This version's notes: from its "## X.Y.Z" heading to the next "## " heading.
+          awk -v v="$VERSION" '
+            $0 == "## " v { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md." > notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "The Gods Forgotten $VERSION" --notes-file notes.md
+          echo "Tagged $GITHUB_SHA as $TAG."

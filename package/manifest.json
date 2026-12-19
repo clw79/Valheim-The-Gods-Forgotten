@@ -1,0 +1,9 @@
+{
+  "name": "TheGodsForgotten",
+  "version_number": "0.1.0",
+  "website_url": "",
+  "description": "Short description of the mod (Thunderstore allows at most 250 characters).",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2360"
+  ]
+}
