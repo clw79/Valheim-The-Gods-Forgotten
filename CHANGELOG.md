@@ -11,6 +11,8 @@
   (`MilestoneEvery`, `MilestoneXpBonus`, `MaxXpBonus`). After 3 stones of one god, their next stone lets you
   choose the skill (Shift + E on the stone) (`ChooseAfter`).
 - Console command `tgf_runestones` (`info`, `reset`, `look`).
+- Paths: new land with paths is built many times faster, which removes the stutter while exploring (most
+  noticeable with big location mods).
 - Loading screen: the five old loading pictures are replaced by one new picture, a game tip about the
   runestones.
 

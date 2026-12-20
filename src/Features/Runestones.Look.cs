@@ -268,24 +268,19 @@ namespace TheGodsForgotten
             }
         }
 
-        // Some stones (Vegvisirs) are not built as part of a location, so Location.Awake never sees them.
-        // Every 3 seconds we look for runestones that haven't been recoloured yet. Runestones are rare, so this
-        // search is cheap, and it never runs every frame.
+        // Some stones (Vegvisirs) are networked objects: the game takes them out of the location and spawns them
+        // on their own, so Location.Awake never sees them. ZNetView.Awake runs once for every networked object as
+        // it appears; a quick "is this a runestone?" check there catches them without any searching.
         [HarmonyPatch]
         private static class SweepPatch
         {
-            private static float _next;
-
-            [HarmonyPatch(typeof(Player), "Update")]
+            [HarmonyPatch(typeof(ZNetView), "Awake")]
             [HarmonyPostfix]
-            private static void Sweep(Player __instance)
+            private static void NetworkedStone(ZNetView __instance)
             {
-                if (__instance != Player.m_localPlayer || !BlueGlow.Value || Time.time < _next) return;
-                _next = Time.time + 3f;
-#pragma warning disable 618
-                RuneStone[] all = UnityEngine.Object.FindObjectsOfType<RuneStone>();
-#pragma warning restore 618
-                foreach (RuneStone s in all) Look.Apply(s);
+                if (!BlueGlow.Value) return;
+                RuneStone stone = __instance.GetComponent<RuneStone>();
+                if (stone != null) Look.Apply(stone);
             }
         }
 

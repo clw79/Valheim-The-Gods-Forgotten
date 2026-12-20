@@ -14,8 +14,8 @@ namespace TheGodsForgotten
     // show a boss on the map) and the start temple's boss stones only turn blue.
     //
     // How it works in the game:
-    //  1. Look (Runestones.Look.cs): when the game builds a location (Location.Awake), and every few
-    //     seconds for stones that load some other way (Vegvisirs), we swap the red glow (glowing material,
+    //  1. Look (Runestones.Look.cs): when the game builds a location (Location.Awake), or spawns a
+    //     networked stone on its own (ZNetView.Awake, e.g. Vegvisirs), we swap the red glow (glowing material,
     //     light, sparks) for rune blue.
     //  2. Which god and which skill: each stone's skill is picked from the skills that fit its biome
     //     (Axes and Run in the Meadows, Bows and Sneak in the Black Forest...). The pick comes from the
