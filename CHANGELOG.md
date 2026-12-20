@@ -17,7 +17,8 @@
   the character starts nearer the centre and the saga card background is darker.
 - Second test round: brighter character (stronger torches and aurora, new front light), character
   stands lower on the plaza, darker saga card and list backgrounds. The picture appears at once
-  when the screen opens, so the campfire scene no longer flashes up first.
+  when the screen opens, so the campfire scene no longer flashes up first. The picture is sharp: the
+  menu camera's depth-of-field blur is switched off while it shows (`SharpPicture`).
 
 ## 0.3.0
 - New feature: menu colours. Valheim's orange-gold on the start screens (selected menu item and its

@@ -47,6 +47,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> FillOn;
         internal static ConfigEntry<Color> FillColor;
         internal static ConfigEntry<float> FillIntensity;
+        internal static ConfigEntry<bool> NoBlur;
         internal static ConfigEntry<int> LastBackdrop;
 
         private static void InitBackdrop(ConfigFile config)
@@ -101,6 +102,9 @@ namespace TheGodsForgotten
                 "Colour of the front light (hex RRGGBBAA). Default is a cool moonlight white.");
             FillIntensity = config.Bind(BdSection, "FrontLightIntensity", 1.4f,
                 new ConfigDescription("Brightness of the front light. Raise it if the character looks too dark.", new AcceptableValueRange<float>(0f, 8f)));
+            NoBlur = config.Bind(BdSection, "SharpPicture", true,
+                "Switch off the game's depth-of-field blur on the menu camera while the picture is shown. The camera " +
+                "focuses on the character and blurs everything behind, which included the picture.");
             LastBackdrop = config.Bind(BdSection, "LastShown", -1,
                 "Kept by the mod: the number (from 0) of the backdrop shown last, so several pictures take turns. No need to change it.");
         }
@@ -127,6 +131,7 @@ namespace TheGodsForgotten
             _wasOnScreen = false;
             _dimmed.Clear();
             _hiddenRenderers.Clear();
+            _blurOff.Clear();
             if (fs.m_mainCamera == null) return;
             _cam = fs.m_mainCamera.GetComponent<Camera>() ?? fs.m_mainCamera.GetComponentInChildren<Camera>();
             if (_cam == null) { Plugin.Log.LogWarning("CharacterScreen: menu camera not found."); return; }
@@ -295,6 +300,7 @@ namespace TheGodsForgotten
                     _maskApplied = true;
                     _maskFor = null;
                     _hiddenRenderers.Clear();
+                    SetBlurOff(NoBlur.Value);
                     foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                     {
                         if (!r.enabled) continue;
@@ -322,7 +328,28 @@ namespace TheGodsForgotten
                 _maskApplied = false;
                 foreach (Renderer r in _hiddenRenderers)
                     if (r != null) r.enabled = true;
+                SetBlurOff(false);
                 _hiddenRenderers.Clear();
+            }
+        }
+
+        // The menu camera's depth-of-field blur: a camera effect script called DepthOfField (from Unity's
+        // old standard effects, which the mod doesn't reference, so it's found by name). CameraEffects
+        // only switches it on or off when graphics settings change, so switching it off here sticks
+        // until we switch it back.
+        private static readonly List<Behaviour> _blurOff = new List<Behaviour>();
+
+        private static void SetBlurOff(bool off)
+        {
+            if (off)
+            {
+                foreach (Behaviour b in _cam.GetComponentsInChildren<Behaviour>())
+                    if (b != null && b.enabled && b.GetType().Name == "DepthOfField") { b.enabled = false; _blurOff.Add(b); }
+            }
+            else
+            {
+                foreach (Behaviour b in _blurOff) if (b != null) b.enabled = true;
+                _blurOff.Clear();
             }
         }
 
