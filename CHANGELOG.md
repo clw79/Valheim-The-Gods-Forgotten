@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.0
+- New feature: settings colours. The Settings window (from the main menu and from the in-game menu)
+  loses its gold and orange: the frames around the tabs, buttons, arrows and the panel, and the lines
+  on the controller page, become the accent colour; dark gold shading becomes plain dark grey
+  (`DarkGoldToGrey`). Config section `[SettingsColors]`. Pictures with some gold in them are listed in
+  the log as "SettingsColors picture" so anything still orange can be tracked down.
+- Fix: pressing Back on the character screen no longer flashes the game's campfire scene before the
+  start screen picture. The picture now appears at once when you leave the character screen.
+- Menu colours keep working while Settings is open from the main menu (the main menu is switched off
+  then, which made the colour pass lose track of the menu).
+
 ## 0.4.0
 - New feature: character screen. Your character stands in front of a picture (the aurora plaza)
   instead of the campfire scenery, with flickering torch lights and an aurora glow on them. The camera

@@ -35,6 +35,10 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<Color> Accent;
         internal static ConfigEntry<bool> RecolorPictures;
+        internal static ConfigEntry<bool> SettingsEnabled;
+        internal static ConfigEntry<float> SettingsGoldShare;
+        internal static ConfigEntry<bool> DarkGoldToGrey;
+        internal static ConfigEntry<bool> LogLeftovers;
 
         // The game's private "remembered colour" fields (see above).
         private static readonly AccessTools.FieldRef<ButtonTextColor, Color> TextDefault =
@@ -45,7 +49,8 @@ namespace TheGodsForgotten
             AccessTools.FieldRefAccess<ButtonImageColor, Color>("m_defaultColor");
 
         // Recoloured copies of pictures, made once per picture (null = the picture isn't orange).
-        private static readonly Dictionary<Sprite, Sprite> SpriteCache = new Dictionary<Sprite, Sprite>();
+        // Keyed by picture and the gold share it was judged with (the main menu and Settings use different rules).
+        private static readonly Dictionary<KeyValuePair<Sprite, float>, Sprite> SpriteCache = new Dictionary<KeyValuePair<Sprite, float>, Sprite>();
         private static float _nextScan;
 
         internal static void Init(ConfigFile config)
@@ -60,7 +65,23 @@ namespace TheGodsForgotten
                 "Also recolour small pictures that are orange in the picture itself (the arrows around the selected item, " +
                 "the line above the menu). Turn off if something that shouldn't be blue turns blue.");
 
+            SettingsEnabled = config.Bind("SettingsColors", "Enabled", true,
+                "Also recolour the Settings window (from the main menu and in game): the gold frames around tabs, buttons and the " +
+                "panel, the orange lines on the controller page, and any orange text. Takes effect the next time Settings opens.");
+            SettingsGoldShare = config.Bind("SettingsColors", "MinGoldShare", 0.02f,
+                new ConfigDescription("In the Settings window, a picture is recoloured when at least this share of it is bright gold " +
+                    "(0.02 = 2%). Frames are mostly see-through or dark with a thin gold edge, so the share is small. Raise it if " +
+                    "something that should keep its colours turns blue.", new AcceptableValueRange<float>(0.001f, 1f)));
+            DarkGoldToGrey = config.Bind("SettingsColors", "DarkGoldToGrey", true,
+                "In recoloured pictures, dark brown-gold (shadows of the gold edges) becomes plain dark grey instead of dark blue, " +
+                "which looks cleaner. Turn off to make it dark blue.");
+            LogLeftovers = config.Bind("SettingsColors", "LogPictures", true,
+                "Write each picture in the Settings window that has some gold in it to BepInEx/LogOutput.log (\"SettingsColors picture\"), " +
+                "with how much gold it has and whether it was recoloured. Helps track down anything still orange.");
+
             Accent.SettingChanged += (s, e) => ClearCache();
+            DarkGoldToGrey.SettingChanged += (s, e) => ClearCache();
+            SettingsGoldShare.SettingChanged += (s, e) => ClearCache();
             Plugin.Harmony.PatchAll(typeof(Patches));
         }
 
@@ -90,19 +111,58 @@ namespace TheGodsForgotten
 
         private static Color Fix(Color c) { return IsGold(c) ? Recolor(c) : c; }
 
+        // Same as Recolor, for one pixel of a picture: dark brown-gold can become neutral grey instead.
+        private static Color RecolorPixel(Color c)
+        {
+            if (DarkGoldToGrey.Value)
+            {
+                float h, s, v;
+                Color.RGBToHSV(c, out h, out s, out v);
+                if (v < 0.45f) { Color g = new Color(v, v, v, c.a); return g; }
+            }
+            return Recolor(c);
+        }
+
         // ---------- going through the menu ----------
+
+        // The main menu's canvas, remembered when the menu scene opens. (Looking it up later through
+        // m_mainMenu fails while Settings is open, because the game switches the main menu off then.)
+        private static Transform _menuRoot;
 
         private static void Apply(FejdStartup fs)
         {
-            if (!Enabled.Value || fs == null || fs.m_mainMenu == null) return;
-            Canvas canvas = fs.m_mainMenu.GetComponentInParent<Canvas>();
-            if (canvas == null) return;
-            Transform root = canvas.rootCanvas.transform;
-
+            if (!Enabled.Value || fs == null) return;
+            if (_menuRoot == null && fs.m_mainMenu != null)
+            {
+                Canvas canvas = fs.m_mainMenu.GetComponentInParent<Canvas>(true);
+                if (canvas != null) _menuRoot = canvas.rootCanvas.transform;
+            }
+            if (_menuRoot == null) return;
             fs.m_toggleColor = Fix(fs.m_toggleColor);
+            // Leave the character creator alone: its hair and skin colour pickers are meant to be coloured.
+            Transform skip = fs.m_newCharacterPanel != null ? fs.m_newCharacterPanel.transform : null;
+            // The Settings window is handled by ApplySettings (it has its own switch and picture rule).
+            Settings settings = Settings.instance;
+            Transform skip2 = settings != null ? settings.transform : null;
+            ApplyTo(_menuRoot, skip, skip2, 0.3f);
+        }
 
+        // The Settings window, from the main menu (FejdStartup.OnButtonSettings) or the in-game menu
+        // (Menu.OnSettings). Both make a fresh copy of the game's settings prefab each time.
+        private static void ApplySettings(Settings settings)
+        {
+            if (!Enabled.Value || !SettingsEnabled.Value || settings == null) return;
+            ApplyTo(settings.transform, null, null, SettingsGoldShare.Value);
+        }
+
+        // Goes through everything under root once: colour blocks, remembered colours, text, tinted
+        // pictures, outlines and gold pictures. goldShare = how much of a picture must be gold before
+        // the picture itself is recoloured.
+        private static void ApplyTo(Transform root, Transform skip, Transform skip2, float goldShare)
+        {
             foreach (Selectable sel in root.GetComponentsInChildren<Selectable>(true))
             {
+                if (Skipped(sel.transform, skip, skip2)) continue;
                 ColorBlock cb = sel.colors;
                 ColorBlock nb = cb;
                 nb.normalColor = Fix(cb.normalColor);
@@ -124,25 +184,36 @@ namespace TheGodsForgotten
 
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
             {
+                if (Skipped(text.transform, skip, skip2)) continue;
                 if (IsGold(text.color)) text.color = Recolor(text.color);
                 // Labels on buttons get a guard that keeps them blue every frame (see GoldGuard).
-                if (text.GetComponentInParent<Selectable>() != null && text.GetComponent<GoldGuard>() == null)
+                if (text.GetComponentInParent<Selectable>(true) != null && text.GetComponent<GoldGuard>() == null)
                     text.gameObject.AddComponent<GoldGuard>();
             }
 
-            // Leave the character creator alone: its hair and skin colour pickers are meant to be coloured.
-            Transform skip = fs.m_newCharacterPanel != null ? fs.m_newCharacterPanel.transform : null;
-            foreach (Image img in root.GetComponentsInChildren<Image>(true))
+            // Outline and drop-shadow effects on text and pictures have their own colour.
+            foreach (Shadow sh in root.GetComponentsInChildren<Shadow>(true))
+                if (!Skipped(sh.transform, skip, skip2) && IsGold(sh.effectColor)) sh.effectColor = Recolor(sh.effectColor);
+
+            foreach (Graphic g in root.GetComponentsInChildren<Graphic>(true))
             {
-                if (skip != null && img.transform.IsChildOf(skip)) continue;
-                if (IsGold(img.color)) { img.color = Recolor(img.color); continue; }
-                if (!RecolorPictures.Value || img.sprite == null) continue;
+                if (g is TMP_Text || Skipped(g.transform, skip, skip2)) continue;
+                if (IsGold(g.color)) { g.color = Recolor(g.color); continue; }
+                Image img = g as Image;
+                if (!RecolorPictures.Value || img == null || img.sprite == null) continue;
+                // The controller picture's buttons (yellow Y, red B...) are meant to be coloured.
+                if (img.GetComponentInParent<Valheim.SettingsGui.GamepadMapController>(true) != null) continue;
                 float h, s, v;
                 Color.RGBToHSV(img.color, out h, out s, out v);
                 if (s > 0.2f) continue;   // only pictures shown in their own colours (white or grey tint)
-                Sprite blue = RecolorSprite(img.sprite);
+                Sprite blue = RecolorSprite(img.sprite, goldShare);
                 if (blue != null) img.sprite = blue;
             }
+        }
+
+        private static bool Skipped(Transform t, Transform skip, Transform skip2)
+        {
+            return (skip != null && t.IsChildOf(skip)) || (skip2 != null && t.IsChildOf(skip2));
         }
 
         // Keeps one button label blue. The hover orange on the main menu isn't in the button's colour
@@ -208,10 +279,13 @@ namespace TheGodsForgotten
         // Makes a copy of the picture with its orange-gold pixels turned to the accent colour, or
         // returns null if the picture isn't mostly orange. Game pictures can't be read directly, so we
         // draw the picture's part of its texture into a small temporary render texture and read that.
-        private static Sprite RecolorSprite(Sprite sp)
+        private static Sprite RecolorSprite(Sprite sp, float goldShare)
         {
+            // A picture we made ourselves is already recoloured.
+            if (sp.texture != null && sp.texture.name.StartsWith("TheGodsForgotten_")) return null;
             Sprite result;
-            if (SpriteCache.TryGetValue(sp, out result)) return result;
+            var key = new KeyValuePair<Sprite, float>(sp, goldShare);
+            if (SpriteCache.TryGetValue(key, out result)) return result;
             result = null;
             try
             {
@@ -229,11 +303,15 @@ namespace TheGodsForgotten
                         opaque++;
                         if (IsGold(px[i], 0.5f, 0.5f)) gold++;
                     }
-                    // Mostly bright orange: recolour. (Brown wood and leather are darker, so they stay.)
-                    if (opaque > 0 && gold * 10 >= opaque * 3)
+                    // Enough bright orange: recolour. (Brown wood and leather are darker, so they don't count.)
+                    bool recolour = opaque > 0 && gold >= 4 && gold >= opaque * goldShare;
+                    if (gold > 0 && goldShare < 0.3f && LogLeftovers.Value)
+                        Plugin.Log.LogInfo("SettingsColors picture '" + sp.name + "' " + w + "x" + h + ": " +
+                            (100f * gold / Mathf.Max(1, opaque)).ToString("0.0") + "% gold, " + (recolour ? "recoloured" : "left as it is"));
+                    if (recolour)
                     {
                         for (int i = 0; i < px.Length; i++)
-                            if (px[i].a > 0 && IsGold(px[i], 0.3f, 0.2f)) px[i] = Recolor(px[i]);
+                            if (px[i].a > 0 && IsGold(px[i], 0.3f, 0.2f)) px[i] = RecolorPixel(px[i]);
                         tex.SetPixels32(px);
                         tex.Apply(false, true);
                         tex.name = "TheGodsForgotten_" + sp.name;
@@ -246,7 +324,7 @@ namespace TheGodsForgotten
                 }
             }
             catch (Exception ex) { Plugin.Log.LogWarning("MenuColors: couldn't recolour picture " + sp.name + ": " + ex.Message); }
-            SpriteCache[sp] = result;
+            SpriteCache[key] = result;
             return result;
         }
 
@@ -283,6 +361,7 @@ namespace TheGodsForgotten
             [HarmonyPatch(typeof(FejdStartup), "Start")]
             private static void FejdStart(FejdStartup __instance)
             {
+                _menuRoot = null;
                 try { LogMenuButtons(__instance); }
                 catch (Exception ex) { Plugin.Log.LogWarning("MenuColors check failed: " + ex.Message); }
                 try { Apply(__instance); }
@@ -300,6 +379,30 @@ namespace TheGodsForgotten
                 try { Apply(__instance); }
                 catch (Exception ex) { Plugin.Log.LogError("MenuColors: " + ex); }
             }
+
+            // Settings window opened: recolour straight away, so the gold never shows.
+            [HarmonyPostfix]
+            [HarmonyPatch(typeof(Settings), "Awake")]
+            private static void SettingsAwake(Settings __instance)
+            {
+                try { ApplySettings(__instance); }
+                catch (Exception ex) { Plugin.Log.LogError("SettingsColors: " + ex); }
+                _nextSettingsScan = Time.unscaledTime + 0.25f;
+            }
+
+            // Then a few times a second while it is open, for parts the game makes later (the controller
+            // picture appears when you open its tab, key rows are filled in when shown).
+            [HarmonyPostfix]
+            [HarmonyPatch(typeof(Settings), "Update")]
+            private static void SettingsUpdate(Settings __instance)
+            {
+                if (Time.unscaledTime < _nextSettingsScan) return;
+                _nextSettingsScan = Time.unscaledTime + 0.25f;
+                try { ApplySettings(__instance); }
+                catch (Exception ex) { Plugin.Log.LogError("SettingsColors: " + ex); }
+            }
         }
+
+        private static float _nextSettingsScan;
     }
 }
