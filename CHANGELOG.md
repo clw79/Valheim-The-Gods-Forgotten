@@ -17,6 +17,9 @@
   are recoloured and a guard checks animated buttons after each frame). The character screen's
   buttons lose their gold frames too, and so do the world and server screens, the create-world screen,
   Manage saves and the popups, including gold titles like "Select World".
+- Manage saves: the cloud storage bar is easier to read (visible track with an accent edge, marks at
+  25/50/75%, the filled part turns red as storage gets full: `StorageBar`, `StorageWarnAt`), and the pale
+  gold title turns blue.
 - Manage saves now shows the start screen picture behind it instead of the game's blurred campfire scene.
 - Fix: pressing Back on the character screen no longer flashes the game's campfire scene before the
   start screen picture. The picture now appears at once when you leave the character screen.

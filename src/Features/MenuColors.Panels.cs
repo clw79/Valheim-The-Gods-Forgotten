@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using BepInEx.Configuration;
+using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -30,6 +31,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> CornerRadius;
         internal static ConfigEntry<bool> CharacterBar;
         internal static ConfigEntry<bool> MainMenuPanel;
+        internal static ConfigEntry<bool> StorageBarStyle;
+        internal static ConfigEntry<float> StorageWarnAt;
         internal static ConfigEntry<Vector2> MainMenuPadding;
         internal static ConfigEntry<string> BoardPictures;
 
@@ -56,6 +59,12 @@ namespace TheGodsForgotten
             MainMenuPadding = config.Bind(PanelSection, "MainMenuPadding", new Vector2(40f, 24f),
                 "How far the main menu panel reaches past the buttons, left/right and top/bottom, in UI pixels. " +
                 "Takes effect the next time the main menu opens.");
+            StorageBarStyle = config.Bind(PanelSection, "StorageBar", true,
+                "Make the cloud storage bar on the Manage saves screen easier to read: a visible track with an edge, marks at " +
+                "25/50/75%, and a filled part that turns red as storage gets full.");
+            StorageWarnAt = config.Bind(PanelSection, "StorageWarnAt", 0.75f,
+                new ConfigDescription("How full the cloud storage must be (0.75 = 75%) before the bar starts turning red.",
+                    new AcceptableValueRange<float>(0f, 1f)));
             CornerRadius = config.Bind(PanelSection, "CornerRadius", 12f,
                 new ConfigDescription("How rounded the panel corners are, in pixels (1 = square).", new AcceptableValueRange<float>(1f, 64f)));
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
@@ -210,6 +219,82 @@ namespace TheGodsForgotten
                 Color a = Accent.Value;
                 a.a = 0.85f;
                 edge.color = a;
+            }
+        }
+
+        // ---------- Manage saves: cloud storage bar ----------
+        // ManageSavesMenu shows how full your cloud storage is with a bar: the private "storageBar" is the
+        // filled part, squeezed sideways (localScale.x = share used, 0..1) inside its parent, the track.
+        // The game's track is nearly invisible, so a small share is hard to read. We give the track a
+        // visible rounded background with an accent edge and quarter marks, make it a bit taller, and
+        // colour the filled part by how full it is (accent, shading into red as it gets nearly full).
+        private static readonly AccessTools.FieldRef<ManageSavesMenu, RectTransform> StorageBarField =
+            AccessTools.FieldRefAccess<ManageSavesMenu, RectTransform>("storageBar");
+        private static RectTransform _styledBar;
+
+        private static void ApplyStorageBar(FejdStartup fs)
+        {
+            if (!PanelsEnabled.Value || !StorageBarStyle.Value || fs.m_manageSavesMenu == null) return;
+            RectTransform fill = StorageBarField(fs.m_manageSavesMenu);
+            if (fill == null || fill.parent == null) return;
+            var track = (RectTransform)fill.parent;
+
+            if (_styledBar != fill)
+            {
+                _styledBar = fill;
+                Image bg = track.GetComponent<Image>() ?? track.gameObject.AddComponent<Image>();
+                bg.sprite = RoundedSprite(4f, 0f);
+                bg.type = Image.Type.Sliced;
+                bg.material = null;
+                bg.color = new Color(1f, 1f, 1f, 0.12f);   // a faint light track, so the empty part shows
+                bg.raycastTarget = false;
+                if (track.rect.height < 16f) track.sizeDelta = new Vector2(track.sizeDelta.x, track.sizeDelta.y + (16f - track.rect.height));
+
+                // Accent edge around the track, and marks at 25 / 50 / 75 %.
+                var edge = new GameObject(EdgeName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                edge.GetComponent<LayoutElement>().ignoreLayout = true;
+                var ert = (RectTransform)edge.transform;
+                ert.SetParent(track, false);
+                ert.anchorMin = Vector2.zero; ert.anchorMax = Vector2.one;
+                ert.offsetMin = new Vector2(-2f, -2f); ert.offsetMax = new Vector2(2f, 2f);
+                Image ei = edge.GetComponent<Image>();
+                ei.sprite = RoundedSprite(6f, 1.5f);
+                ei.type = Image.Type.Sliced;
+                ei.raycastTarget = false;
+                Color a = Accent.Value; a.a = 0.7f;
+                ei.color = a;
+                for (int q = 1; q <= 3; q++)
+                {
+                    var tick = new GameObject("TheGodsForgotten_Mark", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                    tick.GetComponent<LayoutElement>().ignoreLayout = true;
+                    var trt = (RectTransform)tick.transform;
+                    trt.SetParent(track, false);
+                    trt.anchorMin = new Vector2(q * 0.25f, 0f); trt.anchorMax = new Vector2(q * 0.25f, 1f);
+                    trt.sizeDelta = new Vector2(1.5f, 0f);
+                    Image ti = tick.GetComponent<Image>();
+                    ti.color = new Color(1f, 1f, 1f, 0.25f);
+                    ti.raycastTarget = false;
+                }
+
+                Image fi = fill.GetComponent<Image>();
+                if (fi != null)
+                {
+                    fi.sprite = RoundedSprite(4f, 0f);
+                    fi.type = Image.Type.Sliced;
+                    fi.material = null;
+                }
+            }
+
+            // Colour by how full it is: accent up to StorageWarnAt, then shading into red when nearly full.
+            Image f = fill.GetComponent<Image>();
+            if (f != null)
+            {
+                float used = Mathf.Clamp01(fill.localScale.x);
+                float warn = StorageWarnAt.Value;
+                Color c = used <= warn ? Accent.Value
+                    : Color.Lerp(Accent.Value, new Color(1f, 0.25f, 0.3f, 1f), Mathf.InverseLerp(warn, 1f, used));
+                c.a = 1f;
+                if (f.color != c) f.color = c;
             }
         }
 

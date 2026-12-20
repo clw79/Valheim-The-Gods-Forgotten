@@ -99,6 +99,9 @@ namespace TheGodsForgotten
 
         private static bool IsGold(Color c) { return IsGold(c, 0.4f, 0.3f); }
 
+        // Gold for text: also light, washed-out gold (bright but less saturated).
+        private static bool IsPaleGold(Color c) { return IsGold(c) || IsGold(c, 0.18f, 0.7f); }
+
         // The accent colour with the original's brightness and strength, so a dim gold becomes a dim
         // blue and a faint glow stays faint. Transparency is kept.
         private static Color Recolor(Color c)
@@ -161,6 +164,7 @@ namespace TheGodsForgotten
                 }
             ApplyMenuPanels(_menuRoot);
             ApplyMainMenuPanel(fs);
+            ApplyStorageBar(fs);
             ApplyCharacterPanels(fs);
         }
 
@@ -329,7 +333,8 @@ namespace TheGodsForgotten
             private void LateUpdate()
             {
                 if (_text == null || !Enabled.Value) return;
-                if (IsGold(_text.color)) _text.color = Recolor(_text.color);
+                // Labels also count pale gold (titles like "Manage saves" are a light peach-gold).
+                if (IsPaleGold(_text.color)) _text.color = Recolor(_text.color);
                 if (_text.enableVertexGradient)
                 {
                     VertexGradient g = _text.colorGradient;
@@ -338,11 +343,11 @@ namespace TheGodsForgotten
                 }
                 // The face colour lives in the text's material; changing it gives the label its own copy,
                 // so only do it when it is actually orange.
-                if (!_faceChecked || IsGold(_text.faceColor))
+                if (!_faceChecked || IsPaleGold(_text.faceColor))
                 {
                     _faceChecked = true;
                     Color32 face = _text.faceColor;
-                    if (IsGold(face)) _text.faceColor = Recolor(face);
+                    if (IsPaleGold(face)) _text.faceColor = Recolor(face);
                 }
             }
         }
