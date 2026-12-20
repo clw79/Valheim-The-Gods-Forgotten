@@ -3,16 +3,16 @@ using UnityEngine;
 
 namespace TheGodsForgotten
 {
-    internal static partial class Roads
+    internal static partial class Paths
     {
         // Finds a path over land between two points, on a grid of 8 m squares.
         //
         // This is the classic "A*" search: it grows outwards from the start, always trying the square
         // that looks cheapest so far plus the straight distance still to go, until it reaches the goal.
         // A step costs its length, more when it climbs or drops (SlopeCost), much more when it is very
-        // steep, less along a road we already planned (RoadReuse), so roads join up. Water (sea, lakes,
+        // steep, less along a path we already planned (PathReuse), so paths join up. Water (sea, lakes,
         // rivers) can't be crossed. Land heights come from WorldGenerator.GetHeight, the same maths the
-        // game uses to build the ground, so we can plan roads before the land exists.
+        // game uses to build the ground, so we can plan paths before the land exists.
         private sealed class Pathfinder
         {
             internal const float Cell = 8f;
@@ -23,8 +23,8 @@ namespace TheGodsForgotten
             private readonly float _water;
             private readonly Dictionary<long, float> _heights = new Dictionary<long, float>();
 
-            // Squares a road already passes through (filled in by Network as roads are planned).
-            internal readonly HashSet<long> RoadCells = new HashSet<long>();
+            // Squares a path already passes through (filled in by Network as paths are planned).
+            internal readonly HashSet<long> TrailCells = new HashSet<long>();
 
             internal Pathfinder(WorldGenerator gen, float waterLevel)
             {
@@ -62,7 +62,7 @@ namespace TheGodsForgotten
                 int sx = CellOf(a.x), sz = CellOf(a.y), gx = CellOf(b.x), gz = CellOf(b.y);
                 float startFree2 = (startFree / Cell) * (startFree / Cell);
                 float endFree2 = (endFree / Cell) * (endFree / Cell);
-                float reuse = RoadReuse.Value;
+                float reuse = PathReuse.Value;
                 float slope = SlopeCost.Value;
 
                 var open = new Heap();
@@ -99,7 +99,7 @@ namespace TheGodsForgotten
                         float grade = Mathf.Abs(nh - curH) / stepLen;
                         float step = stepLen * (1f + slope * grade * grade * 4f);
                         if (grade > SteepGrade) step *= SteepPenalty;
-                        if (RoadCells.Contains(nk)) step *= reuse;
+                        if (TrailCells.Contains(nk)) step *= reuse;
                         float c = curCost + step;
                         float old;
                         if (cost.TryGetValue(nk, out old) && old <= c) continue;

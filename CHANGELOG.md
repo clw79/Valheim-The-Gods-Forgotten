@@ -1,16 +1,21 @@
 # Changelog
 
 ## 0.8.0
-- New feature: roads between the world's locations (`[Roads]`). When a world first loads, the server plans
-  roads between the spawn stones and the most important locations on each island (bosses, traders, villages,
-  crypts, towers...), following the land around hills and water and sharing the way where roads meet. Each
-  piece of land gets its road (flattened, paved or dirt, trees and rocks kept off) when it is first built.
-  The plan is saved per world in `BepInEx/config/TheGodsForgotten/Roads/`. Idea from the ProceduralRoads mod
-  by warpalicious; written from scratch, no Jotunn needed.
-- New and modded locations are joined to the nearest road automatically (on world load or as soon as they
-  appear). Unknown locations get roads when big enough (`LinkUnknownLocations`, `UnknownLocationMinRadius`),
+- New feature: ancient dirt paths between the world's locations (`[Paths]`). When a world first loads, the
+  server plans paths between the spawn stones and the most important locations on each island (bosses,
+  traders, villages, crypts, towers...), following the land around hills and water and sharing the way where
+  paths meet. Each piece of land gets its path when it is first built: worn dirt that wanders in width and is
+  patchy at the edges (`WornEdges`), ground only partly levelled (`Flatten`), trees and rocks kept off.
+  `Surface = Paved` gives stone paths instead. The plan is saved per world in
+  `BepInEx/config/TheGodsForgotten/Paths/`. Idea from the ProceduralRoads mod by warpalicious; written from
+  scratch, no Jotunn needed.
+- Paths run into the middle of the abandoned villages and farms without reshaping their ground
+  (`Settlements`), and about half of the lone abandoned houses, cabins and ruins get a short side path to the
+  nearest path or village (`SideLocations`, `SideChance`, `SideRange`).
+- New and modded locations are joined to the nearest path automatically (on world load or as soon as they
+  appear). Unknown locations get paths when big enough (`LinkUnknownLocations`, `UnknownLocationMinRadius`),
   and `ExtraLocations` / `ExcludeLocations` / `LocationPriorities` pick which ones by name (`*` allowed).
-- Console command `tgf_roads` (`info`, `map`, `link`, `pave [zones]`).
+- Console command `tgf_paths` (`info`, `map`, `link`, `pave [zones]`).
 
 ## 0.7.0
 - The game's first screen (the big orange VALHEIM logo while the game starts up) now shows The Gods

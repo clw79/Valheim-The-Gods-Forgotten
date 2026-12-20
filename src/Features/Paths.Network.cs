@@ -8,16 +8,16 @@ using UnityEngine;
 
 namespace TheGodsForgotten
 {
-    internal static partial class Roads
+    internal static partial class Paths
     {
-        // One planned road: a line of points on the map (x, z) and its width.
-        internal sealed class Road
+        // One planned path: a line of points on the map (x, z) and its width.
+        internal sealed class Trail
         {
             internal float Width;
             internal List<Vector2> Points = new List<Vector2>();
         }
 
-        // The game's own locations and how important a road to each is (0 = never). Written for
+        // The game's own locations and how important a path to each is (0 = never). Written for
         // this mod; the names are the location prefab names the game uses.
         private const string DefaultPriorities =
             "Eikthyrnir=100, GDKing=100, Bonemass=100, Dragonqueen=100, GoblinKing=100, " +
@@ -37,19 +37,19 @@ namespace TheGodsForgotten
             "Mistlands_RoadPost*=0, Mistlands_Rock*=0, Mistlands_Harbour_*=0, StoneHouse*=0, Ruin1=0, Ruin2=0, " +
             "VoltureNest=0, LeviathanLava=0, CharredStone*=0, FortressRuins=0, Ashlands_*=0, Meteorite*=0";
 
-        // Plans roads for the loaded world, saves and loads the plan, and links new locations.
+        // Plans paths for the loaded world, saves and loads the plan, and links new locations.
         private static class Network
         {
             private const int FileVersion = 1;
             private const float IslandCell = 64f;
 
-            private static readonly List<Road> _roads = new List<Road>();
+            private static readonly List<Trail> _trails = new List<Trail>();
             private static readonly HashSet<int> _seen = new HashSet<int>();   // every location the plan knows
             private static int _linkedCount;
             private static string _file;
             private static Pathfinder _pf;
 
-            // Coarse land map (64 m squares) numbered by island, so roads are only planned between
+            // Coarse land map (64 m squares) numbered by island, so paths are only planned between
             // locations on the same piece of land.
             private static int[] _island;
             private static int _islandSize;
@@ -60,6 +60,8 @@ namespace TheGodsForgotten
             private static Dictionary<string, int> _extraExact;
             private static List<KeyValuePair<Regex, int>> _extraWild;
             private static List<Regex> _exclude;
+            private static List<Regex> _settle;
+            private static List<Regex> _side;
 
             private struct Loc
             {
@@ -68,20 +70,22 @@ namespace TheGodsForgotten
                 internal float Radius;
                 internal int Priority;
                 internal int Island;
+                internal float Trim;   // how far from the centre the path stops (0 for villages and farms)
             }
 
-            // A spot an unlinked location may connect to: a point on a road (Radius 0) or a location
+            // A spot an unlinked location may connect to: a point on a path (Radius 0) or a location
             // already in the network.
             private struct Anchor
             {
                 internal Vector2 Pos;
                 internal float Radius;
                 internal int Island;
+                internal float Trim;
             }
 
             internal static void Reset()
             {
-                _roads.Clear();
+                _trails.Clear();
                 _seen.Clear();
                 _linkedCount = 0;
                 _file = null;
@@ -99,12 +103,14 @@ namespace TheGodsForgotten
                 Reset();
                 var watch = Stopwatch.StartNew();
                 _file = FilePath();
+                ReadLists();
+                Terrain.SetSettlements(SettlementCircles());
                 bool loaded = Load();
                 if (loaded)
                 {
-                    Plugin.Log.LogInfo("Roads: loaded " + _roads.Count + " roads from " + _file);
+                    Plugin.Log.LogInfo("Paths: loaded " + _trails.Count + " paths from " + _file);
                     _ready = true;
-                    Terrain.Index(_roads);
+                    Terrain.Index(_trails);
                     if (LinkNewLocations.Value) LinkNew(count);
                 }
                 else
@@ -112,8 +118,8 @@ namespace TheGodsForgotten
                     PlanFresh();
                     Save();
                     _ready = true;
-                    Terrain.Index(_roads);
-                    Plugin.Log.LogInfo("Roads: planned " + _roads.Count + " roads joining " + _linkedCount +
+                    Terrain.Index(_trails);
+                    Plugin.Log.LogInfo("Paths: planned " + _trails.Count + " paths joining " + _linkedCount +
                         " locations in " + watch.ElapsedMilliseconds + " ms. Saved to " + _file);
                 }
                 _locationCount = count;
@@ -146,17 +152,19 @@ namespace TheGodsForgotten
                 }
                 chosen.Sort(ByPriority);
                 Connect(chosen, new List<Anchor>());
+                SidePaths(all);
             }
 
             // ------------------------------------------------------------ new and modded locations
 
-            // Links every location the plan hasn't seen yet (that qualifies) to the road network.
-            // Returns how many roads were added.
+            // Links every location the plan hasn't seen yet (that qualifies) to the path network.
+            // Returns how many paths were added.
             internal static int LinkNew(int count)
             {
                 _locationCount = count;
                 ReadLists();
                 List<Loc> fresh = new List<Loc>();
+                List<Loc> others = new List<Loc>();
                 bool needIslands = true;
                 foreach (ZoneSystem.LocationInstance li in ZoneSystem.instance.m_locationInstances.Values)
                 {
@@ -166,25 +174,28 @@ namespace TheGodsForgotten
                     _seen.Add(key);
                     Loc l = ToLoc(li);
                     if (l.Priority > 0 && l.Island >= 0) fresh.Add(l);
+                    else others.Add(l);
                 }
                 if (needIslands) return 0;   // nothing new
 
-                int before = _roads.Count;
+                int before = _trails.Count;
+                Terrain.SetSettlements(SettlementCircles());
                 if (fresh.Count > 0)
                 {
-                    // Every road point we already have is somewhere a new location can join.
+                    // Every path point we already have is somewhere a new location can join.
                     var anchors = new List<Anchor>();
-                    foreach (Road r in _roads)
+                    foreach (Trail r in _trails)
                         foreach (Vector2 p in r.Points)
                             anchors.Add(new Anchor { Pos = p, Radius = 0f, Island = IslandAt(p) });
                     fresh.Sort(ByPriority);
                     Connect(fresh, anchors);
-                    for (int i = before; i < _roads.Count; i++) Terrain.Add(_roads[i]);
                 }
+                if (others.Count > 0) SidePaths(others);
+                for (int i = before; i < _trails.Count; i++) Terrain.Add(_trails[i]);
                 Save();
                 _pf = null;
-                int added = _roads.Count - before;
-                Plugin.Log.LogInfo("Roads: " + fresh.Count + " new location(s) qualified, " + added + " road(s) added.");
+                int added = _trails.Count - before;
+                Plugin.Log.LogInfo("Paths: " + fresh.Count + " new location(s) qualified, " + added + " path(s) added.");
                 return added;
             }
 
@@ -192,17 +203,13 @@ namespace TheGodsForgotten
 
             // Joins the locations to the anchors and to each other, shortest links first, like
             // growing a tree: each round, the waiting location closest to anything already joined
-            // gets a road to that spot. When nothing is within MaxRoadLength, the most important
+            // gets a path to that spot. When nothing is within MaxPathLength, the most important
             // waiting location starts a new group by itself.
             private static void Connect(List<Loc> waiting, List<Anchor> anchors)
             {
                 if (waiting.Count == 0) return;
-                if (_pf == null)
-                {
-                    _pf = new Pathfinder(WorldGenerator.instance, ZoneSystem.instance.m_waterLevel);
-                    foreach (Road r in _roads) MarkCells(r);
-                }
-                float maxLen = MaxRoadLength.Value;
+                EnsurePathfinder();
+                float maxLen = MaxPathLength.Value;
                 int n = waiting.Count;
                 var best = new float[n];
                 var target = new Anchor[n];
@@ -222,30 +229,105 @@ namespace TheGodsForgotten
                         for (int i = 0; i < n; i++) if (!done[i]) { pick = i; break; }
                         done[pick] = true;
                         Loc seed = waiting[pick];
-                        anchors.Add(new Anchor { Pos = seed.Pos, Radius = seed.Radius, Island = seed.Island });
+                        anchors.Add(new Anchor { Pos = seed.Pos, Radius = seed.Radius, Island = seed.Island, Trim = seed.Trim });
                     }
                     else
                     {
                         done[pick] = true;
                         Loc loc = waiting[pick];
-                        Road road = Build(loc, target[pick]);
-                        if (road != null)
+                        Trail path = Build(loc, target[pick], Width.Value);
+                        if (path != null)
                         {
-                            _roads.Add(road);
+                            _trails.Add(path);
                             _linkedCount++;
-                            MarkCells(road);
-                            foreach (Vector2 p in road.Points) anchors.Add(new Anchor { Pos = p, Radius = 0f, Island = loc.Island });
+                            MarkCells(path);
+                            foreach (Vector2 p in path.Points) anchors.Add(new Anchor { Pos = p, Radius = 0f, Island = loc.Island });
                         }
                         else
                         {
-                            Plugin.Log.LogInfo("Roads: no way found from " + loc.Name + " at " + Fmt(loc.Pos));
+                            Plugin.Log.LogInfo("Paths: no way found from " + loc.Name + " at " + Fmt(loc.Pos));
                         }
-                        anchors.Add(new Anchor { Pos = loc.Pos, Radius = loc.Radius, Island = loc.Island });
+                        anchors.Add(new Anchor { Pos = loc.Pos, Radius = loc.Radius, Island = loc.Island, Trim = loc.Trim });
                     }
                     // Only the anchors just added can be closer than before.
                     for (int i = 0; i < n; i++)
                         if (!done[i]) UpdateBest(waiting[i], anchors, firstNew, ref best[i], ref target[i]);
                 }
+            }
+
+            private static void EnsurePathfinder()
+            {
+                if (_pf != null) return;
+                _pf = new Pathfinder(WorldGenerator.instance, ZoneSystem.instance.m_waterLevel);
+                foreach (Trail r in _trails) MarkCells(r);
+            }
+
+            // Short, narrower side paths from some of the small abandoned places (lone houses, cabins,
+            // ruins) to the nearest path or village/farm, if one is within SideRange.
+            private static void SidePaths(List<Loc> places)
+            {
+                var anchors = new List<Anchor>();
+                foreach (Trail r in _trails)
+                    foreach (Vector2 p in r.Points)
+                        anchors.Add(new Anchor { Pos = p, Island = IslandAt(p) });
+                foreach (Loc l in AllLocations())
+                    if (Matches(_settle, l.Name))
+                        anchors.Add(new Anchor { Pos = l.Pos, Radius = l.Radius, Island = l.Island, Trim = 0f });
+                int made = 0;
+                foreach (Loc l in places)
+                {
+                    if (l.Island < 0 || !Matches(_side, l.Name)) continue;
+                    // The same places every time for a world: pick by the location's own number.
+                    if ((KeyOf(l) & 0x7fffffff) % 100 >= SideChance.Value) continue;
+                    float best = SideRange.Value;
+                    Anchor target = default(Anchor);
+                    bool found = false;
+                    foreach (Anchor a in anchors)
+                    {
+                        if (a.Island != l.Island) continue;
+                        float d = Vector2.Distance(l.Pos, a.Pos) - a.Radius;
+                        if (d < best) { best = d; target = a; found = true; }
+                    }
+                    if (!found) continue;
+                    EnsurePathfinder();
+                    Trail t = Build(l, target, Width.Value * 0.75f);
+                    if (t == null) continue;
+                    _trails.Add(t);
+                    MarkCells(t);
+                    foreach (Vector2 p in t.Points) anchors.Add(new Anchor { Pos = p, Island = l.Island });
+                    made++;
+                }
+                if (made > 0) Plugin.Log.LogInfo("Paths: " + made + " side path(s) to abandoned houses and farms.");
+            }
+
+            private static bool Matches(List<Regex> globs, string name)
+            {
+                if (globs == null) return false;
+                foreach (Regex r in globs) if (r.IsMatch(name)) return true;
+                return false;
+            }
+
+            private static List<Regex> GlobList(string text)
+            {
+                var list = new List<Regex>();
+                foreach (string part in (text ?? "").Split(','))
+                {
+                    string t = part.Trim();
+                    if (t.Length > 0) list.Add(Glob(t));
+                }
+                return list;
+            }
+
+            // Villages and farms, as circles (x, z, radius), for the ground code to leave their shape alone.
+            private static List<Vector3> SettlementCircles()
+            {
+                var list = new List<Vector3>();
+                foreach (ZoneSystem.LocationInstance li in ZoneSystem.instance.m_locationInstances.Values)
+                {
+                    if (li.m_location == null || !Matches(_settle, li.m_location.m_prefabName ?? "")) continue;
+                    list.Add(new Vector3(li.m_position.x, li.m_position.z, li.m_location.m_exteriorRadius));
+                }
+                return list;
             }
 
             private static void UpdateBest(Loc l, List<Anchor> anchors, int from, ref float best, ref Anchor target)
@@ -260,25 +342,25 @@ namespace TheGodsForgotten
             }
 
             // Finds the path, smooths its corners and cuts off the parts inside the locations.
-            private static Road Build(Loc from, Anchor to)
+            private static Trail Build(Loc from, Anchor to, float width)
             {
                 List<Vector2> path = _pf.Find(from.Pos, to.Pos, from.Radius + 8f, to.Radius + 8f, SearchLimit.Value);
                 if (path == null || path.Count < 2) return null;
                 path[0] = from.Pos;
                 path[path.Count - 1] = to.Pos;
                 path = Smooth(Smooth(path));
-                path = TrimStart(path, from.Pos, from.Radius * 0.85f);
-                if (to.Radius > 0f)
+                path = TrimStart(path, from.Pos, from.Trim);
+                if (to.Trim > 0f)
                 {
                     path.Reverse();
-                    path = TrimStart(path, to.Pos, to.Radius * 0.85f);
+                    path = TrimStart(path, to.Pos, to.Trim);
                     path.Reverse();
                 }
                 if (path.Count < 2) return null;
-                return new Road { Width = Width.Value, Points = path };
+                return new Trail { Width = width, Points = path };
             }
 
-            // Cuts every corner of the 8 m grid path in two (Chaikin's method), so the road curves.
+            // Cuts every corner of the 8 m grid path in two (Chaikin's method), so the path curves.
             private static List<Vector2> Smooth(List<Vector2> p)
             {
                 var o = new List<Vector2>(p.Count * 2) { p[0] };
@@ -298,10 +380,10 @@ namespace TheGodsForgotten
                 return i == 0 ? p : p.GetRange(i, p.Count - i);
             }
 
-            private static void MarkCells(Road r)
+            private static void MarkCells(Trail r)
             {
                 foreach (Vector2 p in r.Points)
-                    _pf.RoadCells.Add(Pathfinder.Key(Pathfinder.CellOf(p.x), Pathfinder.CellOf(p.y)));
+                    _pf.TrailCells.Add(Pathfinder.Key(Pathfinder.CellOf(p.x), Pathfinder.CellOf(p.y)));
             }
 
             // ------------------------------------------------------------ locations
@@ -311,7 +393,7 @@ namespace TheGodsForgotten
                 var list = new List<Loc>();
                 foreach (ZoneSystem.LocationInstance li in ZoneSystem.instance.m_locationInstances.Values)
                     list.Add(ToLoc(li));
-                // Same order every time, so the same world always gets the same roads.
+                // Same order every time, so the same world always gets the same paths.
                 list.Sort((a, b) => a.Pos.x != b.Pos.x ? a.Pos.x.CompareTo(b.Pos.x) : a.Pos.y.CompareTo(b.Pos.y));
                 return list;
             }
@@ -321,7 +403,9 @@ namespace TheGodsForgotten
                 string name = li.m_location != null ? (li.m_location.m_prefabName ?? li.m_location.m_name) : "";
                 float radius = li.m_location != null ? li.m_location.m_exteriorRadius : 0f;
                 var pos = new Vector2(li.m_position.x, li.m_position.z);
-                return new Loc { Name = name, Pos = pos, Radius = radius, Priority = PriorityOf(name, radius), Island = IslandAt(pos) };
+                bool settlement = Matches(_settle, name);
+                return new Loc { Name = name, Pos = pos, Radius = radius, Priority = PriorityOf(name, radius), Island = IslandAt(pos),
+                    Trim = settlement ? 0f : radius * 0.85f };
             }
 
             private static int KeyOf(Loc l) { return Key(l.Name, l.Pos); }
@@ -366,12 +450,9 @@ namespace TheGodsForgotten
             {
                 ParsePairs(LocationPriorities.Value, 0, out _exact, out _wild);
                 ParsePairs(ExtraLocations.Value, 90, out _extraExact, out _extraWild);
-                _exclude = new List<Regex>();
-                foreach (string part in (ExcludeLocations.Value ?? "").Split(','))
-                {
-                    string s = part.Trim();
-                    if (s.Length > 0) _exclude.Add(Glob(s));
-                }
+                _exclude = GlobList(ExcludeLocations.Value);
+                _settle = GlobList(Settlements.Value);
+                _side = GlobList(SideLocations.Value);
             }
 
             // "Name=80, Other*=0" -> exact names and * patterns with their priorities.
@@ -468,7 +549,7 @@ namespace TheGodsForgotten
 
             // ------------------------------------------------------------ saving
 
-            // BepInEx\config\TheGodsForgotten\Roads\<world name>_<world id>.roads. Kept beside the
+            // BepInEx\config\TheGodsForgotten\Paths\<world name>_<world id>.paths. Kept beside the
             // config rather than the world so it works the same for local, cloud and server worlds.
             private static string FilePath()
             {
@@ -476,8 +557,8 @@ namespace TheGodsForgotten
                 string name = w != null ? w.m_name : "world";
                 long uid = w != null ? w.m_uid : 0;
                 foreach (char c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
-                return Path.Combine(Path.Combine(Path.Combine(BepInEx.Paths.ConfigPath, "TheGodsForgotten"), "Roads"),
-                    name + "_" + uid + ".roads");
+                return Path.Combine(Path.Combine(Path.Combine(BepInEx.Paths.ConfigPath, "TheGodsForgotten"), "Paths"),
+                    name + "_" + uid + ".paths");
             }
 
             private static void Save()
@@ -487,8 +568,8 @@ namespace TheGodsForgotten
                     var pkg = new ZPackage();
                     pkg.Write(FileVersion);
                     pkg.Write(_linkedCount);
-                    pkg.Write(_roads.Count);
-                    foreach (Road r in _roads)
+                    pkg.Write(_trails.Count);
+                    foreach (Trail r in _trails)
                     {
                         pkg.Write(r.Width);
                         pkg.Write(r.Points.Count);
@@ -501,7 +582,7 @@ namespace TheGodsForgotten
                 }
                 catch (Exception ex)
                 {
-                    Plugin.Log.LogWarning("Roads: could not save " + _file + ": " + ex.Message);
+                    Plugin.Log.LogWarning("Paths: could not save " + _file + ": " + ex.Message);
                 }
             }
 
@@ -513,13 +594,13 @@ namespace TheGodsForgotten
                     var pkg = new ZPackage(File.ReadAllBytes(_file));
                     if (pkg.ReadInt() != FileVersion) return false;
                     _linkedCount = pkg.ReadInt();
-                    int roads = pkg.ReadInt();
-                    for (int i = 0; i < roads; i++)
+                    int paths = pkg.ReadInt();
+                    for (int i = 0; i < paths; i++)
                     {
-                        var r = new Road { Width = pkg.ReadSingle() };
+                        var r = new Trail { Width = pkg.ReadSingle() };
                         int n = pkg.ReadInt();
                         for (int j = 0; j < n; j++) r.Points.Add(new Vector2(pkg.ReadSingle(), pkg.ReadSingle()));
-                        _roads.Add(r);
+                        _trails.Add(r);
                     }
                     int seen = pkg.ReadInt();
                     for (int i = 0; i < seen; i++) _seen.Add(pkg.ReadInt());
@@ -527,8 +608,8 @@ namespace TheGodsForgotten
                 }
                 catch (Exception ex)
                 {
-                    Plugin.Log.LogWarning("Roads: could not read " + _file + " (" + ex.Message + "), planning again.");
-                    _roads.Clear();
+                    Plugin.Log.LogWarning("Paths: could not read " + _file + " (" + ex.Message + "), planning again.");
+                    _trails.Clear();
                     _seen.Clear();
                     _linkedCount = 0;
                     return false;
@@ -540,10 +621,10 @@ namespace TheGodsForgotten
             internal static string Summary()
             {
                 float length = 0f;
-                foreach (Road r in _roads)
+                foreach (Trail r in _trails)
                     for (int i = 1; i < r.Points.Count; i++) length += Vector2.Distance(r.Points[i - 1], r.Points[i]);
                 var sb = new StringBuilder();
-                sb.Append("Roads: ").Append(_roads.Count).Append(" roads, ").Append((length / 1000f).ToString("0.0"))
+                sb.Append("Paths: ").Append(_trails.Count).Append(" paths, ").Append((length / 1000f).ToString("0.0"))
                   .Append(" km, joining ").Append(_linkedCount).Append(" locations. The plan knows ")
                   .Append(_seen.Count).Append(" of ").Append(ZoneSystem.instance.m_locationInstances.Count)
                   .Append(" locations in this world.\nSaved in ").Append(_file);
@@ -552,7 +633,7 @@ namespace TheGodsForgotten
 
             internal static IEnumerable<Vector3> MapPoints(float spacing)
             {
-                foreach (Road r in _roads)
+                foreach (Trail r in _trails)
                 {
                     float walked = spacing;
                     for (int i = 1; i < r.Points.Count; i++)

@@ -2,7 +2,7 @@
   "name": "TheGodsForgotten",
   "version_number": "0.8.0",
   "website_url": "https://github.com/clw79/Valheim-The-Gods-Forgotten",
-  "description": "A large overhaul of Valheim with a modern, clean look, from the loading screens to roads between locations. Every feature can be switched on or off and tuned in the config.",
+  "description": "A large overhaul of Valheim with a modern, clean look, from the loading screens to ancient paths between locations. Every feature can be switched on or off and tuned in the config.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360"
   ]

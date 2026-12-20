@@ -7,31 +7,52 @@ using UnityEngine;
 
 namespace TheGodsForgotten
 {
-    internal static partial class Roads
+    internal static partial class Paths
     {
-        // Presses planned roads into the ground, one zone (64 x 64 m) at a time.
+        // Presses planned paths into the ground, one zone (64 x 64 m) at a time.
         //
-        // Each road is cut into points 1 m apart, each with the height the road should have there
-        // (the land's height, evened out along the road by Smoothness). Every zone keeps a list of the
+        // Each path is cut into points 1 m apart, each with the height the path should have there
+        // (the land's height, evened out along the path by Smoothness). Every zone keeps a list of the
         // points that touch it. When the game builds a zone, we:
-        //  - add "keep clear" squares along the road so no trees or rocks are placed on it, and
-        //  - raise or lower each ground corner (vertex) near the road towards the road height, fading
-        //    out over a few metres at the sides, and paint the road surface.
+        //  - add "keep clear" squares along the path so no trees or rocks are placed on it, and
+        //  - raise or lower each ground corner (vertex) near the path towards the path height, fading
+        //    out over a few metres at the sides, and paint the path surface.
         // The changes go into the zone's TerrainComp, the object the game uses to remember hoe and
         // pickaxe work, which is saved with the world and sent to every player.
         private static class Terrain
         {
-            private const float Step = 1f;   // metres between road points
-            private const float Edge = 3f;   // metres over which the road blends into the land beside it
+            private const float Step = 1f;   // metres between path points
+            private const float Edge = 3f;   // metres over which the path blends into the land beside it
 
             private struct Sample
             {
                 internal Vector2 P;
-                internal float H;       // road height (world)
-                internal float Half;    // half the road width
+                internal float H;       // path height (world)
+                internal float Half;    // half the path width
             }
 
             private static readonly Dictionary<long, List<Sample>> _zones = new Dictionary<long, List<Sample>>();
+            private static List<Vector3> _settlements = new List<Vector3>();   // x, z, radius
+
+            internal static void SetSettlements(List<Vector3> circles) { _settlements = circles; }
+
+            // 0 inside a village or farm (leave its ground shape alone), 1 well outside, fading over 6 m.
+            private static float OutsideSettlements(Vector2 p)
+            {
+                float f = 1f;
+                foreach (Vector3 c in _settlements)
+                {
+                    float d = Vector2.Distance(p, new Vector2(c.x, c.y)) - c.z;
+                    if (d < 6f) f = Mathf.Min(f, Mathf.Clamp01(d / 6f));
+                }
+                return f;
+            }
+
+            // Smooth random value 0..1 that changes slowly across the map (Perlin noise).
+            private static float Noise(float x, float z, float scale)
+            {
+                return Mathf.PerlinNoise(x * scale + 1000f, z * scale + 1000f);
+            }
 
             // Private game members we need (looked up once).
             private static readonly AccessTools.FieldRef<TerrainComp, bool> TcInitialized = AccessTools.FieldRefAccess<TerrainComp, bool>("m_initialized");
@@ -50,27 +71,27 @@ namespace TheGodsForgotten
 
             internal static void Clear() { _zones.Clear(); }
 
-            internal static void Index(List<Road> roads)
+            internal static void Index(List<Trail> paths)
             {
                 _zones.Clear();
-                foreach (Road r in roads) Add(r);
+                foreach (Trail r in paths) Add(r);
             }
 
-            // Cuts a road into 1 m points with their heights and files them under every zone they touch.
-            internal static void Add(Road road)
+            // Cuts a path into 1 m points with their heights and files them under every zone they touch.
+            internal static void Add(Trail path)
             {
-                if (road.Points.Count < 2) return;
+                if (path.Points.Count < 2) return;
                 var pts = new List<Vector2>();
-                for (int i = 1; i < road.Points.Count; i++)
+                for (int i = 1; i < path.Points.Count; i++)
                 {
-                    Vector2 a = road.Points[i - 1], b = road.Points[i];
+                    Vector2 a = path.Points[i - 1], b = path.Points[i];
                     float len = Vector2.Distance(a, b);
                     int n = Mathf.Max(1, Mathf.CeilToInt(len / Step));
                     for (int k = 0; k < n; k++) pts.Add(Vector2.Lerp(a, b, k / (float)n));
                 }
-                pts.Add(road.Points[road.Points.Count - 1]);
+                pts.Add(path.Points[path.Points.Count - 1]);
 
-                // Land height under each point, then a running average along the road (Smoothness).
+                // Land height under each point, then a running average along the path (Smoothness).
                 WorldGenerator gen = WorldGenerator.instance;
                 float water = ZoneSystem.instance.m_waterLevel;
                 var raw = new float[pts.Count];
@@ -79,17 +100,20 @@ namespace TheGodsForgotten
                 var sum = new float[pts.Count + 1];
                 for (int i = 0; i < pts.Count; i++) sum[i + 1] = sum[i] + raw[i];
 
-                float half = road.Width * 0.5f;
-                float reach = half + Edge;
+                float half = path.Width * 0.5f;
+                float reach = half * 1.3f + Edge;
                 for (int i = 0; i < pts.Count; i++)
                 {
                     int lo = Mathf.Max(0, i - win), hi = Mathf.Min(pts.Count - 1, i + win);
                     float h = (sum[hi + 1] - sum[lo]) / (hi - lo + 1);
-                    // Ends stay at the land's own height so they meet locations and other roads cleanly.
+                    // Ends stay at the land's own height so they meet locations and other paths cleanly.
                     float endFade = Mathf.Clamp01(Mathf.Min(i, pts.Count - 1 - i) / (float)Mathf.Max(1, win));
                     h = Mathf.Lerp(raw[i], h, endFade);
                     h = Mathf.Max(h, water + 0.4f);
-                    var s = new Sample { P = pts[i], H = h, Half = half };
+                    float myHalf = half;
+                    // Worn paths wander in width: up to a third wider or narrower over tens of metres.
+                    if (WornEdges.Value) myHalf *= 0.7f + 0.6f * Noise(pts[i].x, pts[i].y, 0.04f);
+                    var s = new Sample { P = pts[i], H = h, Half = myHalf };
 
                     Vector2s z0 = ZoneSystem.GetZone(new Vector3(pts[i].x - reach, 0f, pts[i].y - reach));
                     Vector2s z1 = ZoneSystem.GetZone(new Vector3(pts[i].x + reach, 0f, pts[i].y + reach));
@@ -104,7 +128,7 @@ namespace TheGodsForgotten
                 }
             }
 
-            // "Keep clear" squares every 2 m along the road (the game's ZoneSystem.ClearArea).
+            // "Keep clear" squares every 2 m along the path (the game's ZoneSystem.ClearArea).
             internal static void AddClearAreas(Vector2s zoneID, IList clearAreas)
             {
                 List<Sample> samples;
@@ -162,6 +186,8 @@ namespace TheGodsForgotten
                         if (!Blend(samples, p, out blend, out target)) continue;
                         int idx = y * pitch + x;
                         float baseH = build.m_baseHeights[idx] + origin.y;
+                        blend *= Flatten.Value * OutsideSettlements(p);
+                        if (blend <= 0f) continue;
                         float want = Mathf.Clamp((target - baseH) * blend, -8f, 8f);
                         // On already explored land, keep a fade-out on top of what is there.
                         level[idx] = explored && blend < 1f ? Mathf.Lerp(level[idx], want, blend) : want;
@@ -171,15 +197,18 @@ namespace TheGodsForgotten
                     }
 
                 // Surface paint (same grid, half a square offset; see Heightmap.VertexMaskToWorld).
-                if (RoadSurface.Value != Surface.None && paint != null && modPaint != null)
+                if (PathSurface.Value != Surface.None && paint != null && modPaint != null)
                 {
-                    Color colour = RoadSurface.Value == Surface.Dirt ? Heightmap.m_paintMaskDirt : Heightmap.m_paintMaskPaved;
+                    Color colour = PathSurface.Value == Surface.Paved ? Heightmap.m_paintMaskPaved : Heightmap.m_paintMaskDirt;
                     for (int y = 0; y < pitch; y++)
                         for (int x = 0; x < pitch; x++)
                         {
                             Vector3 wp = hmap.VertexMaskToWorld(x, y);
                             float strength = PaintStrength(samples, new Vector2(wp.x, wp.z));
-                            if (strength <= 0f) continue;
+                            // Patchy dirt: grass grows back in places, more so towards the edges.
+                            if (WornEdges.Value && strength < 1f) strength *= Mathf.Lerp(0.3f, 1f, Noise(wp.x, wp.z, 0.35f));
+                            else if (WornEdges.Value) strength *= Mathf.Lerp(0.75f, 1f, Noise(wp.x, wp.z, 0.35f));
+                            if (strength <= 0.05f) continue;
                             int idx = y * pitch + x;
                             if (idx >= paint.Length) continue;
                             Color old = paint[idx];
@@ -199,8 +228,8 @@ namespace TheGodsForgotten
                 return changed;
             }
 
-            // How strongly a ground corner follows the road (1 on the road, fading to 0 at the
-            // sides) and the road height there, mixed from all nearby road points so junctions meet.
+            // How strongly a ground corner follows the path (1 on the path, fading to 0 at the
+            // sides) and the path height there, mixed from all nearby path points so junctions meet.
             private static bool Blend(List<Sample> samples, Vector2 p, out float blend, out float target)
             {
                 blend = 0f; target = 0f;
@@ -242,8 +271,8 @@ namespace TheGodsForgotten
                 return best;
             }
 
-            // The tgf_roads pave command: press roads into the zones around the player, for land
-            // explored before the roads existed. Trees already standing on the road stay.
+            // The tgf_paths pave command: press paths into the zones around the player, for land
+            // explored before the paths existed. Trees already standing on the path stay.
             internal static int PaveAround(int radius)
             {
                 if (Player.m_localPlayer == null) return 0;
