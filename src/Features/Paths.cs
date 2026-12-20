@@ -57,6 +57,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> PathReuse;
         internal static ConfigEntry<int> SearchLimit;
         internal static ConfigEntry<float> Flatten;
+        internal static ConfigEntry<float> MaxRaise;
+        internal static ConfigEntry<float> MaxCut;
         internal static ConfigEntry<bool> WornEdges;
         internal static ConfigEntry<string> Settlements;
         internal static ConfigEntry<string> SideLocations;
@@ -77,6 +79,12 @@ namespace TheGodsForgotten
             Flatten = config.Bind(Section, "Flatten", 0.6f, new ConfigDescription(
                 "How much the ground under a path is levelled out. 0 = the path only follows the land, 1 = fully levelled like a built road.",
                 new AcceptableValueRange<float>(0f, 1f)));
+            MaxRaise = config.Bind(Section, "MaxRaise", 0.1f, new ConfigDescription(
+                "Most a path may lift the ground, in metres. Kept tiny so paths never sit on a raised bank.",
+                new AcceptableValueRange<float>(0f, 3f)));
+            MaxCut = config.Bind(Section, "MaxCut", 1.5f, new ConfigDescription(
+                "Most a path may sink into the ground, in metres (worn hollows over bumps).",
+                new AcceptableValueRange<float>(0f, 4f)));
             ClearVegetation = config.Bind(Section, "ClearVegetation", true,
                 "Keep trees, bushes and rocks off the paths.");
             Smoothness = config.Bind(Section, "Smoothness", 15f, new ConfigDescription(

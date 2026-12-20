@@ -109,6 +109,8 @@ namespace TheGodsForgotten
                     // Ends stay at the land's own height so they meet locations and other paths cleanly.
                     float endFade = Mathf.Clamp01(Mathf.Min(i, pts.Count - 1 - i) / (float)Mathf.Max(1, win));
                     h = Mathf.Lerp(raw[i], h, endFade);
+                    // A worn path never runs on a bank above the land: it may only sink into it.
+                    h = Mathf.Min(h, raw[i] + MaxRaise.Value);
                     h = Mathf.Max(h, water + 0.4f);
                     float myHalf = half;
                     // Worn paths wander in width: up to a third wider or narrower over tens of metres.
@@ -188,7 +190,7 @@ namespace TheGodsForgotten
                         float baseH = build.m_baseHeights[idx] + origin.y;
                         blend *= Flatten.Value * OutsideSettlements(p);
                         if (blend <= 0f) continue;
-                        float want = Mathf.Clamp((target - baseH) * blend, -8f, 8f);
+                        float want = Mathf.Clamp(target - baseH, -MaxCut.Value, MaxRaise.Value) * blend;
                         // On already explored land, keep a fade-out on top of what is there.
                         level[idx] = explored && blend < 1f ? Mathf.Lerp(level[idx], want, blend) : want;
                         smooth[idx] = 0f;
@@ -205,10 +207,12 @@ namespace TheGodsForgotten
                         {
                             Vector3 wp = hmap.VertexMaskToWorld(x, y);
                             float strength = PaintStrength(samples, new Vector2(wp.x, wp.z));
-                            // Patchy dirt: grass grows back in places, more so towards the edges.
-                            if (WornEdges.Value && strength < 1f) strength *= Mathf.Lerp(0.3f, 1f, Noise(wp.x, wp.z, 0.35f));
-                            else if (WornEdges.Value) strength *= Mathf.Lerp(0.75f, 1f, Noise(wp.x, wp.z, 0.35f));
-                            if (strength <= 0.05f) continue;
+                            // Patchy edges: here and there the grass has grown back over the edge of the path.
+                            // The game only removes grass where the dirt colour is over one half, so a
+                            // spot is either dirt (at least 0.8) or left alone.
+                            if (WornEdges.Value && strength < 1f && Noise(wp.x, wp.z, 0.35f) < 0.45f) continue;
+                            if (strength < 0.5f) continue;
+                            strength = Mathf.Max(strength, 0.8f);
                             int idx = y * pitch + x;
                             if (idx >= paint.Length) continue;
                             Color old = paint[idx];
@@ -261,10 +265,10 @@ namespace TheGodsForgotten
                     Sample s = samples[i];
                     float dx = s.P.x - p.x, dz = s.P.y - p.y;
                     float d2 = dx * dx + dz * dz;
-                    float outer = s.Half + 0.5f;
+                    float outer = s.Half + 1f;
                     if (d2 >= outer * outer) continue;
                     float d = Mathf.Sqrt(d2);
-                    float inner = s.Half * 0.6f;
+                    float inner = s.Half;
                     float t = d <= inner ? 1f : 1f - (d - inner) / (outer - inner);
                     if (t > best) best = t;
                 }

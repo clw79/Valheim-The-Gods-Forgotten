@@ -5,7 +5,8 @@
   server plans paths between the spawn stones and the most important locations on each island (bosses,
   traders, villages, crypts, towers...), following the land around hills and water and sharing the way where
   paths meet. Each piece of land gets its path when it is first built: worn dirt that wanders in width and is
-  patchy at the edges (`WornEdges`), ground only partly levelled (`Flatten`), trees and rocks kept off.
+  patchy at the edges (`WornEdges`), ground only partly levelled (`Flatten`) and never raised into a bank: paths only sink slightly into the land
+  (`MaxRaise`, `MaxCut`), trees and rocks kept off.
   `Surface = Paved` gives stone paths instead. The plan is saved per world in
   `BepInEx/config/TheGodsForgotten/Paths/`. Idea from the ProceduralRoads mod by warpalicious; written from
   scratch, no Jotunn needed.
