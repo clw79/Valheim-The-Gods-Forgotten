@@ -147,9 +147,18 @@ namespace TheGodsForgotten
             Settings settings = Settings.instance;
             Transform skip2 = settings != null ? settings.transform : null;
             ApplyTo(_menuRoot, skip, skip2, 0.3f);
-            // The character screen's buttons have the same thin gold frames as the Settings window.
-            if (SettingsEnabled.Value && fs.m_characterSelectScreen != null)
-                ApplyTo(fs.m_characterSelectScreen.transform, skip, skip2, SettingsGoldShare.Value);
+            // The character screen, the world and server screens and the popups have the same thin gold
+            // frames on their buttons and tabs as the Settings window, and gold titles ("Select World").
+            if (SettingsEnabled.Value)
+                foreach (GameObject panel in new[] { fs.m_characterSelectScreen, fs.m_startGamePanel, fs.m_createWorldPanel,
+                    fs.m_worldListPanel, fs.m_serverListPanel, fs.m_worldSourceInfoPanel, fs.m_removeWorldDialog,
+                    fs.m_removeCharacterDialog, fs.m_worldVersionPanel, fs.m_playerVersionPanel, fs.m_newGameVersionPanel,
+                    fs.m_connectionFailedPanel })
+                {
+                    if (panel == null) continue;
+                    ApplyTo(panel.transform, skip, skip2, SettingsGoldShare.Value);
+                    GuardAllText(panel.transform, skip);
+                }
             ApplyMenuPanels(_menuRoot);
             ApplyMainMenuPanel(fs);
             ApplyCharacterPanels(fs);
@@ -241,6 +250,16 @@ namespace TheGodsForgotten
                 Sprite blue = RecolorSprite(img.sprite, goldShare);
                 if (blue != null) img.sprite = blue;
             }
+        }
+
+        // Gives every label under root (not only button labels) the guard that keeps it free of gold:
+        // titles like "Select World" get their gold from the text's material or colour gradient, which
+        // the plain colour check doesn't see.
+        private static void GuardAllText(Transform root, Transform skip)
+        {
+            foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
+                if (!Skipped(text.transform, skip, null) && text.GetComponent<GoldGuard>() == null)
+                    text.gameObject.AddComponent<GoldGuard>();
         }
 
         private static bool Skipped(Transform t, Transform skip, Transform skip2)
