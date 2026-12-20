@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+- New feature: roads between the world's locations (`[Roads]`). When a world first loads, the server plans
+  roads between the spawn stones and the most important locations on each island (bosses, traders, villages,
+  crypts, towers...), following the land around hills and water and sharing the way where roads meet. Each
+  piece of land gets its road (flattened, paved or dirt, trees and rocks kept off) when it is first built.
+  The plan is saved per world in `BepInEx/config/TheGodsForgotten/Roads/`. Idea from the ProceduralRoads mod
+  by warpalicious; written from scratch, no Jotunn needed.
+- New and modded locations are joined to the nearest road automatically (on world load or as soon as they
+  appear). Unknown locations get roads when big enough (`LinkUnknownLocations`, `UnknownLocationMinRadius`),
+  and `ExtraLocations` / `ExcludeLocations` / `LocationPriorities` pick which ones by name (`*` allowed).
+- Console command `tgf_roads` (`info`, `map`, `link`, `pave [zones]`).
+
 ## 0.7.0
 - The game's first screen (the big orange VALHEIM logo while the game starts up) now shows The Gods
   Forgotten title picture instead (steel and rune-blue VALHEIM with red slashes). The game's logo and its
