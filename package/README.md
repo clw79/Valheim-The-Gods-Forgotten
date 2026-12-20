@@ -21,6 +21,15 @@ Config sections `[StartScreens]` and `[LoadingScreens]`.
 Valheim's orange-gold on the start screens becomes rune-glow blue, matching the runes in the start
 screen art: the selected menu item and its arrows, the line above the menu, the small links and the
 on/off switches. Pick any colour with `AccentColor`. Config section `[MenuColors]`.
+The Settings window (from the main menu and in game) gets the same treatment: the gold frames around
+the tabs, buttons and panel and the orange lines on the controller page turn blue. Config section
+`[SettingsColors]`.
+
+### Panel style
+One panel look across the mod: black see-through panels with rounded corners and a thin accent edge.
+The game's wood boards on the start screens and in Settings (popups, world list, character screen bar)
+are replaced by it, the main menu's buttons sit on one, and the saga card and character list use it
+too. Config section `[PanelStyle]`.
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,

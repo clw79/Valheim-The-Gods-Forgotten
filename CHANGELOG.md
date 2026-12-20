@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.5.0
+- New feature: settings colours. The Settings window (from the main menu and from the in-game menu)
+  loses its gold and orange: the frames around the tabs, buttons, arrows and the panel, and the lines
+  on the controller page, become the accent colour; dark gold shading becomes plain dark grey
+  (`DarkGoldToGrey`). Config section `[SettingsColors]`. Pictures with some gold in them are listed in
+  the log as "SettingsColors picture" so anything still orange can be tracked down.
+- New feature: panel style. One panel look for the whole mod: black see-through panels with rounded
+  corners and a thin accent edge. The game's painted wood boards on the start screens (Settings window,
+  character screen bar, popups, world list) are replaced by it, and the saga card and character list
+  use it too (their own `BackgroundOpacity` settings are gone). Config section `[PanelStyle]`
+  (colour, opacity of main and inner panels, edge on/off and width, corner radius, which pictures count
+  as boards, `CharacterScreenBar`). The main menu's buttons get a panel behind them too
+  (`MainMenuPanel`, `MainMenuPadding`).
+- Hover colours: buttons that swap pictures or animate on hover no longer turn orange (picture swaps
+  are recoloured and a guard checks animated buttons after each frame). The character screen's
+  buttons lose their gold frames too, and so do the world and server screens, the create-world screen,
+  Manage saves and the popups, including gold titles like "Select World".
+- Manage saves: the cloud storage bar is easier to read (visible track with an accent edge, marks at
+  25/50/75%, the filled part turns red as storage gets full: `StorageBar`, `StorageWarnAt`), and the pale
+  gold title turns blue.
+- Manage saves now shows the start screen picture behind it instead of the game's blurred campfire scene.
+- Fix: pressing Back on the character screen no longer flashes the game's campfire scene before the
+  start screen picture. The picture now appears at once when you leave the character screen.
+- Menu colours keep working while Settings is open from the main menu (the main menu is switched off
+  then, which made the colour pass lose track of the menu).
+
 ## 0.4.0
 - New feature: character screen. Your character stands in front of a picture (the aurora plaza)
   instead of the campfire scenery, with flickering torch lights and an aurora glow on them. The camera

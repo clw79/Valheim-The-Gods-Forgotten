@@ -32,7 +32,6 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> SagaX;
         internal static ConfigEntry<float> SagaY;
         internal static ConfigEntry<float> SagaWidth;
-        internal static ConfigEntry<float> SagaOpacity;
 
         private static RectTransform _saga;
         private static TextMeshProUGUI _sagaTitle, _sagaBody, _sagaSkillsTitle, _sagaSkills;
@@ -84,8 +83,6 @@ namespace TheGodsForgotten
                     new AcceptableValueRange<float>(-500f, 500f)));
             SagaWidth = config.Bind(SagaSection, "Width", 380f,
                 new ConfigDescription("Width of the card, in UI pixels.", new AcceptableValueRange<float>(250f, 700f)));
-            SagaOpacity = config.Bind(SagaSection, "BackgroundOpacity", 0.95f,
-                new ConfigDescription("How dark the card's background is (0 = see-through, 1 = solid black).", new AcceptableValueRange<float>(0f, 1f)));
         }
 
         private static void BuildSaga(FejdStartup fs)
@@ -133,7 +130,7 @@ namespace TheGodsForgotten
             _saga.pivot = new Vector2(ax, 0.5f);
             _saga.anchoredPosition = new Vector2(right ? -SagaX.Value : SagaX.Value, SagaY.Value);
             _saga.sizeDelta = new Vector2(SagaWidth.Value, _saga.sizeDelta.y);
-            _saga.GetComponent<Image>().color = new Color(0f, 0f, 0f, SagaOpacity.Value);
+            MenuColors.StylePanel(_saga.GetComponent<Image>(), true);   // the shared [PanelStyle] look
             Color accent = Accent;
             _sagaTitle.color = accent;
             _sagaSkillsTitle.color = accent;

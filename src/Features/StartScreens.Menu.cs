@@ -21,10 +21,13 @@ namespace TheGodsForgotten
         private static Background _menuBg;
         private static readonly List<GameObject> _logos = new List<GameObject>();
         private static bool _logosHidden;
+        // True while the character screen shows its own backdrop instead of our picture.
+        private static bool _hiddenForBackdrop;
 
         private static void SetupMenu(FejdStartup fs)
         {
             _menuBg = null;
+            _hiddenForBackdrop = false;
             if (fs.m_mainMenu == null) return;
             Canvas canvas = fs.m_mainMenu.GetComponentInParent<Canvas>();
             if (canvas == null) { Plugin.Log.LogWarning("StartScreens: menu canvas not found."); return; }
@@ -55,16 +58,28 @@ namespace TheGodsForgotten
             if (_menuBg == null) return;
             bool want = false;
             bool mainMenuOpen = false;
+            bool backdropShowing = false;
             if (Enabled.Value)
             {
                 if (Active(fs.m_loading)) want = OnMainMenu.Value || OnWorldSelect.Value;
                 else if (Active(fs.m_startGamePanel) || Active(fs.m_createWorldPanel)) want = OnWorldSelect.Value;
-                else if (Active(fs.m_characterSelectScreen)) want = OnCharacterSelect.Value && !CharacterScreen.BackdropReady;
+                else if (Active(fs.m_characterSelectScreen))
+                {
+                    backdropShowing = CharacterScreen.BackdropReady;
+                    want = OnCharacterSelect.Value && !backdropShowing;
+                }
                 else if (Active(fs.m_creditsPanel)) want = OnMainMenu.Value;
+                // Manage saves (from the character or world screen) covers the menus: show the picture behind it.
+                else if (fs.m_manageSavesMenu != null && fs.m_manageSavesMenu.IsVisible()) want = OnMainMenu.Value;
                 else if (Active(fs.m_mainMenu)) { want = OnMainMenu.Value; mainMenuOpen = true; }
                 else want = _menuBg.Group.alpha > 0.5f; // a popup on top: keep what was there
             }
-            _menuBg.Show(want, false);
+            // Coming back from the character screen (Back, or starting the game): appear at once. A fade-in
+            // would let the game's campfire scene show through for a moment, because the character
+            // screen's backdrop is already leaving and the scenery comes back the same frame.
+            bool instant = want && _hiddenForBackdrop;
+            _hiddenForBackdrop = backdropShowing;
+            _menuBg.Show(want, instant);
 
             bool hideLogo = Enabled.Value && mainMenuOpen && want && HideGameLogo.Value;
             if (hideLogo != _logosHidden)
