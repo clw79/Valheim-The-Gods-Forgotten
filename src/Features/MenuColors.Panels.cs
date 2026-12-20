@@ -7,8 +7,8 @@ using UnityEngine.UI;
 namespace TheGodsForgotten
 {
     // [SettingsLook]: a new look for the Settings window. The game's painted wood boards behind the
-    // window and behind each tab's page are swapped for dark see-through panels like the saga card
-    // on the character screen, with a thin accent-coloured edge.
+    // window and behind each tab's page are swapped for dark see-through black panels like the saga
+    // card on the character screen, with rounded corners and a thin accent-coloured edge.
     //
     // How the boards are found: by the name of the game's picture. The window's board is
     // "woodpanel_settings", popups use "woodpanel_password", drop-down lists "woodpanel_400_tileable",
@@ -24,6 +24,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> InnerOpacity;
         internal static ConfigEntry<bool> PanelEdge;
         internal static ConfigEntry<float> PanelEdgeWidth;
+        internal static ConfigEntry<float> CornerRadius;
         internal static ConfigEntry<string> BoardPictures;
 
         private static void InitPanels(ConfigFile config)
@@ -31,16 +32,18 @@ namespace TheGodsForgotten
             PanelsEnabled = config.Bind(PanelSection, "Enabled", true,
                 "Replace the wood boards behind the Settings window with dark see-through panels like the saga card. " +
                 "Takes effect the next time Settings opens.");
-            PanelColor = config.Bind(PanelSection, "PanelColor", new Color(0.02f, 0.03f, 0.05f, 1f),
-                "Colour of the panels (hex RRGGBBAA; the AA part is ignored, see the opacity settings). Default is a very dark night blue.");
-            PanelOpacity = config.Bind(PanelSection, "PanelOpacity", 0.9f,
+            PanelColor = config.Bind(PanelSection, "PanelColor", new Color(0f, 0f, 0f, 1f),
+                "Colour of the panels (hex RRGGBBAA; the AA part is ignored, see the opacity settings). Default is black, like the saga card.");
+            PanelOpacity = config.Bind(PanelSection, "PanelOpacity", 0.85f,
                 new ConfigDescription("How solid the window's main panel is (0 = invisible, 1 = solid).", new AcceptableValueRange<float>(0f, 1f)));
-            InnerOpacity = config.Bind(PanelSection, "InnerOpacity", 0.35f,
+            InnerOpacity = config.Bind(PanelSection, "InnerOpacity", 0.3f,
                 new ConfigDescription("How solid the inner panels (each tab's page) are, on top of the main panel.", new AcceptableValueRange<float>(0f, 1f)));
             PanelEdge = config.Bind(PanelSection, "AccentEdge", true,
                 "Draw a thin accent-coloured edge around the main panel.");
             PanelEdgeWidth = config.Bind(PanelSection, "AccentEdgeWidth", 2f,
                 new ConfigDescription("Width of that edge, in pixels.", new AcceptableValueRange<float>(0.5f, 8f)));
+            CornerRadius = config.Bind(PanelSection, "CornerRadius", 12f,
+                new ConfigDescription("How rounded the panel corners are, in pixels (1 = square).", new AcceptableValueRange<float>(1f, 64f)));
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
                 "Which of the game's pictures are wood boards to replace, by part of their name, separated by commas. " +
                 "The log line \"SettingsLook pictures\" lists every picture name in the Settings window.");
@@ -64,26 +67,80 @@ namespace TheGodsForgotten
                 bool main = kind == 1;
                 Color c = PanelColor.Value;
                 c.a = main ? PanelOpacity.Value : InnerOpacity.Value;
-                img.sprite = null;          // plain rectangle instead of the painted wood
+                // A rounded rectangle instead of the painted wood. "Sliced" keeps the corners the same size
+                // however big the panel is: only the middle of the picture is stretched.
+                img.sprite = RoundedSprite(CornerRadius.Value, 0f);
                 img.overrideSprite = null;
                 // The game's board also has its own material carrying the wood texture with ragged
-                // edges; with no sprite, Unity would draw that texture instead. Plain UI material:
+                // edges; Unity would draw that instead of a plain picture. Plain UI material:
                 img.material = null;
-                img.type = Image.Type.Simple;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 1f;
                 img.color = c;
-                if (main && PanelEdge.Value && img.GetComponent<Outline>() == null)
+                if (main && PanelEdge.Value && img.transform.Find(EdgeName) == null)
                 {
-                    // Outline draws the panel again, shifted by a few pixels each way, behind it: on a plain
-                    // rectangle that shows as a thin edge around it.
-                    Outline edge = img.gameObject.AddComponent<Outline>();
+                    // The edge is a separate rounded ring on top of the panel. (Drawing it behind would show
+                    // through the see-through panel and tint the whole thing.) First child, so the panel's
+                    // own contents still draw over it.
+                    var go = new GameObject(EdgeName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                    go.GetComponent<LayoutElement>().ignoreLayout = true;   // never pushed around by a layout group
+                    go.layer = img.gameObject.layer;
+                    var rt = (RectTransform)go.transform;
+                    rt.SetParent(img.transform, false);
+                    rt.SetAsFirstSibling();
+                    rt.anchorMin = Vector2.zero;
+                    rt.anchorMax = Vector2.one;
+                    rt.offsetMin = Vector2.zero;
+                    rt.offsetMax = Vector2.zero;
+                    var edge = go.GetComponent<Image>();
+                    edge.sprite = RoundedSprite(CornerRadius.Value, PanelEdgeWidth.Value);
+                    edge.type = Image.Type.Sliced;
+                    edge.raycastTarget = false;
                     Color a = Accent.Value;
-                    a.a = 0.8f;
-                    edge.effectColor = a;
-                    float w = PanelEdgeWidth.Value;
-                    edge.effectDistance = new Vector2(w, -w);
-                    edge.useGraphicAlpha = false;
+                    a.a = 0.85f;
+                    edge.color = a;
                 }
             }
+        }
+
+        private const string EdgeName = "TheGodsForgotten_Edge";
+        private static readonly Dictionary<string, Sprite> _rounded = new Dictionary<string, Sprite>();
+
+        // Makes (once) a white rounded-rectangle picture: filled when ring is 0, otherwise just an edge
+        // ring that many pixels wide. Edges are softened over one pixel so they look smooth. Tinted by
+        // the Image's colour.
+        private static Sprite RoundedSprite(float radius, float ring)
+        {
+            int r = Mathf.Clamp(Mathf.RoundToInt(radius), 1, 64);
+            string key = r + "|" + ring.ToString("0.0");
+            Sprite sp;
+            if (_rounded.TryGetValue(key, out sp) && sp != null) return sp;
+            int size = r * 2 + 4;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            var px = new Color32[size * size];
+            float half = size / 2f;
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    // Distance outside a rounded square (negative = inside), measured from the pixel centre.
+                    float dx = Mathf.Max(Mathf.Abs(x + 0.5f - half) - (half - r), 0f);
+                    float dy = Mathf.Max(Mathf.Abs(y + 0.5f - half) - (half - r), 0f);
+                    float d = Mathf.Sqrt(dx * dx + dy * dy) - r;
+                    float a = Mathf.Clamp01(0.5f - d);                       // inside the outer edge
+                    if (ring > 0f) a *= Mathf.Clamp01(d + ring + 0.5f);      // and outside the inner edge
+                    px[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            tex.SetPixels32(px);
+            tex.Apply(false, true);
+            tex.name = "TheGodsForgotten_Rounded";
+            float b = r + 1;
+            sp = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
+                SpriteMeshType.FullRect, new Vector4(b, b, b, b));
+            sp.name = "TheGodsForgotten_Rounded";
+            _rounded[key] = sp;
+            return sp;
         }
 
         private static string[] BoardNames()
