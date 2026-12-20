@@ -6,6 +6,12 @@
   on the controller page, become the accent colour; dark gold shading becomes plain dark grey
   (`DarkGoldToGrey`). Config section `[SettingsColors]`. Pictures with some gold in them are listed in
   the log as "SettingsColors picture" so anything still orange can be tracked down.
+- New feature: settings look. The painted wood boards behind the Settings window are replaced by dark
+  see-through panels like the saga card, with a thin accent edge. Config section `[SettingsLook]`
+  (colour, opacity of the main and inner panels, edge on/off and width).
+- Hover colours: buttons that swap pictures or animate on hover no longer turn orange (picture swaps
+  are recoloured and a guard checks animated buttons after each frame). The character screen's
+  buttons lose their gold frames too.
 - Fix: pressing Back on the character screen no longer flashes the game's campfire scene before the
   start screen picture. The picture now appears at once when you leave the character screen.
 - Menu colours keep working while Settings is open from the main menu (the main menu is switched off

@@ -28,7 +28,7 @@ namespace TheGodsForgotten
     // FejdStartup.Update, so panels that open later (world list, settings) get recoloured too. Anything
     // already recoloured is no longer orange, so running again changes nothing.
     [Feature(110)]
-    internal static class MenuColors
+    internal static partial class MenuColors
     {
         private const string Section = "MenuColors";
 
@@ -69,7 +69,7 @@ namespace TheGodsForgotten
                 "Also recolour the Settings window (from the main menu and in game): the gold frames around tabs, buttons and the " +
                 "panel, the orange lines on the controller page, and any orange text. Takes effect the next time Settings opens.");
             SettingsGoldShare = config.Bind("SettingsColors", "MinGoldShare", 0.02f,
-                new ConfigDescription("In the Settings window, a picture is recoloured when at least this share of it is bright gold " +
+                new ConfigDescription("In the Settings window and on the character screen's buttons, a picture is recoloured when at least this share of it is bright gold " +
                     "(0.02 = 2%). Frames are mostly see-through or dark with a thin gold edge, so the share is small. Raise it if " +
                     "something that should keep its colours turns blue.", new AcceptableValueRange<float>(0.001f, 1f)));
             DarkGoldToGrey = config.Bind("SettingsColors", "DarkGoldToGrey", true,
@@ -78,6 +78,8 @@ namespace TheGodsForgotten
             LogLeftovers = config.Bind("SettingsColors", "LogPictures", true,
                 "Write each picture in the Settings window that has some gold in it to BepInEx/LogOutput.log (\"SettingsColors picture\"), " +
                 "with how much gold it has and whether it was recoloured. Helps track down anything still orange.");
+
+            InitPanels(config);
 
             Accent.SettingChanged += (s, e) => ClearCache();
             DarkGoldToGrey.SettingChanged += (s, e) => ClearCache();
@@ -145,6 +147,9 @@ namespace TheGodsForgotten
             Settings settings = Settings.instance;
             Transform skip2 = settings != null ? settings.transform : null;
             ApplyTo(_menuRoot, skip, skip2, 0.3f);
+            // The character screen's buttons have the same thin gold frames as the Settings window.
+            if (SettingsEnabled.Value && fs.m_characterSelectScreen != null)
+                ApplyTo(fs.m_characterSelectScreen.transform, skip, skip2, SettingsGoldShare.Value);
         }
 
         // The Settings window, from the main menu (FejdStartup.OnButtonSettings) or the in-game menu
@@ -152,7 +157,9 @@ namespace TheGodsForgotten
         private static void ApplySettings(Settings settings)
         {
             if (!Enabled.Value || !SettingsEnabled.Value || settings == null) return;
+            LogSettingsButtons(settings);
             ApplyTo(settings.transform, null, null, SettingsGoldShare.Value);
+            ApplyPanels(settings);
         }
 
         // Goes through everything under root once: colour blocks, remembered colours, text, tinted
@@ -171,6 +178,28 @@ namespace TheGodsForgotten
                 nb.selectedColor = Fix(cb.selectedColor);
                 nb.disabledColor = Fix(cb.disabledColor);
                 if (nb != cb) sel.colors = nb;
+
+                // "Sprite swap" buttons show a different picture when pointed at, pressed or selected:
+                // that picture can have its own gold frame, so recolour those too.
+                if (RecolorPictures.Value && sel.transition == Selectable.Transition.SpriteSwap)
+                {
+                    SpriteState ss = sel.spriteState;
+                    SpriteState ns = ss;
+                    ns.highlightedSprite = SwapSprite(ss.highlightedSprite, goldShare);
+                    ns.pressedSprite = SwapSprite(ss.pressedSprite, goldShare);
+                    ns.selectedSprite = SwapSprite(ss.selectedSprite, goldShare);
+                    ns.disabledSprite = SwapSprite(ss.disabledSprite, goldShare);
+                    if (!ns.Equals(ss)) sel.spriteState = ns;
+                }
+
+                // Buttons animated by the game (transition = Animation) change their pictures' colour
+                // or picture while you point at them, after our pass has run: a guard checks them after
+                // the animation each frame (see HoverGuard).
+                if (sel.transition == Selectable.Transition.Animation && sel.GetComponent<HoverGuard>() == null)
+                {
+                    HoverGuard hg = sel.gameObject.AddComponent<HoverGuard>();
+                    hg.GoldShare = goldShare;
+                }
             }
 
             foreach (ButtonTextColor btc in root.GetComponentsInChildren<ButtonTextColor>(true))
@@ -214,6 +243,53 @@ namespace TheGodsForgotten
         private static bool Skipped(Transform t, Transform skip, Transform skip2)
         {
             return (skip != null && t.IsChildOf(skip)) || (skip2 != null && t.IsChildOf(skip2));
+        }
+
+        private static Sprite SwapSprite(Sprite sp, float goldShare)
+        {
+            if (sp == null) return null;
+            Sprite blue = RecolorSprite(sp, goldShare);
+            return blue ?? sp;
+        }
+
+        // Keeps the pictures of one animated button free of gold. The hover animation can set a
+        // picture's colour or swap in another picture; this runs after animations (LateUpdate) and
+        // undoes it. A few colour compares per picture per frame, and a dictionary lookup only when a
+        // picture actually changes.
+        internal class HoverGuard : MonoBehaviour
+        {
+            internal float GoldShare = 0.3f;
+            private Image[] _images;
+            private Sprite[] _last;
+
+            private void Start()
+            {
+                var list = new List<Image>();
+                foreach (Image img in GetComponentsInChildren<Image>(true))
+                    if (img.GetComponentInParent<Valheim.SettingsGui.GamepadMapController>(true) == null) list.Add(img);
+                _images = list.ToArray();
+                _last = new Sprite[_images.Length];
+            }
+
+            private void LateUpdate()
+            {
+                if (_images == null || !Enabled.Value) return;
+                for (int i = 0; i < _images.Length; i++)
+                {
+                    Image img = _images[i];
+                    if (img == null || !img.isActiveAndEnabled) continue;
+                    if (IsGold(img.color)) img.color = Recolor(img.color);
+                    if (img.sprite != _last[i])
+                    {
+                        if (img.sprite != null && RecolorPictures.Value)
+                        {
+                            Sprite blue = RecolorSprite(img.sprite, GoldShare);
+                            if (blue != null) img.sprite = blue;
+                        }
+                        _last[i] = img.sprite;
+                    }
+                }
+            }
         }
 
         // Keeps one button label blue. The hover orange on the main menu isn't in the button's colour
@@ -268,6 +344,28 @@ namespace TheGodsForgotten
                         " gradient=" + t.enableVertexGradient + " material=" + (t.fontSharedMaterial != null ? t.fontSharedMaterial.name : "none"));
                 foreach (Graphic g in b.GetComponentsInChildren<Graphic>(true))
                     if (!(g is TMP_Text)) sb.Append(" | " + g.GetType().Name + " '" + g.name + "' color=" + Hex(g.color));
+                Plugin.Log.LogInfo(sb.ToString());
+            }
+        }
+
+        // Once per launch: how the Settings window's buttons change on hover, written before we touch
+        // them, so if a hover is still orange the log ("SettingsColors button") says why.
+        private static bool _settingsLogged;
+
+        private static void LogSettingsButtons(Settings settings)
+        {
+            if (_settingsLogged || !LogLeftovers.Value) return;
+            _settingsLogged = true;
+            foreach (Button b in settings.GetComponentsInChildren<Button>(true))
+            {
+                var sb = new System.Text.StringBuilder("SettingsColors button '" + b.name + "' transition=" + b.transition +
+                    " highlighted=" + Hex(b.colors.highlightedColor) + " selected=" + Hex(b.colors.selectedColor));
+                if (b.transition == Selectable.Transition.SpriteSwap)
+                    sb.Append(" hoverSprite=" + (b.spriteState.highlightedSprite != null ? b.spriteState.highlightedSprite.name : "none"));
+                foreach (Graphic g in b.GetComponentsInChildren<Graphic>(true))
+                    if (!(g is TMP_Text))
+                        sb.Append(" | " + g.name + " color=" + Hex(g.color) +
+                            (g is Image && ((Image)g).sprite != null ? " sprite=" + ((Image)g).sprite.name : ""));
                 Plugin.Log.LogInfo(sb.ToString());
             }
         }
