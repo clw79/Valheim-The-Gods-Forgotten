@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0
+- New feature: the forgotten gods' runestones (`[Runestones]`). Every runestone glows rune blue instead of red
+  and carries the name of a forgotten god ("Stone of Hrafnir, Keeper of Axes"), shown when you look at it.
+- Reading a stone for the first time raises one skill by a level (`LevelsPerStone`), once per stone per
+  character. The skill is picked from the skills that suit the stone's biome (`[Runestones.Skills]`), from the
+  world seed, so a stone is the same for everyone on a server.
+- Every 5 stones read, that stone's god grants a lasting favour: the skill learns 5% faster, up to 25%
+  (`MilestoneEvery`, `MilestoneXpBonus`, `MaxXpBonus`). After 3 stones of one god, their next stone lets you
+  choose the skill (Shift + E on the stone) (`ChooseAfter`).
+- Console command `tgf_runestones` (`info`, `reset`, `look`).
+
 ## 0.9.0
 - Paths reach the mines from the OreMines mod (blacks7ar): every mine gets its own full-width branch path to
   the nearest path or abandoned village/farm within 800 m, and mines too far away can join a branch made for
