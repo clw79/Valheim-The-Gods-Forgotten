@@ -30,6 +30,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> PanelEdgeWidth;
         internal static ConfigEntry<float> CornerRadius;
         internal static ConfigEntry<bool> CharacterBar;
+        internal static ConfigEntry<float> SectionFill;
+        internal static ConfigEntry<float> SectionEdge;
         internal static ConfigEntry<bool> MainMenuPanel;
         internal static ConfigEntry<bool> StorageBarStyle;
         internal static ConfigEntry<float> StorageWarnAt;
@@ -54,6 +56,12 @@ namespace TheGodsForgotten
                 new ConfigDescription("Width of that edge, in pixels.", new AcceptableValueRange<float>(0.5f, 8f)));
             CharacterBar = config.Bind(PanelSection, "CharacterScreenBar", true,
                 "Give the bar behind the buttons at the bottom of the character screen the same black panel look.");
+            SectionFill = config.Bind(PanelSection, "SectionFill", 0.04f,
+                new ConfigDescription("Brightness of the light fill inside section outlines (the parts of the crafting panel). 0 = none.",
+                    new AcceptableValueRange<float>(0f, 0.3f)));
+            SectionEdge = config.Bind(PanelSection, "SectionEdge", 0.35f,
+                new ConfigDescription("How strong the thin accent outline around sections is (0 = none, 1 = as strong as panel edges).",
+                    new AcceptableValueRange<float>(0f, 1f)));
             MainMenuPanel = config.Bind(PanelSection, "MainMenuPanel", true,
                 "Put a panel behind the main menu's buttons (Start game, Settings, Exit...).");
             MainMenuPadding = config.Bind(PanelSection, "MainMenuPadding", new Vector2(40f, 24f),
@@ -163,7 +171,8 @@ namespace TheGodsForgotten
                 if (!img.enabled) continue;   // a board the game keeps hidden: leave it hidden (no edge either)
                 int kind = BoardKind(img, names);
                 if (kind == 0) continue;
-                MakePanel(img, kind == 1);
+                if (kind == 3) MakeHighlight(img);
+                else MakePanel(img, kind == 1);
                 count++;
             }
             return count;
@@ -180,6 +189,50 @@ namespace TheGodsForgotten
                 return;
             }
             MakePanel(img, main);
+        }
+
+        // A focus highlight: no fill, just a brighter accent ring in the panel's shape.
+        private static void MakeHighlight(Image img)
+        {
+            img.sprite = RoundedSprite(CornerRadius.Value, PanelEdgeWidth.Value + 1f);
+            img.overrideSprite = null;
+            img.material = null;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1f;
+            img.color = Accent.Value;
+        }
+
+        // A light outline around a part of a window (sections of the crafting panel): a faint fill and a
+        // thin, dim accent ring, as our own object behind the section's contents. rect is in parent's space.
+        internal static void AddSectionOutline(RectTransform parent, string name, Rect rect)
+        {
+            if (parent == null || parent.Find(name) != null) return;
+            var go = new GameObject(name, typeof(RectTransform), typeof(LayoutElement));
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            go.layer = parent.gameObject.layer;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.SetSiblingIndex(Mathf.Min(1, parent.childCount - 1));   // just above the panel's own background
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = rect.center - parent.rect.center;
+            rt.sizeDelta = rect.size;
+            Image fill = go.AddComponent<Image>();
+            fill.sprite = RoundedSprite(8f, 0f);
+            fill.type = Image.Type.Sliced;
+            fill.color = new Color(1f, 1f, 1f, SectionFill.Value);
+            fill.raycastTarget = false;
+            var ring = new GameObject("Ring", typeof(RectTransform), typeof(Image));
+            var rrt = (RectTransform)ring.transform;
+            rrt.SetParent(rt, false);
+            rrt.anchorMin = Vector2.zero; rrt.anchorMax = Vector2.one;
+            rrt.offsetMin = Vector2.zero; rrt.offsetMax = Vector2.zero;
+            Image ri = ring.GetComponent<Image>();
+            ri.sprite = RoundedSprite(8f, 1.5f);
+            ri.type = Image.Type.Sliced;
+            Color a = Accent.Value; a.a = SectionEdge.Value;
+            ri.color = a;
+            ri.raycastTarget = false;
         }
 
         // Turns one board into a black rounded panel; main panels get the accent edge.
@@ -350,7 +403,8 @@ namespace TheGodsForgotten
         }
 
         // 0 = not a board, 1 = a main board (the window, a popup, a drop-down list), 2 = an inner board
-        // (a tab's page: its picture name has "interior" in it). Our recoloured copies keep the
+        // (a tab's page: its picture name has "interior" in it), 3 = a board-shaped highlight the game
+        // shows over a panel when it has focus (name ends in "_mask"): that becomes just an accent edge. Our recoloured copies keep the
         // original picture's name, so this works after the gold pass too.
         private static int BoardKind(Image img, string[] names)
         {
@@ -358,7 +412,7 @@ namespace TheGodsForgotten
             if (img.GetComponent<Mask>() != null || img.GetComponent<RectMask2D>() != null) return 0;
             string n = img.sprite.name.ToLowerInvariant();
             foreach (string part in names)
-                if (n.Contains(part)) return n.Contains("interior") ? 2 : 1;
+                if (n.Contains(part)) return n.Contains("_mask") ? 3 : n.Contains("interior") ? 2 : 1;
             return 0;
         }
 
