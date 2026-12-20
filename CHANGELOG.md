@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+- The game's first screen (the big orange VALHEIM logo while the game starts up) now shows the start
+  picture instead, the same one the main menu then opens with, so the two run together without a fade
+  (`[StartScreens]` `BootScreen`). The Coffee Stain and Iron Gate logos before it are unchanged.
+- The black "Loading..." screen right after you pick a world now shows the loading picture, and the
+  loading screen that follows keeps the same picture (`[LoadingScreens]` `LoadingTextScreen`).
+- The small loading spinner (first screen and in-game loading screen) and the "Loading..." text use the
+  accent colour instead of orange (`[StartScreens]` `BlueLoadingSpinner`).
+- The log lists what these two screens are made of ("first screen parts", "\"Loading...\" screen parts").
+
 ## 0.6.0
 - New panel look "Ornate" (now the default, `[PanelStyle]` `Look`; `Modern` keeps the plain black
   panels): carved steel frames with knotwork corners over dark stone, cut from the mod's UI art, on

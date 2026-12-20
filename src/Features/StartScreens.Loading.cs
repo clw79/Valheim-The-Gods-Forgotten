@@ -41,6 +41,7 @@ namespace TheGodsForgotten
             _loadBg.transform.SetAsLastSibling();
             Lift(hud.m_loadingTip != null ? hud.m_loadingTip.gameObject : null);
             Lift(hud.m_loadingIndicator != null ? hud.m_loadingIndicator.gameObject : null);
+            StyleIndicator(hud.m_loadingIndicator);
         }
 
         private static void Lift(GameObject go)
@@ -92,7 +93,11 @@ namespace TheGodsForgotten
         {
             // Looked up each time, so pictures dropped into the override folder show up without a restart.
             List<Picture> pictures = FindPictures("LoadingScreens");
-            int index = PickNext(pictures.Count, LoadMode.Value, LoadFixedPicture.Value, LastLoadingPicture);
+            // Right after the "Loading..." screen (StartScreens.Boot.cs): keep the picture it showed.
+            int index = _keepLoadingPicture && LastLoadingPicture.Value >= 0 && LastLoadingPicture.Value < pictures.Count
+                ? LastLoadingPicture.Value
+                : PickNext(pictures.Count, LoadMode.Value, LoadFixedPicture.Value, LastLoadingPicture);
+            _keepLoadingPicture = false;
             if (index < 0) return;
             _loadBg.SetPicture(pictures[index]);
         }
