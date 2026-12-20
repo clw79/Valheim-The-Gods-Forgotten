@@ -43,6 +43,8 @@ Chris's Valheim mod. Built from the Realms Reforged starter kit, so it works the
 - One PR per version, from its own branch, based on main. Never stack PRs on other PR branches.
   Chris merges with "Create a merge commit". Before he merges, merge main into the PR branch and,
   if version lines conflict, keep only the newest version (never both).
+- Thunderstore zip: `bash tools/package.sh [dll]` → `bin/TheGodsForgotten-<version>.zip` (manifest, README,
+  icon, CHANGELOG, DLL at the top level). Chris uploads it at thunderstore.io (Valheim community).
 - `.github/workflows/tag-release.yml` tags vX.Y.Z and makes a GitHub release on every push to main.
   After a merge, just check the tag exists.
 
