@@ -80,6 +80,7 @@ namespace TheGodsForgotten
                 "with how much gold it has and whether it was recoloured. Helps track down anything still orange.");
 
             InitPanels(config);
+            InitInGame(config);
 
             Accent.SettingChanged += (s, e) => ClearCache();
             DarkGoldToGrey.SettingChanged += (s, e) => ClearCache();
@@ -163,6 +164,7 @@ namespace TheGodsForgotten
                     GuardAllText(panel.transform, skip);
                 }
             ApplyMenuPanels(_menuRoot);
+            ApplyOrnateButtons(_menuRoot, Settings.instance != null ? Settings.instance.transform : null);
             ApplyMainMenuPanel(fs);
             ApplyStorageBar(fs);
             ApplyCharacterPanels(fs);
@@ -176,12 +178,20 @@ namespace TheGodsForgotten
             LogSettingsButtons(settings);
             ApplyTo(settings.transform, null, null, SettingsGoldShare.Value);
             ApplyPanels(settings);
+            ApplyOrnateButtons(settings.transform, null);
         }
 
         // Goes through everything under root once: colour blocks, remembered colours, text, tinted
         // pictures, outlines and gold pictures. goldShare = how much of a picture must be gold before
         // the picture itself is recoloured.
         private static void ApplyTo(Transform root, Transform skip, Transform skip2, float goldShare)
+        {
+            ApplyTo(root, skip, skip2, goldShare, false);
+        }
+
+        // uiPicturesOnly: only recolour pictures whose name says they are part of the interface (buttons,
+        // tabs, frames...), never item icons. Used in game, where gold coins, amber and honey must stay gold.
+        private static void ApplyTo(Transform root, Transform skip, Transform skip2, float goldShare, bool uiPicturesOnly)
         {
             foreach (Selectable sel in root.GetComponentsInChildren<Selectable>(true))
             {
@@ -215,6 +225,7 @@ namespace TheGodsForgotten
                 {
                     HoverGuard hg = sel.gameObject.AddComponent<HoverGuard>();
                     hg.GoldShare = goldShare;
+                    hg.UiOnly = uiPicturesOnly;
                 }
             }
 
@@ -248,6 +259,7 @@ namespace TheGodsForgotten
                 if (!RecolorPictures.Value || img == null || img.sprite == null) continue;
                 // The controller picture's buttons (yellow Y, red B...) are meant to be coloured.
                 if (img.GetComponentInParent<Valheim.SettingsGui.GamepadMapController>(true) != null) continue;
+                if (uiPicturesOnly && !IsUiPicture(img.sprite)) continue;
                 float h, s, v;
                 Color.RGBToHSV(img.color, out h, out s, out v);
                 if (s > 0.2f) continue;   // only pictures shown in their own colours (white or grey tint)
@@ -264,6 +276,18 @@ namespace TheGodsForgotten
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
                 if (!Skipped(text.transform, skip, null) && text.GetComponent<GoldGuard>() == null)
                     text.gameObject.AddComponent<GoldGuard>();
+        }
+
+        // Interface pictures by name (the game's names for buttons, tabs, frames, panels and highlights).
+        private static readonly string[] UiWords = { "button", "frame", "border", "panel", "selected", "selection",
+            "highlight", "separator", "bkg", "background", "slot", "knot", "braid", "ornament", "checkbox" };
+
+        private static bool IsUiPicture(Sprite sp)
+        {
+            string n = sp.name.ToLowerInvariant();
+            foreach (string w in UiWords)
+                if (n.Contains(w)) return true;
+            return false;
         }
 
         private static bool Skipped(Transform t, Transform skip, Transform skip2)
@@ -285,6 +309,7 @@ namespace TheGodsForgotten
         internal class HoverGuard : MonoBehaviour
         {
             internal float GoldShare = 0.3f;
+            internal bool UiOnly;
             private Image[] _images;
             private Sprite[] _last;
 
@@ -307,7 +332,7 @@ namespace TheGodsForgotten
                     if (IsGold(img.color)) img.color = Recolor(img.color);
                     if (img.sprite != _last[i])
                     {
-                        if (img.sprite != null && RecolorPictures.Value)
+                        if (img.sprite != null && RecolorPictures.Value && (!UiOnly || IsUiPicture(img.sprite)))
                         {
                             Sprite blue = RecolorSprite(img.sprite, GoldShare);
                             if (blue != null) img.sprite = blue;
@@ -327,12 +352,26 @@ namespace TheGodsForgotten
         {
             private TMP_Text _text;
             private bool _faceChecked;
+            internal bool RewriteTags;     // also change <color=orange> / <color=yellow> written inside the text
+            private string _lastText;
 
             private void Awake() { _text = GetComponent<TMP_Text>(); }
 
             private void LateUpdate()
             {
                 if (_text == null || !Enabled.Value) return;
+                if (RewriteTags)
+                {
+                    // The game writes item stats as "<color=orange>15</color>". Only looked at when the text
+                    // changes (a reference compare per frame otherwise).
+                    string t = _text.text;
+                    if (!ReferenceEquals(t, _lastText))
+                    {
+                        string n = RewriteColorTags(t);
+                        if (!ReferenceEquals(n, t)) _text.text = n;
+                        _lastText = _text.text;
+                    }
+                }
                 // Labels also count pale gold (titles like "Manage saves" are a light peach-gold).
                 if (IsPaleGold(_text.color)) _text.color = Recolor(_text.color);
                 if (_text.enableVertexGradient)
@@ -350,6 +389,19 @@ namespace TheGodsForgotten
                     if (IsPaleGold(face)) _text.faceColor = Recolor(face);
                 }
             }
+        }
+
+        // Swaps the game's orange and yellow colour tags in a piece of text for the accent colour (and a
+        // lighter accent for yellow). Returns the same string when there is nothing to change.
+        internal static string RewriteColorTags(string t)
+        {
+            if (string.IsNullOrEmpty(t) || t.IndexOf("<color=", StringComparison.OrdinalIgnoreCase) < 0) return t;
+            string accent = "#" + ColorUtility.ToHtmlStringRGB(Accent.Value);
+            Color light = Color.Lerp(Accent.Value, Color.white, 0.45f);
+            string lightHex = "#" + ColorUtility.ToHtmlStringRGB(light);
+            string r = t.Replace("<color=orange>", "<color=" + accent + ">").Replace("<color=yellow>", "<color=" + lightHex + ">")
+                        .Replace("<color=#FFA500>", "<color=" + accent + ">").Replace("<color=#ffa500>", "<color=" + accent + ">");
+            return r == t ? t : r;
         }
 
         // Writes once per launch what the main menu buttons are made of, so if something is still

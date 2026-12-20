@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.6.0
+- New panel look "Ornate" (now the default, `[PanelStyle]` `Look`; `Modern` keeps the plain black
+  panels): carved steel frames with knotwork corners over dark stone, cut from the mod's UI art, on
+  every screen that uses the shared panel style. Buttons and tabs become steel plates (blue when
+  pointed at, red for the open tab), inventory slots and ingredient boxes use the stone grid cell,
+  the selected recipe is a blue plate, the Craft button is the blue knotwork button, crafting sections
+  are framed stone panels with a steel divider under the title, and red drips hang under the inventory
+  (`OrnateFrameScale`, `OrnateInnerOpacity`, `OrnateButtons`, `BloodDrips`).
+- New feature: in-game colours: the in-game menu (Esc) with its quit and log out popups, the game's
+  message popups, and the inventory and crafting window. Wood boards become
+  the shared black panels, gold frames, titles and the orange selected-recipe bar become the accent
+  colour, and item stats written in orange turn blue. Item icons keep their own colours. Config
+  section `[InGameColors]` (`Inventory`, `GameMenu`).
+- Inventory layout: slot boxes in the game's stone button look, like the Expand and Back buttons,
+  slightly see-through (`StoneBoxOpacity`, frame thickness `StoneBoxBorderScale`), that light up in the accent colour as the
+  mouse passes over them (`SlotHoverGlow`), the armour and weight tabs lined up flush
+  against the inventory's right edge (`AlignSideTabs`), light outlines around the crafting panel's parts
+  (`CraftingSectionOutlines`; strength in `[PanelStyle]` `SectionFill`/`SectionEdge`, corner marks
+  `SectionCorners`), and a divider with a small diamond under the crafting title.
+- Contrast, using the mod's palette of black, rune blue and stone: ingredient boxes use the same stone
+  button look, a faint accent line between recipes, stronger section outlines. The game's focus
+  highlights (board-shaped glows) become a plain accent edge.
+- Fix: the loading screen when entering a world now shows your pictures. 0.2.0 followed a picture
+  the game no longer shows, so its own art appeared instead. The picture now covers the whole loading
+  screen with the tip text and the loading indicator drawn on top, and the log lists what the loading
+  screen is made of ("LoadingScreens: loading screen parts").
+
 ## 0.5.0
 - New feature: settings colours. The Settings window (from the main menu and from the in-game menu)
   loses its gold and orange: the frames around the tabs, buttons, arrows and the panel, and the lines

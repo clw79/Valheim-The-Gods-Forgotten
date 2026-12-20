@@ -30,6 +30,9 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> PanelEdgeWidth;
         internal static ConfigEntry<float> CornerRadius;
         internal static ConfigEntry<bool> CharacterBar;
+        internal static ConfigEntry<float> SectionFill;
+        internal static ConfigEntry<float> SectionEdge;
+        internal static ConfigEntry<bool> SectionCorners;
         internal static ConfigEntry<bool> MainMenuPanel;
         internal static ConfigEntry<bool> StorageBarStyle;
         internal static ConfigEntry<float> StorageWarnAt;
@@ -54,6 +57,14 @@ namespace TheGodsForgotten
                 new ConfigDescription("Width of that edge, in pixels.", new AcceptableValueRange<float>(0.5f, 8f)));
             CharacterBar = config.Bind(PanelSection, "CharacterScreenBar", true,
                 "Give the bar behind the buttons at the bottom of the character screen the same black panel look.");
+            SectionFill = config.Bind(PanelSection, "SectionFill", 0.06f,
+                new ConfigDescription("Brightness of the light fill inside section outlines (the parts of the crafting panel). 0 = none.",
+                    new AcceptableValueRange<float>(0f, 0.3f)));
+            SectionEdge = config.Bind(PanelSection, "SectionEdge", 0.6f,
+                new ConfigDescription("How strong the thin accent outline around sections is (0 = none, 1 = as strong as panel edges).",
+                    new AcceptableValueRange<float>(0f, 1f)));
+            SectionCorners = config.Bind(PanelSection, "SectionCorners", true,
+                "Short bright accent marks in the corners of section outlines.");
             MainMenuPanel = config.Bind(PanelSection, "MainMenuPanel", true,
                 "Put a panel behind the main menu's buttons (Start game, Settings, Exit...).");
             MainMenuPadding = config.Bind(PanelSection, "MainMenuPadding", new Vector2(40f, 24f),
@@ -70,6 +81,7 @@ namespace TheGodsForgotten
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
                 "Which of the game's pictures are wood boards to replace, by part of their name, separated by commas. " +
                 "The log lines \"PanelStyle pictures\" list every picture name on each screen.");
+            InitOrnate(config);
         }
 
         // The Settings window we last changed: done once per window (the game makes a new one each time).
@@ -163,7 +175,8 @@ namespace TheGodsForgotten
                 if (!img.enabled) continue;   // a board the game keeps hidden: leave it hidden (no edge either)
                 int kind = BoardKind(img, names);
                 if (kind == 0) continue;
-                MakePanel(img, kind == 1);
+                if (kind == 3) MakeHighlight(img);
+                else MakePanel(img, kind == 1);
                 count++;
             }
             return count;
@@ -182,9 +195,141 @@ namespace TheGodsForgotten
             MakePanel(img, main);
         }
 
+        // A focus highlight: no fill, just a brighter accent ring in the panel's shape.
+        private static void MakeHighlight(Image img)
+        {
+            img.sprite = RoundedSprite(CornerRadius.Value, PanelEdgeWidth.Value + 1f);
+            img.overrideSprite = null;
+            img.material = null;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1f;
+            img.color = Accent.Value;
+        }
+
+        // A light outline around a part of a window (sections of the crafting panel): a faint fill and a
+        // thin, dim accent ring, as our own object behind the section's contents. rect is in parent's space.
+        internal static void AddSectionOutline(RectTransform parent, string name, Rect rect)
+        {
+            if (parent == null || parent.Find(name) != null) return;
+            var go = new GameObject(name, typeof(RectTransform), typeof(LayoutElement));
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            go.layer = parent.gameObject.layer;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.SetSiblingIndex(Mathf.Min(1, parent.childCount - 1));   // just above the panel's own background
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = rect.center - parent.rect.center;
+            rt.sizeDelta = rect.size;
+            Image fill = go.AddComponent<Image>();
+            if (IsOrnate)
+            {
+                // Ornate look: each section is an inner stone panel with its own thin steel frame.
+                fill.sprite = Ornate("Inner");
+                fill.type = Image.Type.Sliced;
+                fill.pixelsPerUnitMultiplier = 1.4f;
+                fill.color = new Color(1f, 1f, 1f, OrnateInnerOpacity.Value);
+                fill.raycastTarget = false;
+                return;
+            }
+            fill.sprite = RoundedSprite(8f, 0f);
+            fill.type = Image.Type.Sliced;
+            fill.color = new Color(1f, 1f, 1f, SectionFill.Value);
+            fill.raycastTarget = false;
+            var ring = new GameObject("Ring", typeof(RectTransform), typeof(Image));
+            var rrt = (RectTransform)ring.transform;
+            rrt.SetParent(rt, false);
+            rrt.anchorMin = Vector2.zero; rrt.anchorMax = Vector2.one;
+            rrt.offsetMin = Vector2.zero; rrt.offsetMax = Vector2.zero;
+            Image ri = ring.GetComponent<Image>();
+            ri.sprite = RoundedSprite(8f, 1.5f);
+            ri.type = Image.Type.Sliced;
+            Color a = Accent.Value; a.a = SectionEdge.Value;
+            ri.color = a;
+            ri.raycastTarget = false;
+
+            // Corner marks: short bright accent strokes in each corner, a small crafted detail.
+            if (SectionCorners.Value)
+            {
+                Color c = Accent.Value; c.a = Mathf.Clamp01(SectionEdge.Value * 2.5f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = (i & 1) == 0 ? 0f : 1f, y = (i & 2) == 0 ? 0f : 1f;
+                    AddStroke(rt, new Vector2(x, y), new Vector2(14f, 2f), c);
+                    AddStroke(rt, new Vector2(x, y), new Vector2(2f, 14f), c);
+                }
+            }
+        }
+
+        // A small bar pinned to a corner (anchor) of parent, reaching inwards.
+        private static void AddStroke(RectTransform parent, Vector2 corner, Vector2 size, Color color)
+        {
+            var go = new GameObject("Corner", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = corner;
+            rt.pivot = corner;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = size;
+            Image img = go.GetComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+        }
+
+        // A title divider: a thin accent line, brightest in the middle and fading out at both ends, with a
+        // small diamond at its centre. x/y in parent's space (centre of the line).
+        internal static void AddTitleDivider(RectTransform parent, float x, float y, float width)
+        {
+            const string name = "TheGodsForgotten_TitleDivider";
+            if (parent == null || parent.Find(name) != null) return;
+            var go = new GameObject(name, typeof(RectTransform), typeof(LayoutElement));
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, y) - parent.rect.center;
+            rt.sizeDelta = new Vector2(width, 10f);
+            if (IsOrnate)
+            {
+                // Ornate look: the steel divider with a knot in the middle, from the art.
+                rt.sizeDelta = new Vector2(width, width * 37f / 463f);
+                Image line = go.AddComponent<Image>();
+                line.sprite = Ornate("Divider");
+                line.raycastTarget = false;
+                return;
+            }
+            Color a = Accent.Value;
+            // The line: a few segments with less and less strength towards the ends.
+            const int seg = 8;
+            for (int i = 0; i < seg; i++)
+            {
+                float t = (i + 0.5f) / seg;                      // 0..1 across the line
+                float strength = 1f - Mathf.Abs(t - 0.5f) * 2f;   // 1 in the middle, 0 at the ends
+                var s = new GameObject("Line", typeof(RectTransform), typeof(Image));
+                var srt = (RectTransform)s.transform;
+                srt.SetParent(rt, false);
+                srt.anchorMin = new Vector2((float)i / seg, 0.5f);
+                srt.anchorMax = new Vector2((float)(i + 1) / seg, 0.5f);
+                srt.sizeDelta = new Vector2(0f, 1.5f);
+                Image si = s.GetComponent<Image>();
+                si.color = new Color(a.r, a.g, a.b, 0.85f * strength);
+                si.raycastTarget = false;
+            }
+            var d = new GameObject("Diamond", typeof(RectTransform), typeof(Image));
+            var drt = (RectTransform)d.transform;
+            drt.SetParent(rt, false);
+            drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(7f, 7f);
+            drt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Image di = d.GetComponent<Image>();
+            di.color = a;
+            di.raycastTarget = false;
+        }
+
         // Turns one board into a black rounded panel; main panels get the accent edge.
         private static void MakePanel(Image img, bool main)
         {
+            if (IsOrnate) { MakeOrnatePanel(img, main); return; }
             Color c = PanelColor.Value;
             c.a = main ? PanelOpacity.Value : InnerOpacity.Value;
             // A rounded rectangle instead of the painted wood. "Sliced" keeps the corners the same size
@@ -350,7 +495,8 @@ namespace TheGodsForgotten
         }
 
         // 0 = not a board, 1 = a main board (the window, a popup, a drop-down list), 2 = an inner board
-        // (a tab's page: its picture name has "interior" in it). Our recoloured copies keep the
+        // (a tab's page: its picture name has "interior" in it), 3 = a board-shaped highlight the game
+        // shows over a panel when it has focus (name ends in "_mask"): that becomes just an accent edge. Our recoloured copies keep the
         // original picture's name, so this works after the gold pass too.
         private static int BoardKind(Image img, string[] names)
         {
@@ -358,7 +504,7 @@ namespace TheGodsForgotten
             if (img.GetComponent<Mask>() != null || img.GetComponent<RectMask2D>() != null) return 0;
             string n = img.sprite.name.ToLowerInvariant();
             foreach (string part in names)
-                if (n.Contains(part)) return n.Contains("interior") ? 2 : 1;
+                if (n.Contains(part)) return n.Contains("_mask") ? 3 : n.Contains("interior") ? 2 : 1;
             return 0;
         }
 

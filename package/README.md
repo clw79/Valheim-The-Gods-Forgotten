@@ -26,10 +26,17 @@ the tabs, buttons and panel and the orange lines on the controller page turn blu
 `[SettingsColors]`.
 
 ### Panel style
-One panel look across the mod: black see-through panels with rounded corners and a thin accent edge.
+One panel look across the mod. The default "Ornate" look uses carved steel frames with knotwork corners over
+dark stone, steel plate buttons and tabs, and stone inventory slots, all from the mod's own UI art; the "Modern"
+look (`Look = Modern`) uses black see-through panels with rounded corners and a thin accent edge.
 The game's wood boards on the start screens and in Settings (popups, world list, character screen bar)
 are replaced by it, the main menu's buttons sit on one, and the saga card and character list use it
 too. Config section `[PanelStyle]`.
+
+### In-game colours
+The same look in the game's own windows (the Esc menu and its popups, inventory and crafting): black panels instead
+of wood, the accent colour instead of gold and orange (frames, titles, the selected recipe, item
+stats). Item icons keep their colours. Config section `[InGameColors]`.
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
