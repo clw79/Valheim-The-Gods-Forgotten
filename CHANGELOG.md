@@ -12,6 +12,9 @@
 - Character screen style: hides the save notice, accent-coloured name, renamable buttons. Config
   section `[CharacterScreenStyle]`.
 - The start screen picture stays off the character screen while the backdrop is on.
+- Test fixes: the character list no longer breaks (white box in the middle), the campfire and stones
+  are hidden behind the picture, the campfire's orange light is dimmed on the character by default,
+  the character starts nearer the centre and the saga card background is darker.
 
 ## 0.3.0
 - New feature: menu colours. Valheim's orange-gold on the start screens (selected menu item and its

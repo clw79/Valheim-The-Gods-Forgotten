@@ -61,7 +61,7 @@ namespace TheGodsForgotten
             PictureDistance = config.Bind(BdSection, "PictureDistance", 1.5f,
                 new ConfigDescription("How far behind the character the picture hangs, in metres. Only matters if part of the character " +
                     "(a cape, a big weapon) gets cut off by the picture: then raise it.", new AcceptableValueRange<float>(0.3f, 10f)));
-            CharRight = config.Bind(BdSection, "CharacterRight", 0f,
+            CharRight = config.Bind(BdSection, "CharacterRight", -0.7f,
                 new ConfigDescription("Moves the character right (or left with a minus number), in metres, to line them up with the picture.",
                     new AcceptableValueRange<float>(-5f, 5f)));
             CharUp = config.Bind(BdSection, "CharacterUp", 0f,
@@ -72,7 +72,7 @@ namespace TheGodsForgotten
                     new AcceptableValueRange<float>(-5f, 5f)));
             CharScale = config.Bind(BdSection, "CharacterScale", 1f,
                 new ConfigDescription("Size of the character on this screen (1 = normal).", new AcceptableValueRange<float>(0.5f, 2f)));
-            GameLights = config.Bind(BdSection, "GameLightsBrightness", 1f,
+            GameLights = config.Bind(BdSection, "GameLightsBrightness", 0.35f,
                 new ConfigDescription("Brightness of the game's own lights on the character (the campfire's orange glow) while the picture " +
                     "is shown. Lower it if the character looks too orange next to the picture.", new AcceptableValueRange<float>(0f, 1f)));
 
@@ -117,6 +117,7 @@ namespace TheGodsForgotten
             _maskFor = null;
             _wasOnScreen = false;
             _dimmed.Clear();
+            _hiddenRenderers.Clear();
             if (fs.m_mainCamera == null) return;
             _cam = fs.m_mainCamera.GetComponent<Camera>() ?? fs.m_mainCamera.GetComponentInChildren<Camera>();
             if (_cam == null) { Plugin.Log.LogWarning("CharacterScreen: menu camera not found."); return; }
@@ -264,12 +265,31 @@ namespace TheGodsForgotten
             l.range = range;
         }
 
-        // Tells the camera to draw only the character (and our picture), or puts its normal view back.
+        // Hides everything but the character (and our picture), or puts the scenery back. Two steps:
+        //  1. the camera draws only the layers the character is on (Camera.cullingMask), and
+        //  2. scenery that shares a layer with the character (the campfire, its stones) has its
+        //     Renderer switched off. That list is made once when the picture has faded in, so it
+        //     never includes a character spawned later when you switch.
+        private static readonly List<Renderer> _hiddenRenderers = new List<Renderer>();
+
         private static void SetSceneryHidden(bool hide, GameObject player)
         {
             if (hide)
             {
-                if (!_maskApplied) { _savedMask = _cam.cullingMask; _maskApplied = true; _maskFor = null; }
+                if (!_maskApplied)
+                {
+                    _savedMask = _cam.cullingMask;
+                    _maskApplied = true;
+                    _maskFor = null;
+                    _hiddenRenderers.Clear();
+                    foreach (Renderer r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                    {
+                        if (!r.enabled) continue;
+                        if (player != null && r.transform.IsChildOf(player.transform)) continue;
+                        r.enabled = false;
+                        _hiddenRenderers.Add(r);
+                    }
+                }
                 // Worked out again for a new character, and every half second, because the game adds
                 // armour and weapons to the preview a moment after spawning it.
                 if (player != _maskFor || Time.unscaledTime >= _nextMaskCheck)
@@ -287,6 +307,9 @@ namespace TheGodsForgotten
             {
                 _cam.cullingMask = _savedMask;
                 _maskApplied = false;
+                foreach (Renderer r in _hiddenRenderers)
+                    if (r != null) r.enabled = true;
+                _hiddenRenderers.Clear();
             }
         }
 

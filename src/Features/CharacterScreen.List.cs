@@ -37,7 +37,7 @@ namespace TheGodsForgotten
         private static TextMeshProUGUI _listTitle;
         private static readonly List<Button> _rows = new List<Button>();
         private static string _listKey;
-        private static CanvasGroup _arrowsL, _arrowsR;
+        private static bool _arrowsHidden;
 
         private static void InitList(ConfigFile config)
         {
@@ -217,14 +217,18 @@ namespace TheGodsForgotten
             else if (ZInput.GetKeyDown(KeyCode.DownArrow, false)) SelectProfile(fs, ProfileIndex(fs) + 1);
         }
 
+        // Makes the game's arrow buttons invisible (every picture and label on them switched off) while
+        // leaving the buttons themselves on, so a gamepad can still press them. (They already carry a
+        // CanvasGroup the game uses, so we don't touch that.)
         private static void HideGameArrows(FejdStartup fs, bool hide)
         {
-            if (fs.m_csLeftButton == null || fs.m_csRightButton == null) return;
-            if (_arrowsL == null && !hide) return;
-            if (_arrowsL == null) _arrowsL = fs.m_csLeftButton.gameObject.AddComponent<CanvasGroup>();
-            if (_arrowsR == null) _arrowsR = fs.m_csRightButton.gameObject.AddComponent<CanvasGroup>();
-            _arrowsL.alpha = _arrowsR.alpha = hide ? 0f : 1f;
-            _arrowsL.blocksRaycasts = _arrowsR.blocksRaycasts = !hide;
+            if (hide == _arrowsHidden) return;
+            _arrowsHidden = hide;
+            foreach (Button b in new[] { fs.m_csLeftButton, fs.m_csRightButton })
+            {
+                if (b == null) continue;
+                foreach (Graphic g in b.GetComponentsInChildren<Graphic>(true)) g.enabled = !hide;
+            }
         }
     }
 }

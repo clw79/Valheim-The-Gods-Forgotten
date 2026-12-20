@@ -142,7 +142,7 @@ namespace TheGodsForgotten
                 catch (Exception ex) { Plugin.Log.LogError("CharacterScreen backdrop setup: " + ex); }
                 _saga = null;
                 _list = null;
-                _arrowsL = _arrowsR = null;
+                _arrowsHidden = false;
             }
 
             [HarmonyPostfix]
