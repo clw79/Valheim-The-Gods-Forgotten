@@ -15,6 +15,8 @@
 - Test fixes: the character list no longer breaks (white box in the middle), the campfire and stones
   are hidden behind the picture, the campfire's orange light is dimmed on the character by default,
   the character starts nearer the centre and the saga card background is darker.
+- Second test round: brighter character (stronger torches and aurora, new front light), character
+  stands lower on the plaza, darker saga card and list backgrounds.
 
 ## 0.3.0
 - New feature: menu colours. Valheim's orange-gold on the start screens (selected menu item and its

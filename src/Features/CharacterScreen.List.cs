@@ -60,7 +60,7 @@ namespace TheGodsForgotten
                 new ConfigDescription("Width of the list, in UI pixels.", new AcceptableValueRange<float>(200f, 600f)));
             ListRows = config.Bind(ListSection, "VisibleRows", 8,
                 new ConfigDescription("How many names fit before the list scrolls.", new AcceptableValueRange<int>(3, 20)));
-            ListOpacity = config.Bind(ListSection, "BackgroundOpacity", 0.6f,
+            ListOpacity = config.Bind(ListSection, "BackgroundOpacity", 0.85f,
                 new ConfigDescription("How dark the list's background is (0 = see-through, 1 = solid black).", new AcceptableValueRange<float>(0f, 1f)));
         }
 

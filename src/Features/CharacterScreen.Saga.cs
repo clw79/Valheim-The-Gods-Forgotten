@@ -84,7 +84,7 @@ namespace TheGodsForgotten
                     new AcceptableValueRange<float>(-500f, 500f)));
             SagaWidth = config.Bind(SagaSection, "Width", 380f,
                 new ConfigDescription("Width of the card, in UI pixels.", new AcceptableValueRange<float>(250f, 700f)));
-            SagaOpacity = config.Bind(SagaSection, "BackgroundOpacity", 0.82f,
+            SagaOpacity = config.Bind(SagaSection, "BackgroundOpacity", 0.95f,
                 new ConfigDescription("How dark the card's background is (0 = see-through, 1 = solid black).", new AcceptableValueRange<float>(0f, 1f)));
         }
 

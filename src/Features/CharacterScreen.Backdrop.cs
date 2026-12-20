@@ -44,6 +44,9 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> AuroraOn;
         internal static ConfigEntry<Color> AuroraColor;
         internal static ConfigEntry<float> AuroraIntensity;
+        internal static ConfigEntry<bool> FillOn;
+        internal static ConfigEntry<Color> FillColor;
+        internal static ConfigEntry<float> FillIntensity;
         internal static ConfigEntry<int> LastBackdrop;
 
         private static void InitBackdrop(ConfigFile config)
@@ -64,7 +67,7 @@ namespace TheGodsForgotten
             CharRight = config.Bind(BdSection, "CharacterRight", -0.7f,
                 new ConfigDescription("Moves the character right (or left with a minus number), in metres, to line them up with the picture.",
                     new AcceptableValueRange<float>(-5f, 5f)));
-            CharUp = config.Bind(BdSection, "CharacterUp", 0f,
+            CharUp = config.Bind(BdSection, "CharacterUp", -0.45f,
                 new ConfigDescription("Moves the character up (or down with a minus number), in metres, so their feet sit on the painted ground.",
                     new AcceptableValueRange<float>(-5f, 5f)));
             CharForward = config.Bind(BdSection, "CharacterForward", 0f,
@@ -80,7 +83,7 @@ namespace TheGodsForgotten
                 "Two flickering warm torch lights on the character, left and right, matching the torches in the picture.");
             TorchColor = config.Bind(BdSection, "TorchColor", new Color(1f, 0.6f, 0.28f, 1f),
                 "Colour of the torch lights (hex RRGGBBAA).");
-            TorchIntensity = config.Bind(BdSection, "TorchIntensity", 1.6f,
+            TorchIntensity = config.Bind(BdSection, "TorchIntensity", 2.5f,
                 new ConfigDescription("Brightness of the torch lights.", new AcceptableValueRange<float>(0f, 8f)));
             TorchFlicker = config.Bind(BdSection, "TorchFlicker", 0.3f,
                 new ConfigDescription("How much the torches flicker (0 = steady, 1 = wild).", new AcceptableValueRange<float>(0f, 1f)));
@@ -90,8 +93,14 @@ namespace TheGodsForgotten
                 "A soft blue-green light from above and behind the character, like the aurora in the picture.");
             AuroraColor = config.Bind(BdSection, "AuroraColor", new Color(0.35f, 1f, 0.82f, 1f),
                 "Colour of the aurora glow (hex RRGGBBAA).");
-            AuroraIntensity = config.Bind(BdSection, "AuroraIntensity", 1.2f,
+            AuroraIntensity = config.Bind(BdSection, "AuroraIntensity", 1.8f,
                 new ConfigDescription("Brightness of the aurora glow.", new AcceptableValueRange<float>(0f, 8f)));
+            FillOn = config.Bind(BdSection, "FrontLight", true,
+                "A soft light from the camera's side so the character's face and front aren't in shadow.");
+            FillColor = config.Bind(BdSection, "FrontLightColor", new Color(0.85f, 0.92f, 1f, 1f),
+                "Colour of the front light (hex RRGGBBAA). Default is a cool moonlight white.");
+            FillIntensity = config.Bind(BdSection, "FrontLightIntensity", 1.4f,
+                new ConfigDescription("Brightness of the front light. Raise it if the character looks too dark.", new AcceptableValueRange<float>(0f, 8f)));
             LastBackdrop = config.Bind(BdSection, "LastShown", -1,
                 "Kept by the mod: the number (from 0) of the backdrop shown last, so several pictures take turns. No need to change it.");
         }
@@ -100,7 +109,7 @@ namespace TheGodsForgotten
         private static CanvasGroup _bdGroup;
         private static RawImage _bdPicture;
         private static Camera _cam;
-        private static Light _torchL, _torchR, _aurora;
+        private static Light _torchL, _torchR, _aurora, _fill;
         private static bool _maskApplied;
         private static int _savedMask;
         private static GameObject _maskFor;   // the character the culling mask was worked out for
@@ -157,6 +166,7 @@ namespace TheGodsForgotten
             _torchL = NewLight(root.transform, "TorchLeft");
             _torchR = NewLight(root.transform, "TorchRight");
             _aurora = NewLight(root.transform, "Aurora");
+            _fill = NewLight(root.transform, "Front");
             Plugin.Log.LogInfo("CharacterScreen: backdrop " + pictures[index].Name + " (" + (index + 1) + " of " + pictures.Count + ").");
         }
 
@@ -244,6 +254,9 @@ namespace TheGodsForgotten
             float pulse = 1f + 0.12f * Mathf.Sin(t * 0.7f);   // a slow breathing glow
             SetLight(_aurora, AuroraOn.Value, charPos + Vector3.up * 3.5f + forward * 2.5f,
                 AuroraColor.Value, AuroraIntensity.Value * pulse, 9f);
+            // Front light: between the camera and the character, a little above head height.
+            SetLight(_fill, FillOn.Value, charPos - forward * 3f + Vector3.up * 2f,
+                FillColor.Value, FillIntensity.Value, 8f);
         }
 
         // Torch brightness multiplier: two layers of Perlin noise, a slow sway and a fast crackle.
@@ -326,7 +339,7 @@ namespace TheGodsForgotten
             {
                 foreach (Light l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
                 {
-                    if (l == _torchL || l == _torchR || l == _aurora) continue;
+                    if (l == _torchL || l == _torchR || l == _aurora || l == _fill) continue;
                     var flicker = l.GetComponent<LightFlicker>();
                     _dimmed[l] = flicker != null ? FlickerBase(flicker) : l.intensity;
                     if (flicker != null) FlickerBase(flicker) *= GameLights.Value;
