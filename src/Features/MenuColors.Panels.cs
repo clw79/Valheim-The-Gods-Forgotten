@@ -34,9 +34,9 @@ namespace TheGodsForgotten
                 "Takes effect the next time Settings opens.");
             PanelColor = config.Bind(PanelSection, "PanelColor", new Color(0f, 0f, 0f, 1f),
                 "Colour of the panels (hex RRGGBBAA; the AA part is ignored, see the opacity settings). Default is black, like the saga card.");
-            PanelOpacity = config.Bind(PanelSection, "PanelOpacity", 0.85f,
+            PanelOpacity = config.Bind(PanelSection, "PanelOpacity", 0.95f,
                 new ConfigDescription("How solid the window's main panel is (0 = invisible, 1 = solid).", new AcceptableValueRange<float>(0f, 1f)));
-            InnerOpacity = config.Bind(PanelSection, "InnerOpacity", 0.3f,
+            InnerOpacity = config.Bind(PanelSection, "InnerOpacity", 0.5f,
                 new ConfigDescription("How solid the inner panels (each tab's page) are, on top of the main panel.", new AcceptableValueRange<float>(0f, 1f)));
             PanelEdge = config.Bind(PanelSection, "AccentEdge", true,
                 "Draw a thin accent-coloured edge around the main panel.");
