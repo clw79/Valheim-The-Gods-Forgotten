@@ -1,10 +1,11 @@
 # Changelog
 
 ## 0.6.0
-- New feature: in-game colours, starting with the inventory and crafting window. Wood boards become
+- New feature: in-game colours: the in-game menu (Esc) with its quit and log out popups, the game's
+  message popups, and the inventory and crafting window. Wood boards become
   the shared black panels, gold frames, titles and the orange selected-recipe bar become the accent
   colour, and item stats written in orange turn blue. Item icons keep their own colours. Config
-  section `[InGameColors]` (`Inventory`).
+  section `[InGameColors]` (`Inventory`, `GameMenu`).
 - Fix: the loading screen when entering a world now shows your pictures. 0.2.0 followed a picture
   the game no longer shows, so its own art appeared instead. The picture now covers the whole loading
   screen with the tip text and the loading indicator drawn on top, and the log lists what the loading

@@ -32,7 +32,7 @@ are replaced by it, the main menu's buttons sit on one, and the saga card and ch
 too. Config section `[PanelStyle]`.
 
 ### In-game colours
-The same look in the game's own windows, starting with inventory and crafting: black panels instead
+The same look in the game's own windows (the Esc menu and its popups, inventory and crafting): black panels instead
 of wood, the accent colour instead of gold and orange (frames, titles, the selected recipe, item
 stats). Item icons keep their colours. Config section `[InGameColors]`.
 
