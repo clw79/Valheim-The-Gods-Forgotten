@@ -17,6 +17,16 @@ in file-name order.
 
 Config sections `[StartScreens]` and `[LoadingScreens]`.
 
+### Menu colours
+Valheim's orange-gold on the start screens becomes rune-glow blue, matching the runes in the start
+screen art: the selected menu item and its arrows, the line above the menu, the small links and the
+on/off switches. Pick any colour with `AccentColor`. Config section `[MenuColors]`.
+
+### Main menu cleanup
+A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
+EULA, Show Player.log) and the "You are playing a modded version" notice. Each can be switched back
+on. Config section `[MainMenu]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
