@@ -150,6 +150,7 @@ namespace TheGodsForgotten
             // The character screen's buttons have the same thin gold frames as the Settings window.
             if (SettingsEnabled.Value && fs.m_characterSelectScreen != null)
                 ApplyTo(fs.m_characterSelectScreen.transform, skip, skip2, SettingsGoldShare.Value);
+            ApplyCharacterPanels(fs);
         }
 
         // The Settings window, from the main menu (FejdStartup.OnButtonSettings) or the in-game menu
@@ -460,6 +461,7 @@ namespace TheGodsForgotten
             private static void FejdStart(FejdStartup __instance)
             {
                 _menuRoot = null;
+                _panelsForChar = null;
                 try { LogMenuButtons(__instance); }
                 catch (Exception ex) { Plugin.Log.LogWarning("MenuColors check failed: " + ex.Message); }
                 try { Apply(__instance); }

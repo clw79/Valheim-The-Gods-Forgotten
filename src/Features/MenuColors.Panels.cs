@@ -25,6 +25,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> PanelEdge;
         internal static ConfigEntry<float> PanelEdgeWidth;
         internal static ConfigEntry<float> CornerRadius;
+        internal static ConfigEntry<bool> CharacterBar;
         internal static ConfigEntry<string> BoardPictures;
 
         private static void InitPanels(ConfigFile config)
@@ -42,6 +43,8 @@ namespace TheGodsForgotten
                 "Draw a thin accent-coloured edge around the main panel.");
             PanelEdgeWidth = config.Bind(PanelSection, "AccentEdgeWidth", 2f,
                 new ConfigDescription("Width of that edge, in pixels.", new AcceptableValueRange<float>(0.5f, 8f)));
+            CharacterBar = config.Bind(PanelSection, "CharacterScreenBar", true,
+                "Give the bar behind the buttons at the bottom of the character screen the same black panel look.");
             CornerRadius = config.Bind(PanelSection, "CornerRadius", 12f,
                 new ConfigDescription("How rounded the panel corners are, in pixels (1 = square).", new AcceptableValueRange<float>(1f, 64f)));
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
@@ -57,49 +60,88 @@ namespace TheGodsForgotten
             if (!PanelsEnabled.Value || settings == _panelsFor) return;
             _panelsFor = settings;
             Image[] images = settings.GetComponentsInChildren<Image>(true);
-            LogBoards(images);
+            LogBoards("Settings window", images);
+            ReplaceBoards(images, null);
+        }
 
+        // The character screen (FejdStartup.m_characterSelectScreen): the bar behind the buttons at the
+        // bottom is the same kind of wood board. Done once per menu scene. The character creator is left
+        // alone.
+        private static GameObject _panelsForChar;
+
+        private static void ApplyCharacterPanels(FejdStartup fs)
+        {
+            if (!PanelsEnabled.Value || !CharacterBar.Value || fs.m_characterSelectScreen == null) return;
+            if (fs.m_characterSelectScreen == _panelsForChar) return;
+            _panelsForChar = fs.m_characterSelectScreen;
+            Image[] images = fs.m_characterSelectScreen.GetComponentsInChildren<Image>(true);
+            LogBoards("character screen", images);
+            int done = ReplaceBoards(images, fs.m_newCharacterPanel != null ? fs.m_newCharacterPanel.transform : null);
+            // If the bar's picture has some other name: it is the first picture above the Start button.
+            if (done == 0 && fs.m_csStartButton != null)
+                for (Transform t = fs.m_csStartButton.transform.parent; t != null && t != fs.m_characterSelectScreen.transform; t = t.parent)
+                {
+                    Image img = t.GetComponent<Image>();
+                    if (img == null || img.sprite == null || img.GetComponent<Mask>() != null) continue;
+                    Plugin.Log.LogInfo("SettingsLook: character screen bar is '" + img.name + "' (picture " + img.sprite.name + ").");
+                    MakePanel(img, true);
+                    break;
+                }
+        }
+
+        // Returns how many boards it changed.
+        private static int ReplaceBoards(Image[] images, Transform skip)
+        {
+            int count = 0;
             string[] names = BoardNames();
             foreach (Image img in images)
             {
+                if (skip != null && img.transform.IsChildOf(skip)) continue;
                 int kind = BoardKind(img, names);
                 if (kind == 0) continue;
-                bool main = kind == 1;
-                Color c = PanelColor.Value;
-                c.a = main ? PanelOpacity.Value : InnerOpacity.Value;
-                // A rounded rectangle instead of the painted wood. "Sliced" keeps the corners the same size
-                // however big the panel is: only the middle of the picture is stretched.
-                img.sprite = RoundedSprite(CornerRadius.Value, 0f);
-                img.overrideSprite = null;
-                // The game's board also has its own material carrying the wood texture with ragged
-                // edges; Unity would draw that instead of a plain picture. Plain UI material:
-                img.material = null;
-                img.type = Image.Type.Sliced;
-                img.pixelsPerUnitMultiplier = 1f;
-                img.color = c;
-                if (main && PanelEdge.Value && img.transform.Find(EdgeName) == null)
-                {
-                    // The edge is a separate rounded ring on top of the panel. (Drawing it behind would show
-                    // through the see-through panel and tint the whole thing.) First child, so the panel's
-                    // own contents still draw over it.
-                    var go = new GameObject(EdgeName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-                    go.GetComponent<LayoutElement>().ignoreLayout = true;   // never pushed around by a layout group
-                    go.layer = img.gameObject.layer;
-                    var rt = (RectTransform)go.transform;
-                    rt.SetParent(img.transform, false);
-                    rt.SetAsFirstSibling();
-                    rt.anchorMin = Vector2.zero;
-                    rt.anchorMax = Vector2.one;
-                    rt.offsetMin = Vector2.zero;
-                    rt.offsetMax = Vector2.zero;
-                    var edge = go.GetComponent<Image>();
-                    edge.sprite = RoundedSprite(CornerRadius.Value, PanelEdgeWidth.Value);
-                    edge.type = Image.Type.Sliced;
-                    edge.raycastTarget = false;
-                    Color a = Accent.Value;
-                    a.a = 0.85f;
-                    edge.color = a;
-                }
+                MakePanel(img, kind == 1);
+                count++;
+            }
+            return count;
+        }
+
+        // Turns one board into a black rounded panel; main panels get the accent edge.
+        private static void MakePanel(Image img, bool main)
+        {
+            Color c = PanelColor.Value;
+            c.a = main ? PanelOpacity.Value : InnerOpacity.Value;
+            // A rounded rectangle instead of the painted wood. "Sliced" keeps the corners the same size
+            // however big the panel is: only the middle of the picture is stretched.
+            img.sprite = RoundedSprite(CornerRadius.Value, 0f);
+            img.overrideSprite = null;
+            // The game's board also has its own material carrying the wood texture with ragged
+            // edges; Unity would draw that instead of a plain picture. Plain UI material:
+            img.material = null;
+            img.type = Image.Type.Sliced;
+            img.pixelsPerUnitMultiplier = 1f;
+            img.color = c;
+            if (main && PanelEdge.Value && img.transform.Find(EdgeName) == null)
+            {
+                // The edge is a separate rounded ring on top of the panel. (Drawing it behind would show
+                // through the see-through panel and tint the whole thing.) First child, so the panel's
+                // own contents still draw over it.
+                var go = new GameObject(EdgeName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                go.GetComponent<LayoutElement>().ignoreLayout = true;   // never pushed around by a layout group
+                go.layer = img.gameObject.layer;
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(img.transform, false);
+                rt.SetAsFirstSibling();
+                rt.anchorMin = Vector2.zero;
+                rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero;
+                rt.offsetMax = Vector2.zero;
+                var edge = go.GetComponent<Image>();
+                edge.sprite = RoundedSprite(CornerRadius.Value, PanelEdgeWidth.Value);
+                edge.type = Image.Type.Sliced;
+                edge.raycastTarget = false;
+                Color a = Accent.Value;
+                a.a = 0.85f;
+                edge.color = a;
             }
         }
 
@@ -169,15 +211,14 @@ namespace TheGodsForgotten
 
         // Once per launch: every picture name in the Settings window, so if the wrong thing turns into
         // a panel (or a board keeps its wood) the log says what it is called.
-        private static bool _boardsLogged;
+        private static readonly HashSet<string> _boardsLogged = new HashSet<string>();
 
-        private static void LogBoards(Image[] images)
+        private static void LogBoards(string where, Image[] images)
         {
-            if (_boardsLogged || !LogLeftovers.Value) return;
-            _boardsLogged = true;
+            if (!LogLeftovers.Value || !_boardsLogged.Add(where)) return;
             string[] names = BoardNames();
             var seen = new HashSet<string>();
-            var sb = new StringBuilder("SettingsLook pictures:");
+            var sb = new StringBuilder("SettingsLook pictures in the " + where + ":");
             foreach (Image img in images)
             {
                 if (img.sprite == null || !seen.Add(img.sprite.name)) continue;

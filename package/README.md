@@ -24,7 +24,8 @@ on/off switches. Pick any colour with `AccentColor`. Config section `[MenuColors
 The Settings window (from the main menu and in game) gets the same treatment: the gold frames around
 the tabs, buttons and panel and the orange lines on the controller page turn blue. Config section
 `[SettingsColors]`. The wood boards behind Settings become dark see-through panels like the saga
-card, with a thin accent edge (config section `[SettingsLook]`).
+card, with rounded corners and a thin accent edge, and so does the bar at the bottom of the character
+screen (config section `[SettingsLook]`).
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
