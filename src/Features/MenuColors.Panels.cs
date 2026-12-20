@@ -33,7 +33,6 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> SectionFill;
         internal static ConfigEntry<float> SectionEdge;
         internal static ConfigEntry<bool> SectionCorners;
-        internal static ConfigEntry<float> StoneTexture;
         internal static ConfigEntry<bool> MainMenuPanel;
         internal static ConfigEntry<bool> StorageBarStyle;
         internal static ConfigEntry<float> StorageWarnAt;
@@ -66,9 +65,6 @@ namespace TheGodsForgotten
                     new AcceptableValueRange<float>(0f, 1f)));
             SectionCorners = config.Bind(PanelSection, "SectionCorners", true,
                 "Short bright accent marks in the corners of section outlines.");
-            StoneTexture = config.Bind(PanelSection, "StoneTexture", 0.08f,
-                new ConfigDescription("Strength of the faint stone grain on panels, like the carved stone in the art (0 = plain black).",
-                    new AcceptableValueRange<float>(0f, 0.4f)));
             MainMenuPanel = config.Bind(PanelSection, "MainMenuPanel", true,
                 "Put a panel behind the main menu's buttons (Start game, Settings, Exit...).");
             MainMenuPadding = config.Bind(PanelSection, "MainMenuPadding", new Vector2(40f, 24f),
@@ -325,7 +321,6 @@ namespace TheGodsForgotten
             img.type = Image.Type.Sliced;
             img.pixelsPerUnitMultiplier = 1f;
             img.color = c;
-            if (StoneTexture.Value > 0f && img.transform.Find(StoneName) == null) AddStone(img.transform);
             if (main && PanelEdge.Value && img.transform.Find(EdgeName) == null)
             {
                 // The edge is a separate rounded ring on top of the panel. (Drawing it behind would show
@@ -428,78 +423,6 @@ namespace TheGodsForgotten
         }
 
         private const string EdgeName = "TheGodsForgotten_Edge";
-        private const string StoneName = "TheGodsForgotten_Stone";
-        private static Sprite _stone;
-
-        // A faint stone grain over a panel, like the carved stone in the mod's art: a grey noise picture
-        // tiled across the panel at low strength. Inset a few pixels so it stays inside the rounded corners.
-        private static void AddStone(Transform panel)
-        {
-            var go = new GameObject(StoneName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            go.GetComponent<LayoutElement>().ignoreLayout = true;
-            go.layer = panel.gameObject.layer;
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(panel, false);
-            rt.SetAsFirstSibling();
-            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(3f, 3f); rt.offsetMax = new Vector2(-3f, -3f);
-            Image img = go.GetComponent<Image>();
-            img.sprite = StoneSprite();
-            img.type = Image.Type.Tiled;
-            img.color = new Color(0.8f, 0.85f, 0.9f, StoneTexture.Value);
-            img.raycastTarget = false;
-        }
-
-        // Made once: 128x128 tileable stone grain. Several layers of smooth noise (big soft blotches plus
-        // fine grit), sharpened a little so it reads as rock rather than fog.
-        private static Sprite StoneSprite()
-        {
-            if (_stone != null) return _stone;
-            const int n = 128;
-            var px = new Color32[n * n];
-            for (int y = 0; y < n; y++)
-                for (int x = 0; x < n; x++)
-                {
-                    float v = 0f, amp = 0.5f;
-                    for (int o = 0; o < 4; o++)
-                    {
-                        int cells = 4 << o;                        // 4, 8, 16, 32 cells across: wraps cleanly
-                        v += amp * TileNoise(x * cells / (float)n, y * cells / (float)n, cells, o * 31);
-                        amp *= 0.5f;
-                    }
-                    v = Mathf.Clamp01((v - 0.25f) * 1.6f);
-                    byte b = (byte)(v * 255f);
-                    px[y * n + x] = new Color32(255, 255, 255, b);
-                }
-            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
-            tex.wrapMode = TextureWrapMode.Repeat;
-            tex.filterMode = FilterMode.Bilinear;
-            tex.SetPixels32(px);
-            tex.Apply(false, true);
-            tex.name = "TheGodsForgotten_Stone";
-            _stone = Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
-            _stone.name = "TheGodsForgotten_Stone";
-            return _stone;
-        }
-
-        // Smooth value noise on a grid of `cells` that wraps around (so the picture tiles without seams).
-        private static float TileNoise(float x, float y, int cells, int seed)
-        {
-            int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
-            float fx = x - x0, fy = y - y0;
-            fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy);
-            float a = Hash(x0, y0, cells, seed), b = Hash(x0 + 1, y0, cells, seed);
-            float c = Hash(x0, y0 + 1, cells, seed), d = Hash(x0 + 1, y0 + 1, cells, seed);
-            return Mathf.Lerp(Mathf.Lerp(a, b, fx), Mathf.Lerp(c, d, fx), fy);
-        }
-
-        private static float Hash(int x, int y, int cells, int seed)
-        {
-            x = ((x % cells) + cells) % cells; y = ((y % cells) + cells) % cells;
-            uint h = (uint)(x * 374761393 + y * 668265263 + seed * 2147483647);
-            h = (h ^ (h >> 13)) * 1274126177u;
-            return ((h ^ (h >> 16)) & 0xFFFF) / 65535f;
-        }
         private static readonly Dictionary<string, Sprite> _rounded = new Dictionary<string, Sprite>();
 
         // Makes (once) a white rounded-rectangle picture: filled when ring is 0, otherwise just an edge

@@ -28,7 +28,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> GameMenuEnabled;
         internal static ConfigEntry<float> SlotOpacity;
         internal static ConfigEntry<float> SlotHover;
-        internal static ConfigEntry<float> SlotOutline;
+        internal static ConfigEntry<float> BoxBorderScale;
         internal static ConfigEntry<bool> AlignSideTabs;
         internal static ConfigEntry<bool> CraftingSections;
 
@@ -39,15 +39,16 @@ namespace TheGodsForgotten
                 "instead of gold and orange (frames, titles, the selected recipe, item stats). Item icons keep their colours.");
             GameMenuEnabled = config.Bind(InGameSection, "GameMenu", true,
                 "Give the in-game menu (Esc), its popups (quit, log out) and the game's message popups the mod's look: black panels and the accent colour.");
-            SlotOpacity = config.Bind(InGameSection, "SlotOpacity", 0.3f,
-                new ConfigDescription("How solid the inventory slot boxes are (0 = invisible, 1 = solid black). They are see-through so the " +
-                    "panel shows between and behind them.", new AcceptableValueRange<float>(0f, 1f)));
+            SlotOpacity = config.Bind(InGameSection, "StoneBoxOpacity", 0.8f,
+                new ConfigDescription("How solid the inventory slots and ingredient boxes are. They use the game's stone button " +
+                    "picture (like the Expand and Back buttons): 1 = solid stone, lower lets the panel show through.",
+                    new AcceptableValueRange<float>(0f, 1f)));
             SlotHover = config.Bind(InGameSection, "SlotHoverGlow", 0.35f,
                 new ConfigDescription("How strongly an inventory slot lights up in the accent colour when you point at it (0 = no glow).",
                     new AcceptableValueRange<float>(0f, 1f)));
-            SlotOutline = config.Bind(InGameSection, "SlotOutline", 0.45f,
-                new ConfigDescription("Strength of the thin stone-grey outline around each slot and ingredient box and the lines between " +
-                    "recipes, so they stand out from the panel (0 = none).", new AcceptableValueRange<float>(0f, 1f)));
+            BoxBorderScale = config.Bind(InGameSection, "StoneBoxBorderScale", 2f,
+                new ConfigDescription("How thin the stone boxes' carved frame is drawn. Higher = thinner frame (the button picture's " +
+                    "frame is made for big buttons, so small slots need it scaled down).", new AcceptableValueRange<float>(0.5f, 6f)));
             AlignSideTabs = config.Bind(InGameSection, "AlignSideTabs", true,
                 "Line up the armour and weight tabs beside the inventory: flush against its right edge, the same width, one above the other.");
             CraftingSections = config.Bind(InGameSection, "CraftingSectionOutlines", true,
@@ -72,87 +73,94 @@ namespace TheGodsForgotten
                 Image[] images = root.GetComponentsInChildren<Image>(true);
                 LogBoards("inventory", images);
                 ReplaceBoards(images, null);
-                StyleSlots(root);
+                Sprite stone = StoneButton(gui);
+                StyleSlots(root, stone);
                 if (AlignSideTabs.Value) LineUpSideTabs(gui);
                 if (CraftingSections.Value) OutlineCraftingSections(gui);
-                StyleCraftingDetails(gui);
+                StyleCraftingDetails(gui, stone);
             }
         }
 
         // Inventory slots (InventoryElement, one per box in the grid; InventoryGrid makes them when the
-        // grid is built). Their background is the slot button's picture: it becomes a small rounded,
-        // see-through box. Each slot is done once (our rounded picture marks it).
-        private static void StyleSlots(Transform root)
+        // grid is built). Their background becomes the game's stone button picture (the one on Expand and
+        // Back, frame already recoloured), a little see-through. Each slot is done once.
+        private static void StyleSlots(Transform root, Sprite stone)
         {
+            if (stone == null) return;
             foreach (InventoryElement el in root.GetComponentsInChildren<InventoryElement>(true))
             {
                 Image bg = (el.m_button != null ? el.m_button.targetGraphic as Image : null) ?? el.GetComponent<Image>();
-                if (bg == null || (bg.sprite != null && bg.sprite.name == "TheGodsForgotten_Rounded")) continue;
-                bg.sprite = RoundedSprite(4f, 0f);
-                bg.type = Image.Type.Sliced;
-                bg.material = null;
-                // The colour now lives in the button's colour block, so pointing at a slot lights it up in
-                // the accent colour as the mouse moves across (the button multiplies the picture, which is
-                // white, by the colour for its state).
-                bg.color = Color.white;
-                if (el.m_button != null)
-                {
-                    Color a = Accent.Value;
-                    ColorBlock cb = el.m_button.colors;
-                    cb.normalColor = new Color(0f, 0f, 0f, SlotOpacity.Value);
-                    cb.highlightedColor = new Color(a.r, a.g, a.b, SlotHover.Value);
-                    cb.pressedColor = new Color(a.r, a.g, a.b, Mathf.Min(1f, SlotHover.Value + 0.2f));
-                    cb.selectedColor = new Color(a.r, a.g, a.b, SlotHover.Value * 0.7f);
-                    cb.disabledColor = cb.normalColor;
-                    cb.colorMultiplier = 1f;
-                    cb.fadeDuration = 0.06f;
-                    el.m_button.colors = cb;
-                    el.m_button.targetGraphic = bg;
-                    el.m_button.transition = Selectable.Transition.ColorTint;
-                }
-                else bg.color = new Color(0f, 0f, 0f, SlotOpacity.Value);
-                AddSlotRing(bg.transform);
+                if (bg == null || bg.sprite == stone) continue;
+                MakeStoneBox(bg, stone);
+                if (el.m_button == null) continue;
+                // The button multiplies the picture by the colour for its state, times colorMultiplier.
+                // A multiplier above 1 lets the hover colour brighten the stone (a plain colour could only
+                // darken it), so pointing at a slot lights it up in the accent colour as the mouse moves.
+                Color a = Accent.Value;
+                float m = 1f + 2f * SlotHover.Value;
+                ColorBlock cb = el.m_button.colors;
+                cb.colorMultiplier = m;
+                cb.normalColor = new Color(1f / m, 1f / m, 1f / m, SlotOpacity.Value / m);
+                Color hover = Color.Lerp(Color.white, a, 0.7f); hover.a = 1f;
+                cb.highlightedColor = SlotHover.Value > 0f ? hover : cb.normalColor;
+                cb.pressedColor = new Color(a.r, a.g, a.b, 1f);
+                Color sel = Color.Lerp(Color.white, a, 0.4f) / m; sel.a = 1f;
+                cb.selectedColor = sel;
+                cb.disabledColor = cb.normalColor;
+                cb.fadeDuration = 0.06f;
+                el.m_button.colors = cb;
+                el.m_button.targetGraphic = bg;
+                el.m_button.transition = Selectable.Transition.ColorTint;
             }
         }
 
-        // Stone grey: the secondary colour for inner outlines (slots, rows), so blue stays for the main edges.
-        private static Color Stone(float a) { return new Color(0.62f, 0.67f, 0.72f, a); }
-
-        // A thin stone-grey ring around one box, so each box stands out from the panel.
-        private static void AddSlotRing(Transform box)
+        private static void MakeStoneBox(Image bg, Sprite stone)
         {
-            const string name = "TheGodsForgotten_SlotRing";
-            if (SlotOutline.Value <= 0f || box.Find(name) != null) return;
-            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
-            go.GetComponent<LayoutElement>().ignoreLayout = true;
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(box, false);
-            rt.SetAsFirstSibling();
-            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
-            Image img = go.GetComponent<Image>();
-            img.sprite = RoundedSprite(4f, 1f);
-            img.type = Image.Type.Sliced;
-            img.color = Stone(SlotOutline.Value);
-            img.raycastTarget = false;
+            bg.sprite = stone;
+            bg.overrideSprite = null;
+            bg.type = Image.Type.Sliced;
+            bg.material = null;
+            bg.pixelsPerUnitMultiplier = BoxBorderScale.Value;
+            bg.color = new Color(1f, 1f, 1f, SlotOpacity.Value);
         }
 
-        // Ingredient boxes under the recipe (InventoryGui.m_recipeRequirementList): same box and ring as
-        // inventory slots. Recipe list rows (children of m_recipeListRoot): a thin stone line under each.
-        private static void StyleCraftingDetails(InventoryGui gui)
+        private static Sprite _stoneButton;
+        private static bool _stoneSearched;
+
+        // The stone button picture: the Craft button's own picture if it is the game's "button" (already
+        // recoloured by ApplyTo), otherwise the game's "button" sprite looked up once among loaded sprites.
+        private static Sprite StoneButton(InventoryGui gui)
         {
-            foreach (GameObject req in gui.m_recipeRequirementList)
+            if (_stoneButton != null) return _stoneButton;
+            Sprite sp = null;
+            Image craft = gui.m_craftButton != null ? gui.m_craftButton.targetGraphic as Image : null;
+            if (craft != null && craft.sprite != null && craft.sprite.name == "button") sp = craft.sprite;
+            if (sp == null && !_stoneSearched)
             {
-                if (req == null) continue;
-                Image bg = req.GetComponent<Image>();
-                if (bg == null || (bg.sprite != null && bg.sprite.name == "TheGodsForgotten_Rounded")) continue;
-                bg.sprite = RoundedSprite(4f, 0f);
-                bg.type = Image.Type.Sliced;
-                bg.material = null;
-                bg.color = new Color(0f, 0f, 0f, SlotOpacity.Value);
-                AddSlotRing(req.transform);
+                _stoneSearched = true;
+                foreach (Sprite s in Resources.FindObjectsOfTypeAll<Sprite>())
+                    if (s.name == "button") { sp = s; break; }
             }
-            if (gui.m_recipeListRoot == null || SlotOutline.Value <= 0f) return;
+            if (sp == null) return null;
+            _stoneButton = RecolorSprite(sp, SettingsGoldShare.Value) ?? sp;
+            Plugin.Log.LogInfo("InGameColors: stone boxes use '" + sp.name + "' " + sp.rect.width + "x" + sp.rect.height +
+                " border " + sp.border);
+            return _stoneButton;
+        }
+
+        // Ingredient boxes under the recipe (InventoryGui.m_recipeRequirementList): the same stone box as
+        // inventory slots. Recipe list rows (children of m_recipeListRoot): a faint accent line under each.
+        private static void StyleCraftingDetails(InventoryGui gui, Sprite stone)
+        {
+            if (stone != null)
+                foreach (GameObject req in gui.m_recipeRequirementList)
+                {
+                    if (req == null) continue;
+                    Image bg = req.GetComponent<Image>();
+                    if (bg == null || bg.sprite == stone) continue;
+                    MakeStoneBox(bg, stone);
+                }
+            if (gui.m_recipeListRoot == null || SectionEdge.Value <= 0f) return;
             foreach (Transform row in gui.m_recipeListRoot)
             {
                 if (row.Find("TheGodsForgotten_RowLine") != null) continue;
@@ -164,7 +172,8 @@ namespace TheGodsForgotten
                 rt.pivot = new Vector2(0.5f, 0f);
                 rt.sizeDelta = new Vector2(0f, 1f);
                 Image img = go.GetComponent<Image>();
-                img.color = Stone(SlotOutline.Value * 0.6f);
+                Color c = Accent.Value; c.a = SectionEdge.Value * 0.35f;
+                img.color = c;
                 img.raycastTarget = false;
             }
         }
