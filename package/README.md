@@ -28,7 +28,8 @@ the tabs, buttons and panel and the orange lines on the controller page turn blu
 ### Panel style
 One panel look across the mod: black see-through panels with rounded corners and a thin accent edge.
 The game's wood boards on the start screens and in Settings (popups, world list, character screen bar)
-are replaced by it, and the saga card and character list use it too. Config section `[PanelStyle]`.
+are replaced by it, the main menu's buttons sit on one, and the saga card and character list use it
+too. Config section `[PanelStyle]`.
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,

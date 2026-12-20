@@ -151,6 +151,7 @@ namespace TheGodsForgotten
             if (SettingsEnabled.Value && fs.m_characterSelectScreen != null)
                 ApplyTo(fs.m_characterSelectScreen.transform, skip, skip2, SettingsGoldShare.Value);
             ApplyMenuPanels(_menuRoot);
+            ApplyMainMenuPanel(fs);
             ApplyCharacterPanels(fs);
         }
 

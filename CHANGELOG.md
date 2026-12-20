@@ -11,7 +11,8 @@
   character screen bar, popups, world list) are replaced by it, and the saga card and character list
   use it too (their own `BackgroundOpacity` settings are gone). Config section `[PanelStyle]`
   (colour, opacity of main and inner panels, edge on/off and width, corner radius, which pictures count
-  as boards, `CharacterScreenBar`).
+  as boards, `CharacterScreenBar`). The main menu's buttons get a panel behind them too
+  (`MainMenuPanel`, `MainMenuPadding`).
 - Hover colours: buttons that swap pictures or animate on hover no longer turn orange (picture swaps
   are recoloured and a guard checks animated buttons after each frame). The character screen's
   buttons lose their gold frames too.

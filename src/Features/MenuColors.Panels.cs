@@ -29,6 +29,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> PanelEdgeWidth;
         internal static ConfigEntry<float> CornerRadius;
         internal static ConfigEntry<bool> CharacterBar;
+        internal static ConfigEntry<bool> MainMenuPanel;
+        internal static ConfigEntry<Vector2> MainMenuPadding;
         internal static ConfigEntry<string> BoardPictures;
 
         private static void InitPanels(ConfigFile config)
@@ -49,6 +51,11 @@ namespace TheGodsForgotten
                 new ConfigDescription("Width of that edge, in pixels.", new AcceptableValueRange<float>(0.5f, 8f)));
             CharacterBar = config.Bind(PanelSection, "CharacterScreenBar", true,
                 "Give the bar behind the buttons at the bottom of the character screen the same black panel look.");
+            MainMenuPanel = config.Bind(PanelSection, "MainMenuPanel", true,
+                "Put a panel behind the main menu's buttons (Start game, Settings, Exit...).");
+            MainMenuPadding = config.Bind(PanelSection, "MainMenuPadding", new Vector2(40f, 24f),
+                "How far the main menu panel reaches past the buttons, left/right and top/bottom, in UI pixels. " +
+                "Takes effect the next time the main menu opens.");
             CornerRadius = config.Bind(PanelSection, "CornerRadius", 12f,
                 new ConfigDescription("How rounded the panel corners are, in pixels (1 = square).", new AcceptableValueRange<float>(1f, 64f)));
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
@@ -77,6 +84,41 @@ namespace TheGodsForgotten
             Image[] images = root.GetComponentsInChildren<Image>(true);
             LogBoards("start screens", images);
             ReplaceBoards(images, Settings.instance != null ? Settings.instance.transform : null);
+        }
+
+        // The main menu's button list (FejdStartup.m_menuList: Start game, Settings, Exit...). The game
+        // has a wood board there that is normally not drawn; we put our own panel behind the buttons
+        // instead, a little bigger than the list (MainMenuPadding) so the buttons don't touch its edge.
+        private const string MenuPanelName = "TheGodsForgotten_MenuPanel";
+
+        private static void ApplyMainMenuPanel(FejdStartup fs)
+        {
+            if (fs.m_menuList == null) return;
+            Transform list = fs.m_menuList.transform;
+            Transform mine = list.Find(MenuPanelName);
+            bool want = PanelsEnabled.Value && MainMenuPanel.Value;
+            if (mine != null)
+            {
+                if (mine.gameObject.activeSelf != want) mine.gameObject.SetActive(want);
+                return;
+            }
+            if (!want) return;
+            Image own = fs.m_menuList.GetComponent<Image>();
+            if (own != null) own.enabled = false;   // the game's board stays hidden
+            var go = new GameObject(MenuPanelName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            go.layer = fs.m_menuList.layer;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(list, false);
+            rt.SetAsFirstSibling();   // behind the buttons
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            Vector2 pad = MainMenuPadding.Value;
+            rt.offsetMin = new Vector2(-pad.x, -pad.y);
+            rt.offsetMax = new Vector2(pad.x, pad.y);
+            Image img = go.GetComponent<Image>();
+            img.raycastTarget = false;
+            MakePanel(img, true);
         }
 
         // The character screen (FejdStartup.m_characterSelectScreen): if the bar behind the buttons at
@@ -109,6 +151,7 @@ namespace TheGodsForgotten
             foreach (Image img in images)
             {
                 if (skip != null && img.transform.IsChildOf(skip)) continue;
+                if (!img.enabled) continue;   // a board the game keeps hidden: leave it hidden (no edge either)
                 int kind = BoardKind(img, names);
                 if (kind == 0) continue;
                 MakePanel(img, kind == 1);
