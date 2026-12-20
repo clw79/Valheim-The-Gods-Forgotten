@@ -190,8 +190,14 @@ namespace TheGodsForgotten
         {
             if (fs.m_loading == null) return;
             // Recolour the orange "Loading..." text either way (when the blue spinner option is on).
+            // An animation on this screen sets the text colour again every frame (setting it once in 0.7.0's
+            // first build didn't stick), so a small helper re-applies the accent after animations run.
             foreach (TMP_Text t in fs.m_loading.GetComponentsInChildren<TMP_Text>(true))
+            {
+                LogText(t);
                 AccentText(t);
+                if (BlueSpinner.Value && t.GetComponent<KeepAccent>() == null) t.gameObject.AddComponent<KeepAccent>();
+            }
             if (!LoadEnabled.Value || !MenuLoading.Value) return;
 
             Canvas canvas = fs.m_loading.GetComponentInParent<Canvas>(true);
@@ -262,6 +268,39 @@ namespace TheGodsForgotten
             if (faceTinted) own.SetColor("_FaceColor", Color.white);
             if (glowGold) own.SetColor("_GlowColor", MenuColors.AccentIfGold(own.GetColor("_GlowColor")));
             if (outlineGold) own.SetColor("_OutlineColor", MenuColors.AccentIfGold(own.GetColor("_OutlineColor")));
+        }
+
+        // Keeps a text in the accent colour: LateUpdate runs after the game's animations each frame and
+        // before the screen is drawn, so whatever an animation wrote is replaced. Alpha (fading) is kept.
+        private class KeepAccent : MonoBehaviour
+        {
+            private TMP_Text _t;
+            private void Awake() { _t = GetComponent<TMP_Text>(); }
+            private void LateUpdate()
+            {
+                if (_t == null || MenuColors.Accent == null) return;
+                Color a = MenuColors.Accent.Value;
+                Color c = _t.color;
+                if (c.r != a.r || c.g != a.g || c.b != a.b) _t.color = new Color(a.r, a.g, a.b, c.a);
+                if (_t.enableVertexGradient) _t.enableVertexGradient = false;
+            }
+        }
+
+        // What a text is made of, for tracking down where its colour comes from.
+        private static void LogText(TMP_Text t)
+        {
+            var sb = new System.Text.StringBuilder("LoadingScreens: text '" + t.name + "' \"" + t.text + "\" color=" +
+                ColorUtility.ToHtmlStringRGBA(t.color) + " gradient=" + t.enableVertexGradient);
+            Material m = t.fontSharedMaterial;
+            if (m != null)
+            {
+                sb.Append(" material=").Append(m.name);
+                if (m.HasProperty("_FaceColor")) sb.Append(" face=").Append(ColorUtility.ToHtmlStringRGBA(m.GetColor("_FaceColor")));
+            }
+            for (Transform p = t.transform; p != null; p = p.parent)
+                foreach (Component c in p.GetComponents<Component>())
+                    if (c is Behaviour && !(c is Graphic)) sb.Append(" [").Append(p.name).Append(":").Append(c.GetType().Name).Append("]");
+            Plugin.Log.LogInfo(sb.ToString());
         }
 
         private static bool NearWhite(Color c) { return c.r > 0.95f && c.g > 0.95f && c.b > 0.95f; }
