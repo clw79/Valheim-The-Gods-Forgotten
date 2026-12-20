@@ -28,6 +28,8 @@ namespace TheGodsForgotten
         {
             _menuBg = null;
             _hiddenForBackdrop = false;
+            try { PrepareMenuLoadingText(fs); }
+            catch (System.Exception ex) { Plugin.Log.LogWarning("StartScreens: \"Loading...\" text recolour failed: " + ex.Message); }
             if (fs.m_mainMenu == null) return;
             Canvas canvas = fs.m_mainMenu.GetComponentInParent<Canvas>();
             if (canvas == null) { Plugin.Log.LogWarning("StartScreens: menu canvas not found."); return; }

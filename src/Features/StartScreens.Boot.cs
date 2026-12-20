@@ -190,14 +190,7 @@ namespace TheGodsForgotten
         {
             if (fs.m_loading == null) return;
             // Recolour the orange "Loading..." text either way (when the blue spinner option is on).
-            // An animation on this screen sets the text colour again every frame (setting it once in 0.7.0's
-            // first build didn't stick), so a small helper re-applies the accent after animations run.
-            foreach (TMP_Text t in fs.m_loading.GetComponentsInChildren<TMP_Text>(true))
-            {
-                LogText(t);
-                AccentText(t);
-                if (BlueSpinner.Value && t.GetComponent<KeepAccent>() == null) t.gameObject.AddComponent<KeepAccent>();
-            }
+            // The text itself was made blue in advance (PrepareMenuLoadingText, when the menu opened).
             if (!LoadEnabled.Value || !MenuLoading.Value) return;
 
             Canvas canvas = fs.m_loading.GetComponentInParent<Canvas>(true);
@@ -221,6 +214,29 @@ namespace TheGodsForgotten
             foreach (LoadingIndicator li in fs.m_loading.GetComponentsInChildren<LoadingIndicator>(true))
                 Lift(li.gameObject);
             _keepLoadingPicture = true;
+        }
+
+        // Runs when the main menu opens, long before the "Loading..." screen is switched on. An animation
+        // on that screen writes the text's orange colour every frame, including the very first one, so
+        // recolouring it when the screen appears always lost a frame (a flash of orange). Instead we put a
+        // copy of the text beside it, in blue, and make the original invisible. The animation finds its
+        // target by name, so it keeps colouring the hidden original and never touches our copy.
+        internal static void PrepareMenuLoadingText(FejdStartup fs)
+        {
+            if (fs == null || fs.m_loading == null || !BlueSpinner.Value || MenuColors.Accent == null) return;
+            foreach (TMP_Text t in fs.m_loading.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (t.name.StartsWith("TheGodsForgotten_")) continue;
+                LogText(t);
+                GameObject copy = Object.Instantiate(t.gameObject, t.transform.parent, false);
+                copy.name = "TheGodsForgotten_" + t.name;
+                copy.transform.SetSiblingIndex(t.transform.GetSiblingIndex() + 1);
+                TMP_Text ct = copy.GetComponent<TMP_Text>();
+                ct.color = new Color(1f, 1f, 1f, 1f);   // in case the copy caught the original mid-fade
+                AccentText(ct);
+                copy.AddComponent<KeepAccent>();
+                Hide(t.gameObject);
+            }
         }
 
         // ---------- shared ----------
