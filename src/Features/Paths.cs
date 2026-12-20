@@ -81,7 +81,7 @@ namespace TheGodsForgotten
             Smoothness = config.Bind(Section, "Smoothness", 15f, new ConfigDescription(
                 "How far (metres) the path's height is evened out along its length. Higher = gentler hills, more digging and filling.",
                 new AcceptableValueRange<float>(0f, 100f)));
-            MaxLocationsPerIsland = config.Bind(Section, "MaxLocationsPerIsland", 12, new ConfigDescription(
+            MaxLocationsPerIsland = config.Bind(Section, "MaxLocationsPerIsland", 16, new ConfigDescription(
                 "Most locations joined by paths on one island when the world's paths are first planned (the most important ones are picked). " +
                 "The starting island always includes the spawn stones.",
                 new AcceptableValueRange<int>(2, 40)));
@@ -120,7 +120,7 @@ namespace TheGodsForgotten
             SideLocations = config.Bind(Section, "SideLocations", "WoodHouse*, StoneHouse*, AbandonedLogCabin*, Ruin1, Ruin2",
                 "Small abandoned places (lone houses, cabins, ruins) that may get a short side path to the nearest path or village " +
                 "(* allowed, separated by commas). Leave empty for none.");
-            SideChance = config.Bind(Section, "SideChance", 50, new ConfigDescription(
+            SideChance = config.Bind(Section, "SideChance", 75, new ConfigDescription(
                 "Percent of the SideLocations that get a side path (the same ones every time for a world).",
                 new AcceptableValueRange<int>(0, 100)));
             SideRange = config.Bind(Section, "SideRange", 300f, new ConfigDescription(

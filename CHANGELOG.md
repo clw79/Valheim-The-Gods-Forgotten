@@ -10,7 +10,7 @@
   `BepInEx/config/TheGodsForgotten/Paths/`. Idea from the ProceduralRoads mod by warpalicious; written from
   scratch, no Jotunn needed.
 - Paths run into the middle of the abandoned villages and farms without reshaping their ground
-  (`Settlements`), and about half of the lone abandoned houses, cabins and ruins get a short side path to the
+  (`Settlements`), and most of the lone abandoned houses, cabins and ruins get a short side path to the
   nearest path or village (`SideLocations`, `SideChance`, `SideRange`).
 - New and modded locations are joined to the nearest path automatically (on world load or as soon as they
   appear). Unknown locations get paths when big enough (`LinkUnknownLocations`, `UnknownLocationMinRadius`),
