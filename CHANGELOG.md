@@ -10,6 +10,8 @@
   (`MilestoneEvery`, `MilestoneXpBonus`, `MaxXpBonus`). After 3 stones of one god, their next stone lets you
   choose the skill (Shift + E on the stone) (`ChooseAfter`).
 - Console command `tgf_runestones` (`info`, `reset`, `look`).
+- Loading screen: the five old loading pictures are replaced by one new picture, a game tip about the
+  runestones.
 
 ## 0.9.0
 - Paths reach the mines from the OreMines mod (blacks7ar): every mine gets its own full-width branch path to
