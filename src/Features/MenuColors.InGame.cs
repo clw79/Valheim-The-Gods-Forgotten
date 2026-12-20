@@ -312,7 +312,47 @@ namespace TheGodsForgotten
             }
             // A panel behind the buttons, like the main menu's (the game draws them straight on the world).
             if (menu.menuEntriesParent != null)
-                AddPanelBehind(menu.menuEntriesParent, GameMenuPadding.Value, PanelsEnabled.Value && GameMenuPanel.Value);
+            {
+                bool want = PanelsEnabled.Value && GameMenuPanel.Value;
+                AddPanelBehind(menu.menuEntriesParent, GameMenuPadding.Value, want);
+                if (want) FitPanelToButtons(menu.menuEntriesParent, GameMenuPadding.Value);
+            }
+        }
+
+        // The Esc menu's list box is smaller than its buttons (they spill out below it), so the panel is
+        // sized to the buttons that are showing instead: their outline in the list's own coordinates,
+        // plus the padding. Re-done on each scan, so it follows buttons the game shows or hides.
+        private static void FitPanelToButtons(Transform list, Vector2 pad)
+        {
+            var panel = list.Find(MenuPanelName) as RectTransform;
+            if (panel == null) return;
+            var corners = new Vector3[4];
+            bool any = false;
+            Vector2 min = Vector2.zero, max = Vector2.zero;
+            foreach (Selectable sel in list.GetComponentsInChildren<Selectable>(false))
+            {
+                var rt = sel.transform as RectTransform;
+                if (rt == null || rt.rect.height < 1f) continue;
+                rt.GetWorldCorners(corners);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 p = list.InverseTransformPoint(corners[i]);
+                    if (!any) { min = max = p; any = true; }
+                    else { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
+                }
+            }
+            if (!any) return;
+            // Anchored at the list's pivot, which is the list's own (0,0), so positions are the same numbers.
+            Vector2 pivot = ((RectTransform)list).pivot;
+            panel.anchorMin = panel.anchorMax = pivot;
+            panel.pivot = new Vector2(0.5f, 0.5f);
+            panel.anchoredPosition = (min + max) / 2f;
+            Vector2 size = (max - min) + 2f * pad;
+            if ((panel.sizeDelta - size).sqrMagnitude > 1f)
+            {
+                panel.sizeDelta = size;
+                MakePanel(panel.GetComponent<Image>(), true);   // again, so the frame's corners suit the new size
+            }
         }
 
         [HarmonyPatch]
