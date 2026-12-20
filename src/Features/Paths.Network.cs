@@ -63,6 +63,7 @@ namespace TheGodsForgotten
             private static List<Regex> _exclude;
             private static List<Regex> _settle;
             private static List<Regex> _side;
+            private static List<Regex> _branch;
 
             private struct Loc
             {
@@ -154,6 +155,7 @@ namespace TheGodsForgotten
                 chosen.Sort(ByPriority);
                 Connect(chosen, new List<Anchor>());
                 SidePaths(all);
+                BranchPaths(all);
             }
 
             // ------------------------------------------------------------ new and modded locations
@@ -191,7 +193,7 @@ namespace TheGodsForgotten
                     fresh = CapPerIsland(fresh, MaxNewLocationsPerIsland.Value);
                     Connect(fresh, anchors);
                 }
-                if (others.Count > 0) SidePaths(others);
+                if (others.Count > 0) { SidePaths(others); BranchPaths(others); }
                 for (int i = before; i < _trails.Count; i++) Terrain.Add(_trails[i]);
                 Save();
                 _pf = null;
@@ -285,6 +287,24 @@ namespace TheGodsForgotten
             // ruins) to the nearest path or village/farm, if one is within SideRange.
             private static void SidePaths(List<Loc> places)
             {
+                int made = JoinToNearest(places, _side, SideChance.Value, SideRange.Value, 0.75f);
+                if (made > 0) Plugin.Log.LogInfo("Paths: " + made + " side path(s) to abandoned houses and farms.");
+            }
+
+            // Every one of the BranchLocations (mines from OreMines by default) gets a full-width
+            // branch to the nearest path or village/farm, if one is within BranchRange. They never take
+            // a place in the main network, so they don't crowd out bosses, traders and dungeons.
+            private static void BranchPaths(List<Loc> places)
+            {
+                int made = JoinToNearest(places, _branch, 100, BranchRange.Value, 1f);
+                if (made > 0) Plugin.Log.LogInfo("Paths: " + made + " branch path(s) to mines and other BranchLocations.");
+            }
+
+            // Joins each of the places that matches globs (chance percent of them, the same ones every
+            // time) to the nearest path point or village/farm within range. Returns how many paths it made.
+            private static int JoinToNearest(List<Loc> places, List<Regex> globs, int chance, float range, float widthFactor)
+            {
+                if (globs == null || globs.Count == 0) return 0;
                 var anchors = new List<Anchor>();
                 foreach (Trail r in _trails)
                     foreach (Vector2 p in r.Points)
@@ -293,12 +313,19 @@ namespace TheGodsForgotten
                     if (Matches(_settle, l.Name))
                         anchors.Add(new Anchor { Pos = l.Pos, Radius = l.Radius, Island = l.Island, Trim = 0f });
                 int made = 0;
+                var done = new HashSet<int>();
+                // A few rounds, so a place too far from any path can still join a branch made for a
+                // nearer place in an earlier round.
+                for (int round = 0, before = -1; round < 3 && made != before; round++)
+                {
+                before = made;
                 foreach (Loc l in places)
                 {
-                    if (l.Island < 0 || !Matches(_side, l.Name)) continue;
+                    if (l.Island < 0 || !Matches(globs, l.Name)) continue;
                     // The same places every time for a world: pick by the location's own number.
-                    if ((KeyOf(l) & 0x7fffffff) % 100 >= SideChance.Value) continue;
-                    float best = SideRange.Value;
+                    if ((KeyOf(l) & 0x7fffffff) % 100 >= chance) continue;
+                    if (done.Contains(KeyOf(l))) continue;
+                    float best = range;
                     Anchor target = default(Anchor);
                     bool found = false;
                     foreach (Anchor a in anchors)
@@ -309,14 +336,16 @@ namespace TheGodsForgotten
                     }
                     if (!found) continue;
                     EnsurePathfinder();
-                    Trail t = Build(l, target, Width.Value * 0.75f);
+                    done.Add(KeyOf(l));
+                    Trail t = Build(l, target, Width.Value * widthFactor);
                     if (t == null) continue;
                     _trails.Add(t);
                     MarkCells(t);
                     foreach (Vector2 p in t.Points) anchors.Add(new Anchor { Pos = p, Island = l.Island });
                     made++;
                 }
-                if (made > 0) Plugin.Log.LogInfo("Paths: " + made + " side path(s) to abandoned houses and farms.");
+                }
+                return made;
             }
 
             private static bool Matches(List<Regex> globs, string name)
@@ -455,6 +484,7 @@ namespace TheGodsForgotten
             {
                 if (name == "StartTemple") return 1000;   // the spawn stones are always the hub
                 foreach (Regex r in _exclude) if (r.IsMatch(name)) return 0;
+                if (Matches(_branch, name)) return 0;   // joined by BranchPaths instead
                 int p;
                 if (_extraExact.TryGetValue(name, out p)) return p;
                 foreach (var kv in _extraWild) if (kv.Key.IsMatch(name)) return kv.Value;
@@ -472,6 +502,7 @@ namespace TheGodsForgotten
                 _exclude = GlobList(ExcludeLocations.Value);
                 _settle = GlobList(Settlements.Value);
                 _side = GlobList(SideLocations.Value);
+                _branch = GlobList(BranchLocations.Value);
             }
 
             // "Name=80, Other*=0" -> exact names and * patterns with their priorities.

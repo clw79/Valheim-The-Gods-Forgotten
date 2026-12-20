@@ -71,6 +71,8 @@ the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and tre
 - **Abandoned villages and farms:** paths run right into the middle of the abandoned villages and farms
   (`Settlements`), and some of the lone abandoned houses, cabins and ruins get a short side path to the
   nearest path or village (`SideLocations`, `SideChance`, `SideRange`).
+- **Mines:** every mine from the OreMines mod gets its own branch path to the nearest path or village
+  (`BranchLocations`, `BranchRange`); add other locations there by name to give them branches too.
 - **New and modded locations:** locations added later (a game update, a location mod such as Expand
   World Data, or the `genloc` command) are joined to the nearest path automatically, when the world loads
   or as soon as they appear. Locations the mod doesn't know get a path if they are big enough, and you
