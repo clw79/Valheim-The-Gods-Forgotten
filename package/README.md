@@ -89,7 +89,7 @@ the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and tre
 Config section `[Paths]`.
 
 ### Forgotten gods' runestones
-Every runestone belongs to a forgotten god. The runes glow rune blue instead of red, and looking at a stone
+Every runestone glows rune blue instead of red, and every lore stone belongs to a forgotten god: looking at it
 shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives.
 - **Skill gift:** the first time a character reads a stone, it raises one skill by a level (`LevelsPerStone`).
   Each stone pays out once per character.
@@ -101,7 +101,8 @@ shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives
   skill learns 5% faster (`MilestoneXpBonus`), up to 25% per skill (`MaxXpBonus`).
 - **Choose your gift:** after reading 3 stones of one god (`ChooseAfter`), their next stone lets you pick the
   skill yourself: press Shift + E on the stone to change it, then read it.
-- Vegvisirs give gifts too (`IncludeVegvisirs`); the start temple's boss stones don't (`IncludeTempleStones`).
+- Only the lore stones give gifts. Vegvisirs (the stones that mark a boss) and the start temple's boss stones
+  just turn blue.
 - Console (with `devcommands`): `tgf_runestones info` (what you have read), `tgf_runestones reset` (forget it
   all, for testing), `tgf_runestones look` (what the nearest stone is made of, if one stays red).
 - Only the player needs the feature on, not the server.

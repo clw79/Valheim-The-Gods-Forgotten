@@ -9,13 +9,14 @@ namespace TheGodsForgotten
 {
     // Feature: runestones belong to the forgotten gods.
     //
-    // Every runestone in the world (the lore stones in each biome, and the Vegvisirs that show a boss
-    // on the map) now carries the name of a forgotten god, glows rune blue instead of red, and teaches
-    // you something the first time you read it.
+    // Every runestone in the world glows rune blue instead of red. The lore stones in each biome also carry
+    // the name of a forgotten god and teach you something the first time you read them. Vegvisirs (which
+    // show a boss on the map) and the start temple's boss stones only turn blue.
     //
     // How it works in the game:
-    //  1. Look (Runestones.Look.cs): when the game builds a location (Location.Awake), we find its
-    //     runestones and swap the red glow (glowing material, light, sparks) for rune blue.
+    //  1. Look (Runestones.Look.cs): when the game builds a location (Location.Awake), and every few
+    //     seconds for stones that load some other way (Vegvisirs), we swap the red glow (glowing material,
+    //     light, sparks) for rune blue.
     //  2. Which god and which skill: each stone's skill is picked from the skills that fit its biome
     //     (Axes and Run in the Meadows, Bows and Sneak in the Black Forest...). The pick comes from the
     //     world seed and the stone's position, so it is the same stone for everyone on a server. Every
@@ -43,8 +44,6 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> MilestoneXpBonus;
         internal static ConfigEntry<float> MaxXpBonus;
         internal static ConfigEntry<int> ChooseAfter;
-        internal static ConfigEntry<bool> IncludeVegvisirs;
-        internal static ConfigEntry<bool> IncludeTempleStones;
 
         // Skills each biome's stones can teach (names as in Valheim's skill list).
         private static readonly Dictionary<Heightmap.Biome, ConfigEntry<string>> _biomeSkills =
@@ -78,10 +77,6 @@ namespace TheGodsForgotten
                 "After reading this many stones of one god, their next stone lets you choose which skill to raise " +
                 "(Shift + E on the stone changes it). Then the count starts again. 0 = off.",
                 new AcceptableValueRange<int>(0, 50)));
-            IncludeVegvisirs = config.Bind(Section, "IncludeVegvisirs", true,
-                "Vegvisirs (the stones that mark a boss on your map) also give rewards.");
-            IncludeTempleStones = config.Bind(Section, "IncludeTempleStones", false,
-                "The boss stones at the start temple also give rewards (they are all in one place, so off by default).");
 
             BindBiome(config, Heightmap.Biome.Meadows, "Axes, WoodCutting, Run, Jump, Clubs, Unarmed");
             BindBiome(config, Heightmap.Biome.BlackForest, "Bows, Sneak, Knives, Pickaxes, WoodCutting, Cooking");
@@ -97,6 +92,7 @@ namespace TheGodsForgotten
 
             if (!Enabled.Value) return;
             Plugin.Harmony.PatchAll(typeof(LookPatches));
+            Plugin.Harmony.PatchAll(typeof(SweepPatch));
             Plugin.Harmony.PatchAll(typeof(StonePatches));
             Plugin.Harmony.PatchAll(typeof(XpPatch));
             Plugin.Harmony.PatchAll(typeof(CommandPatch));
@@ -239,12 +235,12 @@ namespace TheGodsForgotten
             return ColorUtility.ToHtmlStringRGB(GlowColor.Value);
         }
 
-        // Stones that take part: lore stones always, Vegvisirs and start-temple stones if switched on.
+        // Only lore stones give gifts (Chris's call). Boss stones at the start temple and Vegvisirs (the stones
+        // that mark a boss on your map) stay as they are, apart from turning blue.
         internal static bool Eligible(RuneStone stone)
         {
-            if (stone.GetComponent<BossStone>() != null) return IncludeTempleStones.Value;
-            if (!string.IsNullOrEmpty(stone.m_locationName)) return IncludeVegvisirs.Value;
-            return true;
+            if (stone.GetComponent<BossStone>() != null) return false;
+            return string.IsNullOrEmpty(stone.m_locationName);
         }
 
         // ---------------------------------------------------------------- stone patches

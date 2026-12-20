@@ -268,6 +268,27 @@ namespace TheGodsForgotten
             }
         }
 
+        // Some stones (Vegvisirs) are not built as part of a location, so Location.Awake never sees them.
+        // Every 3 seconds we look for runestones that haven't been recoloured yet. Runestones are rare, so this
+        // search is cheap, and it never runs every frame.
+        [HarmonyPatch]
+        private static class SweepPatch
+        {
+            private static float _next;
+
+            [HarmonyPatch(typeof(Player), "Update")]
+            [HarmonyPostfix]
+            private static void Sweep(Player __instance)
+            {
+                if (__instance != Player.m_localPlayer || !BlueGlow.Value || Time.time < _next) return;
+                _next = Time.time + 3f;
+#pragma warning disable 618
+                RuneStone[] all = UnityEngine.Object.FindObjectsOfType<RuneStone>();
+#pragma warning restore 618
+                foreach (RuneStone s in all) Look.Apply(s);
+            }
+        }
+
         [HarmonyPatch]
         private static class LookPatches
         {
