@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+- New feature: menu colours. Valheim's orange-gold on the start screens (selected menu item and its
+  arrows, the line above the menu, the links bottom left, Merch Store, on/off switches) becomes
+  rune-glow blue. Any colour can be set in config section `[MenuColors]` (AccentColor).
+
 ## 0.2.0
 - New feature: start screens and loading screens. The Gods Forgotten pictures behind the main menu,
   world list and credits, and on the loading screen when entering a world, respawning or teleporting.
