@@ -57,7 +57,7 @@ namespace TheGodsForgotten
                 new ConfigDescription("Brightness of the picture (the game's camera effects can make it look brighter or darker).",
                     new AcceptableValueRange<float>(0.2f, 1.5f)));
             FadeSeconds = config.Bind(BdSection, "FadeSeconds", 0.4f,
-                new ConfigDescription("How long the picture takes to fade in when the character screen opens.",
+                new ConfigDescription("How long the picture takes to fade out when you leave the character screen. (It appears at once when the screen opens, so the campfire never shows.)",
                     new AcceptableValueRange<float>(0f, 2f)));
             SnapCamera = config.Bind(BdSection, "SnapCamera", true,
                 "Jump the camera straight to the character instead of gliding there, so the character doesn't slide across the picture.");
@@ -67,7 +67,7 @@ namespace TheGodsForgotten
             CharRight = config.Bind(BdSection, "CharacterRight", -0.7f,
                 new ConfigDescription("Moves the character right (or left with a minus number), in metres, to line them up with the picture.",
                     new AcceptableValueRange<float>(-5f, 5f)));
-            CharUp = config.Bind(BdSection, "CharacterUp", -0.45f,
+            CharUp = config.Bind(BdSection, "CharacterUp", -0.65f,
                 new ConfigDescription("Moves the character up (or down with a minus number), in metres, so their feet sit on the painted ground.",
                     new AcceptableValueRange<float>(-5f, 5f)));
             CharForward = config.Bind(BdSection, "CharacterForward", 0f,
@@ -202,15 +202,15 @@ namespace TheGodsForgotten
             }
             _wasOnScreen = onScreen;
 
-            // Fade in or out.
+            // Appear at once (a fade-in would let the campfire show through for a moment); fade out when leaving.
             float fade = FadeSeconds.Value;
-            float target = want ? 1f : 0f;
-            _bdGroup.alpha = fade <= 0f ? target : Mathf.MoveTowards(_bdGroup.alpha, target, Time.unscaledDeltaTime / fade);
+            if (want || fade <= 0f) _bdGroup.alpha = want ? 1f : 0f;
+            else _bdGroup.alpha = Mathf.MoveTowards(_bdGroup.alpha, 0f, Time.unscaledDeltaTime / fade);
             bool visible = _bdGroup.alpha > 0.001f;
             if (_bdCanvas.gameObject.activeSelf != visible) _bdCanvas.gameObject.SetActive(visible);
 
-            // Hide the scenery only once the picture fully covers it, and bring it back as soon as we leave.
-            bool hide = want && _bdGroup.alpha >= 0.999f;
+            // Hide the scenery while the picture is up, and bring it back as soon as we leave.
+            bool hide = want;
             SetSceneryHidden(hide, player);
             SetGameLightsDimmed(want);
             if (!visible) return;
