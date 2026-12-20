@@ -1,6 +1,13 @@
 # Changelog
 
 ## 0.6.0
+- New panel look "Ornate" (now the default, `[PanelStyle]` `Look`; `Modern` keeps the plain black
+  panels): carved steel frames with knotwork corners over dark stone, cut from the mod's UI art, on
+  every screen that uses the shared panel style. Buttons and tabs become steel plates (blue when
+  pointed at, red for the open tab), inventory slots and ingredient boxes use the stone grid cell,
+  the selected recipe is a blue plate, the Craft button is the blue knotwork button, crafting sections
+  are framed stone panels with a steel divider under the title, and red drips hang under the inventory
+  (`OrnateFrameScale`, `OrnateInnerOpacity`, `OrnateButtons`, `BloodDrips`).
 - New feature: in-game colours: the in-game menu (Esc) with its quit and log out popups, the game's
   message popups, and the inventory and crafting window. Wood boards become
   the shared black panels, gold frames, titles and the orange selected-recipe bar become the accent

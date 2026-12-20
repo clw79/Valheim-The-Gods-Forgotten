@@ -73,11 +73,18 @@ namespace TheGodsForgotten
                 Image[] images = root.GetComponentsInChildren<Image>(true);
                 LogBoards("inventory", images);
                 ReplaceBoards(images, null);
-                Sprite stone = StoneButton(gui);
+                Sprite stone = IsOrnate ? Ornate("Slot") : StoneButton(gui);
                 StyleSlots(root, stone);
                 if (AlignSideTabs.Value) LineUpSideTabs(gui);
                 if (CraftingSections.Value) OutlineCraftingSections(gui);
                 StyleCraftingDetails(gui, stone);
+                if (IsOrnate)
+                {
+                    StyleCraftButton(gui);
+                    StyleSelectedRecipe(gui);
+                    AddBloodDrips(gui);
+                    ApplyOrnateButtons(root, null);
+                }
             }
         }
 
@@ -120,7 +127,7 @@ namespace TheGodsForgotten
             bg.overrideSprite = null;
             bg.type = Image.Type.Sliced;
             bg.material = null;
-            bg.pixelsPerUnitMultiplier = BoxBorderScale.Value;
+            bg.pixelsPerUnitMultiplier = IsOrnateSprite(stone) ? 1f : BoxBorderScale.Value;
             bg.color = new Color(1f, 1f, 1f, SlotOpacity.Value);
         }
 
@@ -200,7 +207,7 @@ namespace TheGodsForgotten
                 float top = gui.m_player.InverseTransformPoint(worldTop).y - gui.m_player.rect.yMax;
                 tab.anchoredPosition = new Vector2(-1f, top);   // overlap the panel's edge by a pixel so they read as attached
                 Image img = tab.GetComponent<Image>();
-                if (img != null) MakePanel(img, true);
+                if (img != null) MakePanel(img, !IsOrnate);   // ornate: a small stone plate, not a full window frame
                 new GameObject(TabMark).transform.SetParent(tab, false);
             }
         }
@@ -292,6 +299,7 @@ namespace TheGodsForgotten
                 Image[] images = root.GetComponentsInChildren<Image>(true);
                 LogBoards("game menu", images);
                 ReplaceBoards(images, skip);
+                ApplyOrnateButtons(root, skip);
             }
         }
 
@@ -314,6 +322,7 @@ namespace TheGodsForgotten
                         Image[] images = __instance.GetComponentsInChildren<Image>(true);
                         LogBoards("popup", images);
                         ReplaceBoards(images, null);
+                        ApplyOrnateButtons(__instance.transform, null);
                     }
                 }
                 catch (Exception ex) { Plugin.Log.LogError("InGameColors: " + ex); }

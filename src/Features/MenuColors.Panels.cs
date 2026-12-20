@@ -81,6 +81,7 @@ namespace TheGodsForgotten
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
                 "Which of the game's pictures are wood boards to replace, by part of their name, separated by commas. " +
                 "The log lines \"PanelStyle pictures\" list every picture name on each screen.");
+            InitOrnate(config);
         }
 
         // The Settings window we last changed: done once per window (the game makes a new one each time).
@@ -221,6 +222,16 @@ namespace TheGodsForgotten
             rt.anchoredPosition = rect.center - parent.rect.center;
             rt.sizeDelta = rect.size;
             Image fill = go.AddComponent<Image>();
+            if (IsOrnate)
+            {
+                // Ornate look: each section is an inner stone panel with its own thin steel frame.
+                fill.sprite = Ornate("Inner");
+                fill.type = Image.Type.Sliced;
+                fill.pixelsPerUnitMultiplier = 1.4f;
+                fill.color = new Color(1f, 1f, 1f, OrnateInnerOpacity.Value);
+                fill.raycastTarget = false;
+                return;
+            }
             fill.sprite = RoundedSprite(8f, 0f);
             fill.type = Image.Type.Sliced;
             fill.color = new Color(1f, 1f, 1f, SectionFill.Value);
@@ -278,6 +289,15 @@ namespace TheGodsForgotten
             rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = new Vector2(x, y) - parent.rect.center;
             rt.sizeDelta = new Vector2(width, 10f);
+            if (IsOrnate)
+            {
+                // Ornate look: the steel divider with a knot in the middle, from the art.
+                rt.sizeDelta = new Vector2(width, width * 37f / 463f);
+                Image line = go.AddComponent<Image>();
+                line.sprite = Ornate("Divider");
+                line.raycastTarget = false;
+                return;
+            }
             Color a = Accent.Value;
             // The line: a few segments with less and less strength towards the ends.
             const int seg = 8;
@@ -309,6 +329,7 @@ namespace TheGodsForgotten
         // Turns one board into a black rounded panel; main panels get the accent edge.
         private static void MakePanel(Image img, bool main)
         {
+            if (IsOrnate) { MakeOrnatePanel(img, main); return; }
             Color c = PanelColor.Value;
             c.a = main ? PanelOpacity.Value : InnerOpacity.Value;
             // A rounded rectangle instead of the painted wood. "Sliced" keeps the corners the same size

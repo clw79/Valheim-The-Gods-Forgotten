@@ -164,6 +164,7 @@ namespace TheGodsForgotten
                     GuardAllText(panel.transform, skip);
                 }
             ApplyMenuPanels(_menuRoot);
+            ApplyOrnateButtons(_menuRoot, Settings.instance != null ? Settings.instance.transform : null);
             ApplyMainMenuPanel(fs);
             ApplyStorageBar(fs);
             ApplyCharacterPanels(fs);
@@ -177,6 +178,7 @@ namespace TheGodsForgotten
             LogSettingsButtons(settings);
             ApplyTo(settings.transform, null, null, SettingsGoldShare.Value);
             ApplyPanels(settings);
+            ApplyOrnateButtons(settings.transform, null);
         }
 
         // Goes through everything under root once: colour blocks, remembered colours, text, tinted
