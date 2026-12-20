@@ -32,6 +32,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> CharacterBar;
         internal static ConfigEntry<float> SectionFill;
         internal static ConfigEntry<float> SectionEdge;
+        internal static ConfigEntry<bool> SectionCorners;
         internal static ConfigEntry<bool> MainMenuPanel;
         internal static ConfigEntry<bool> StorageBarStyle;
         internal static ConfigEntry<float> StorageWarnAt;
@@ -62,6 +63,8 @@ namespace TheGodsForgotten
             SectionEdge = config.Bind(PanelSection, "SectionEdge", 0.35f,
                 new ConfigDescription("How strong the thin accent outline around sections is (0 = none, 1 = as strong as panel edges).",
                     new AcceptableValueRange<float>(0f, 1f)));
+            SectionCorners = config.Bind(PanelSection, "SectionCorners", true,
+                "Short bright accent marks in the corners of section outlines.");
             MainMenuPanel = config.Bind(PanelSection, "MainMenuPanel", true,
                 "Put a panel behind the main menu's buttons (Start game, Settings, Exit...).");
             MainMenuPadding = config.Bind(PanelSection, "MainMenuPadding", new Vector2(40f, 24f),
@@ -233,6 +236,74 @@ namespace TheGodsForgotten
             Color a = Accent.Value; a.a = SectionEdge.Value;
             ri.color = a;
             ri.raycastTarget = false;
+
+            // Corner marks: short bright accent strokes in each corner, a small crafted detail.
+            if (SectionCorners.Value)
+            {
+                Color c = Accent.Value; c.a = Mathf.Clamp01(SectionEdge.Value * 2.5f);
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = (i & 1) == 0 ? 0f : 1f, y = (i & 2) == 0 ? 0f : 1f;
+                    AddStroke(rt, new Vector2(x, y), new Vector2(14f, 2f), c);
+                    AddStroke(rt, new Vector2(x, y), new Vector2(2f, 14f), c);
+                }
+            }
+        }
+
+        // A small bar pinned to a corner (anchor) of parent, reaching inwards.
+        private static void AddStroke(RectTransform parent, Vector2 corner, Vector2 size, Color color)
+        {
+            var go = new GameObject("Corner", typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = corner;
+            rt.pivot = corner;
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = size;
+            Image img = go.GetComponent<Image>();
+            img.color = color;
+            img.raycastTarget = false;
+        }
+
+        // A title divider: a thin accent line, brightest in the middle and fading out at both ends, with a
+        // small diamond at its centre. x/y in parent's space (centre of the line).
+        internal static void AddTitleDivider(RectTransform parent, float x, float y, float width)
+        {
+            const string name = "TheGodsForgotten_TitleDivider";
+            if (parent == null || parent.Find(name) != null) return;
+            var go = new GameObject(name, typeof(RectTransform), typeof(LayoutElement));
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(parent, false);
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, y) - parent.rect.center;
+            rt.sizeDelta = new Vector2(width, 10f);
+            Color a = Accent.Value;
+            // The line: a few segments with less and less strength towards the ends.
+            const int seg = 8;
+            for (int i = 0; i < seg; i++)
+            {
+                float t = (i + 0.5f) / seg;                      // 0..1 across the line
+                float strength = 1f - Mathf.Abs(t - 0.5f) * 2f;   // 1 in the middle, 0 at the ends
+                var s = new GameObject("Line", typeof(RectTransform), typeof(Image));
+                var srt = (RectTransform)s.transform;
+                srt.SetParent(rt, false);
+                srt.anchorMin = new Vector2((float)i / seg, 0.5f);
+                srt.anchorMax = new Vector2((float)(i + 1) / seg, 0.5f);
+                srt.sizeDelta = new Vector2(0f, 1.5f);
+                Image si = s.GetComponent<Image>();
+                si.color = new Color(a.r, a.g, a.b, 0.85f * strength);
+                si.raycastTarget = false;
+            }
+            var d = new GameObject("Diamond", typeof(RectTransform), typeof(Image));
+            var drt = (RectTransform)d.transform;
+            drt.SetParent(rt, false);
+            drt.anchorMin = drt.anchorMax = new Vector2(0.5f, 0.5f);
+            drt.sizeDelta = new Vector2(7f, 7f);
+            drt.localRotation = Quaternion.Euler(0f, 0f, 45f);
+            Image di = d.GetComponent<Image>();
+            di.color = a;
+            di.raycastTarget = false;
         }
 
         // Turns one board into a black rounded panel; main panels get the accent edge.

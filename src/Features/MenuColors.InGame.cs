@@ -27,6 +27,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> InventoryEnabled;
         internal static ConfigEntry<bool> GameMenuEnabled;
         internal static ConfigEntry<float> SlotOpacity;
+        internal static ConfigEntry<float> SlotHover;
         internal static ConfigEntry<bool> AlignSideTabs;
         internal static ConfigEntry<bool> CraftingSections;
 
@@ -40,6 +41,9 @@ namespace TheGodsForgotten
             SlotOpacity = config.Bind(InGameSection, "SlotOpacity", 0.3f,
                 new ConfigDescription("How solid the inventory slot boxes are (0 = invisible, 1 = solid black). They are see-through so the " +
                     "panel shows between and behind them.", new AcceptableValueRange<float>(0f, 1f)));
+            SlotHover = config.Bind(InGameSection, "SlotHoverGlow", 0.35f,
+                new ConfigDescription("How strongly an inventory slot lights up in the accent colour when you point at it (0 = no glow).",
+                    new AcceptableValueRange<float>(0f, 1f)));
             AlignSideTabs = config.Bind(InGameSection, "AlignSideTabs", true,
                 "Line up the armour and weight tabs beside the inventory: flush against its right edge, the same width, one above the other.");
             CraftingSections = config.Bind(InGameSection, "CraftingSectionOutlines", true,
@@ -82,7 +86,26 @@ namespace TheGodsForgotten
                 bg.sprite = RoundedSprite(4f, 0f);
                 bg.type = Image.Type.Sliced;
                 bg.material = null;
-                bg.color = new Color(0f, 0f, 0f, SlotOpacity.Value);
+                // The colour now lives in the button's colour block, so pointing at a slot lights it up in
+                // the accent colour as the mouse moves across (the button multiplies the picture, which is
+                // white, by the colour for its state).
+                bg.color = Color.white;
+                if (el.m_button != null)
+                {
+                    Color a = Accent.Value;
+                    ColorBlock cb = el.m_button.colors;
+                    cb.normalColor = new Color(0f, 0f, 0f, SlotOpacity.Value);
+                    cb.highlightedColor = new Color(a.r, a.g, a.b, SlotHover.Value);
+                    cb.pressedColor = new Color(a.r, a.g, a.b, Mathf.Min(1f, SlotHover.Value + 0.2f));
+                    cb.selectedColor = new Color(a.r, a.g, a.b, SlotHover.Value * 0.7f);
+                    cb.disabledColor = cb.normalColor;
+                    cb.colorMultiplier = 1f;
+                    cb.fadeDuration = 0.06f;
+                    el.m_button.colors = cb;
+                    el.m_button.targetGraphic = bg;
+                    el.m_button.transition = Selectable.Transition.ColorTint;
+                }
+                else bg.color = new Color(0f, 0f, 0f, SlotOpacity.Value);
             }
         }
 
@@ -143,6 +166,12 @@ namespace TheGodsForgotten
             Rect req;
             if (BoundsIn(panel, out req, pad, parts.ToArray()))
                 AddSectionOutline(panel, "TheGodsForgotten_SectionCraft", req);
+
+            // A divider under the window's title (the crafting station's name, e.g. "CRAFTING"): an accent
+            // line fading out at both ends, with a small diamond in the middle.
+            Rect title;
+            if (gui.m_craftingStationName != null && BoundsIn(panel, out title, 0f, gui.m_craftingStationName))
+                AddTitleDivider(panel, title.center.x, title.yMin - 4f, Mathf.Max(220f, title.width * 2.2f));
         }
 
         // The recipe list's visible area: the first parent with a scroll mask (the list itself is taller).

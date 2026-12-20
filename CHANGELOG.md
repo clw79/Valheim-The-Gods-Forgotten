@@ -6,9 +6,11 @@
   the shared black panels, gold frames, titles and the orange selected-recipe bar become the accent
   colour, and item stats written in orange turn blue. Item icons keep their own colours. Config
   section `[InGameColors]` (`Inventory`, `GameMenu`).
-- Inventory layout: see-through slot boxes (`SlotOpacity`), the armour and weight tabs lined up flush
+- Inventory layout: see-through slot boxes (`SlotOpacity`) that light up in the accent colour as the
+  mouse passes over them (`SlotHoverGlow`), the armour and weight tabs lined up flush
   against the inventory's right edge (`AlignSideTabs`), light outlines around the crafting panel's parts
-  (`CraftingSectionOutlines`; strength in `[PanelStyle]` `SectionFill`/`SectionEdge`). The game's focus
+  (`CraftingSectionOutlines`; strength in `[PanelStyle]` `SectionFill`/`SectionEdge`, corner marks
+  `SectionCorners`), and a divider with a small diamond under the crafting title. The game's focus
   highlights (board-shaped glows) become a plain accent edge.
 - Fix: the loading screen when entering a world now shows your pictures. 0.2.0 followed a picture
   the game no longer shows, so its own art appeared instead. The picture now covers the whole loading
