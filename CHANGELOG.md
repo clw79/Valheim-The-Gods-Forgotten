@@ -6,10 +6,12 @@
   on the controller page, become the accent colour; dark gold shading becomes plain dark grey
   (`DarkGoldToGrey`). Config section `[SettingsColors]`. Pictures with some gold in them are listed in
   the log as "SettingsColors picture" so anything still orange can be tracked down.
-- New feature: settings look. The painted wood boards behind the Settings window are replaced by black
-  see-through panels like the saga card, with rounded corners and a thin accent edge. Config section `[SettingsLook]`
-  (colour, opacity of the main and inner panels, edge on/off and width, corner radius, which pictures count as boards). The bar behind the buttons at the bottom of the character screen
-  gets the same black panel (`CharacterScreenBar`).
+- New feature: panel style. One panel look for the whole mod: black see-through panels with rounded
+  corners and a thin accent edge. The game's painted wood boards on the start screens (Settings window,
+  character screen bar, popups, world list) are replaced by it, and the saga card and character list
+  use it too (their own `BackgroundOpacity` settings are gone). Config section `[PanelStyle]`
+  (colour, opacity of main and inner panels, edge on/off and width, corner radius, which pictures count
+  as boards, `CharacterScreenBar`).
 - Hover colours: buttons that swap pictures or animate on hover no longer turn orange (picture swaps
   are recoloured and a guard checks animated buttons after each frame). The character screen's
   buttons lose their gold frames too.

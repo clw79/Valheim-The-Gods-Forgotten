@@ -29,7 +29,6 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> ListY;
         internal static ConfigEntry<float> ListWidth;
         internal static ConfigEntry<int> ListRows;
-        internal static ConfigEntry<float> ListOpacity;
 
         private const float RowHeight = 40f, RowGap = 6f, ListPad = 14f, HeaderHeight = 46f;
 
@@ -60,8 +59,6 @@ namespace TheGodsForgotten
                 new ConfigDescription("Width of the list, in UI pixels.", new AcceptableValueRange<float>(200f, 600f)));
             ListRows = config.Bind(ListSection, "VisibleRows", 8,
                 new ConfigDescription("How many names fit before the list scrolls.", new AcceptableValueRange<int>(3, 20)));
-            ListOpacity = config.Bind(ListSection, "BackgroundOpacity", 0.85f,
-                new ConfigDescription("How dark the list's background is (0 = see-through, 1 = solid black).", new AcceptableValueRange<float>(0f, 1f)));
         }
 
         private static void BuildList(FejdStartup fs)
@@ -129,7 +126,7 @@ namespace TheGodsForgotten
             _list.pivot = new Vector2(ax, 0.5f);
             _list.anchoredPosition = new Vector2(right ? -ListX.Value : ListX.Value, ListY.Value);
             _list.sizeDelta = new Vector2(ListWidth.Value, height);
-            _list.GetComponent<Image>().color = new Color(0f, 0f, 0f, ListOpacity.Value);
+            MenuColors.StylePanel(_list.GetComponent<Image>(), true);   // the shared [PanelStyle] look
             _listTitle.text = ListTitle.Value;
             _listTitle.color = Accent;
 

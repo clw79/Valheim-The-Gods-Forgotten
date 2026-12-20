@@ -6,9 +6,12 @@ using UnityEngine.UI;
 
 namespace TheGodsForgotten
 {
-    // [SettingsLook]: a new look for the Settings window. The game's painted wood boards behind the
-    // window and behind each tab's page are swapped for dark see-through black panels like the saga
-    // card on the character screen, with rounded corners and a thin accent-coloured edge.
+    // [PanelStyle]: one panel look for the whole mod. Black see-through panels with rounded corners
+    // and a thin accent-coloured edge. Used for:
+    //  - the game's painted wood boards on the start screens (main menu popups, world list, character
+    //    screen bar...) and in the Settings window (main menu and in game), which are swapped out;
+    //  - the mod's own panels (saga card, character list), through StylePanel.
+    // New screens should call StylePanel too, so every panel in the game looks the same.
     //
     // How the boards are found: by the name of the game's picture. The window's board is
     // "woodpanel_settings", popups use "woodpanel_password", drop-down lists "woodpanel_400_tileable",
@@ -16,7 +19,7 @@ namespace TheGodsForgotten
     // Scroll-area masks are never changed (making those see-through would hide the list inside).
     internal static partial class MenuColors
     {
-        private const string PanelSection = "SettingsLook";
+        private const string PanelSection = "PanelStyle";
 
         internal static ConfigEntry<bool> PanelsEnabled;
         internal static ConfigEntry<Color> PanelColor;
@@ -31,16 +34,17 @@ namespace TheGodsForgotten
         private static void InitPanels(ConfigFile config)
         {
             PanelsEnabled = config.Bind(PanelSection, "Enabled", true,
-                "Replace the wood boards behind the Settings window with dark see-through panels like the saga card. " +
-                "Takes effect the next time Settings opens.");
+                "One panel look for the whole mod: the game's wood boards on the start screens and in Settings become black " +
+                "see-through panels with rounded corners, and the mod's own panels (saga card, character list) use the same look. " +
+                "Takes effect the next time a screen opens.");
             PanelColor = config.Bind(PanelSection, "PanelColor", new Color(0f, 0f, 0f, 1f),
                 "Colour of the panels (hex RRGGBBAA; the AA part is ignored, see the opacity settings). Default is black, like the saga card.");
             PanelOpacity = config.Bind(PanelSection, "PanelOpacity", 0.95f,
-                new ConfigDescription("How solid the window's main panel is (0 = invisible, 1 = solid).", new AcceptableValueRange<float>(0f, 1f)));
+                new ConfigDescription("How solid the panels are (0 = invisible, 1 = solid).", new AcceptableValueRange<float>(0f, 1f)));
             InnerOpacity = config.Bind(PanelSection, "InnerOpacity", 0.5f,
-                new ConfigDescription("How solid the inner panels (each tab's page) are, on top of the main panel.", new AcceptableValueRange<float>(0f, 1f)));
+                new ConfigDescription("How solid the inner panels (a page inside a panel, like each Settings tab) are, on top of the main panel.", new AcceptableValueRange<float>(0f, 1f)));
             PanelEdge = config.Bind(PanelSection, "AccentEdge", true,
-                "Draw a thin accent-coloured edge around the main panel.");
+                "Draw a thin accent-coloured edge around each panel.");
             PanelEdgeWidth = config.Bind(PanelSection, "AccentEdgeWidth", 2f,
                 new ConfigDescription("Width of that edge, in pixels.", new AcceptableValueRange<float>(0.5f, 8f)));
             CharacterBar = config.Bind(PanelSection, "CharacterScreenBar", true,
@@ -49,7 +53,7 @@ namespace TheGodsForgotten
                 new ConfigDescription("How rounded the panel corners are, in pixels (1 = square).", new AcceptableValueRange<float>(1f, 64f)));
             BoardPictures = config.Bind(PanelSection, "BoardPictures", "woodpanel,panel_interior",
                 "Which of the game's pictures are wood boards to replace, by part of their name, separated by commas. " +
-                "The log line \"SettingsLook pictures\" lists every picture name in the Settings window.");
+                "The log lines \"PanelStyle pictures\" list every picture name on each screen.");
         }
 
         // The Settings window we last changed: done once per window (the game makes a new one each time).
@@ -64,9 +68,20 @@ namespace TheGodsForgotten
             ReplaceBoards(images, null);
         }
 
-        // The character screen (FejdStartup.m_characterSelectScreen): the bar behind the buttons at the
-        // bottom is the same kind of wood board. Done once per menu scene. The character creator is left
-        // alone.
+        // Every start screen (the whole menu canvas): wood boards anywhere become panels. Runs with the
+        // once-a-second colour pass, so popups and lists made later are caught too; a board already
+        // changed no longer matches, so it costs one name check per picture.
+        private static void ApplyMenuPanels(Transform root)
+        {
+            if (!PanelsEnabled.Value || root == null) return;
+            Image[] images = root.GetComponentsInChildren<Image>(true);
+            LogBoards("start screens", images);
+            ReplaceBoards(images, Settings.instance != null ? Settings.instance.transform : null);
+        }
+
+        // The character screen (FejdStartup.m_characterSelectScreen): if the bar behind the buttons at
+        // the bottom wasn't caught by name, it is the first picture above the Start button. Once per
+        // menu scene.
         private static GameObject _panelsForChar;
 
         private static void ApplyCharacterPanels(FejdStartup fs)
@@ -74,16 +89,13 @@ namespace TheGodsForgotten
             if (!PanelsEnabled.Value || !CharacterBar.Value || fs.m_characterSelectScreen == null) return;
             if (fs.m_characterSelectScreen == _panelsForChar) return;
             _panelsForChar = fs.m_characterSelectScreen;
-            Image[] images = fs.m_characterSelectScreen.GetComponentsInChildren<Image>(true);
-            LogBoards("character screen", images);
-            int done = ReplaceBoards(images, fs.m_newCharacterPanel != null ? fs.m_newCharacterPanel.transform : null);
-            // If the bar's picture has some other name: it is the first picture above the Start button.
-            if (done == 0 && fs.m_csStartButton != null)
+            if (fs.m_csStartButton != null)
                 for (Transform t = fs.m_csStartButton.transform.parent; t != null && t != fs.m_characterSelectScreen.transform; t = t.parent)
                 {
                     Image img = t.GetComponent<Image>();
                     if (img == null || img.sprite == null || img.GetComponent<Mask>() != null) continue;
-                    Plugin.Log.LogInfo("SettingsLook: character screen bar is '" + img.name + "' (picture " + img.sprite.name + ").");
+                    if (img.sprite.name == "TheGodsForgotten_Rounded") break;   // already a panel
+                    Plugin.Log.LogInfo("PanelStyle: character screen bar is '" + img.name + "' (picture " + img.sprite.name + ").");
                     MakePanel(img, true);
                     break;
                 }
@@ -103,6 +115,19 @@ namespace TheGodsForgotten
                 count++;
             }
             return count;
+        }
+
+        // The mod's shared panel look, for the mod's own panels: call this on a panel's background Image
+        // whenever it is (re)built. Safe to call again.
+        internal static void StylePanel(Image img, bool main)
+        {
+            if (img == null) return;
+            if (PanelsEnabled == null || !PanelsEnabled.Value)
+            {
+                img.color = new Color(0f, 0f, 0f, 0.9f);   // plain black box, as before
+                return;
+            }
+            MakePanel(img, main);
         }
 
         // Turns one board into a black rounded panel; main panels get the accent edge.
@@ -218,7 +243,7 @@ namespace TheGodsForgotten
             if (!LogLeftovers.Value || !_boardsLogged.Add(where)) return;
             string[] names = BoardNames();
             var seen = new HashSet<string>();
-            var sb = new StringBuilder("SettingsLook pictures in the " + where + ":");
+            var sb = new StringBuilder("PanelStyle pictures in the " + where + ":");
             foreach (Image img in images)
             {
                 if (img.sprite == null || !seen.Add(img.sprite.name)) continue;

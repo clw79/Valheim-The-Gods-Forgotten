@@ -150,6 +150,7 @@ namespace TheGodsForgotten
             // The character screen's buttons have the same thin gold frames as the Settings window.
             if (SettingsEnabled.Value && fs.m_characterSelectScreen != null)
                 ApplyTo(fs.m_characterSelectScreen.transform, skip, skip2, SettingsGoldShare.Value);
+            ApplyMenuPanels(_menuRoot);
             ApplyCharacterPanels(fs);
         }
 

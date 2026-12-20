@@ -23,9 +23,12 @@ screen art: the selected menu item and its arrows, the line above the menu, the 
 on/off switches. Pick any colour with `AccentColor`. Config section `[MenuColors]`.
 The Settings window (from the main menu and in game) gets the same treatment: the gold frames around
 the tabs, buttons and panel and the orange lines on the controller page turn blue. Config section
-`[SettingsColors]`. The wood boards behind Settings become dark see-through panels like the saga
-card, with rounded corners and a thin accent edge, and so does the bar at the bottom of the character
-screen (config section `[SettingsLook]`).
+`[SettingsColors]`.
+
+### Panel style
+One panel look across the mod: black see-through panels with rounded corners and a thin accent edge.
+The game's wood boards on the start screens and in Settings (popups, world list, character screen bar)
+are replaced by it, and the saga card and character list use it too. Config section `[PanelStyle]`.
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
