@@ -31,6 +31,11 @@ The game's wood boards on the start screens and in Settings (popups, world list,
 are replaced by it, the main menu's buttons sit on one, and the saga card and character list use it
 too. Config section `[PanelStyle]`.
 
+### In-game colours
+The same look in the game's own windows, starting with inventory and crafting: black panels instead
+of wood, the accent colour instead of gold and orange (frames, titles, the selected recipe, item
+stats). Item icons keep their colours. Config section `[InGameColors]`.
+
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
 EULA, Show Player.log) and the "You are playing a modded version" notice. Each can be switched back
