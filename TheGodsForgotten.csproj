@@ -48,6 +48,7 @@
     -->
     <EmbeddedResource Include="src\Assets\StartScreens\*.jpg;src\Assets\StartScreens\*.jpeg" LogicalName="TheGodsForgotten.Assets.StartScreens.%(Filename)%(Extension)" />
     <EmbeddedResource Include="src\Assets\LoadingScreens\*.jpg;src\Assets\LoadingScreens\*.jpeg" LogicalName="TheGodsForgotten.Assets.LoadingScreens.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="src\Assets\CharacterScreen\*.jpg;src\Assets\CharacterScreen\*.jpeg" LogicalName="TheGodsForgotten.Assets.CharacterScreen.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.4.0
+- New feature: character screen. Your character stands in front of a picture (the aurora plaza)
+  instead of the campfire scenery, with flickering torch lights and an aurora glow on them. The camera
+  jumps straight to the character. Character position, size, picture and lights are all in config
+  section `[CharacterBackdrop]`. Own pictures: a `CharacterScreen` folder next to the DLL.
+- Saga card beside the character: when the saga began, time in the world, deaths, kills, Forsaken
+  slain, distance, building, crafting and best skills. Config section `[SagaCard]`.
+- Character list down the side (click or Up/Down arrow keys) instead of the left/right arrows. Config
+  section `[CharacterList]`.
+- Character screen style: hides the save notice, accent-coloured name, renamable buttons. Config
+  section `[CharacterScreenStyle]`.
+- The start screen picture stays off the character screen while the backdrop is on.
+- Test fixes: the character list no longer breaks (white box in the middle), the campfire and stones
+  are hidden behind the picture, the campfire's orange light is dimmed on the character by default,
+  the character starts nearer the centre and the saga card background is darker.
+- Second test round: brighter character (stronger torches and aurora, new front light), character
+  stands lower on the plaza, darker saga card and list backgrounds. The picture appears at once
+  when the screen opens, so the campfire scene no longer flashes up first. The picture is sharp: the
+  menu camera's depth-of-field blur is switched off while it shows (`SharpPicture`).
+
 ## 0.3.0
 - New feature: menu colours. Valheim's orange-gold on the start screens (selected menu item and its
   arrows, the line above the menu, the links bottom left, Merch Store, on/off switches) becomes

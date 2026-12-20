@@ -27,6 +27,21 @@ A cleaner main menu: hides the Merch Store button, the links in the bottom left 
 EULA, Show Player.log) and the "You are playing a modded version" notice. Each can be switched back
 on. Config section `[MainMenu]`.
 
+### Character screen
+A redesigned character selection screen:
+- **Backdrop:** your character stands in front of The Gods Forgotten art (an aurora-lit stone plaza)
+  instead of the campfire, lit by two flickering torch lights and a soft aurora glow. Move and size the
+  character to line them up with the picture. Use your own picture by putting a JPG or PNG in a
+  `CharacterScreen` folder next to the DLL.
+- **Saga card:** a panel beside the character with their story so far: when the saga began, time in
+  the world, deaths, enemies and Forsaken slain, distance travelled and sailed, pieces built, items
+  crafted, and their best skills. Choose which stats to show and in what order.
+- **Character list:** every character in a list down the side; click one, or use the Up/Down arrow keys.
+- **Style:** hides the Cloud/Local save notice, shows the name in the accent colour, and lets you rename
+  the buttons (Start reads "Begin your saga" by default).
+
+Config sections `[CharacterBackdrop]`, `[SagaCard]`, `[CharacterList]` and `[CharacterScreenStyle]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

@@ -31,7 +31,7 @@ res=()
 for f in src/Assets/*; do
   [ -f "$f" ] && [ "$(basename "$f")" != ".gitkeep" ] && res+=("-resource:$f,$NAME.Assets.$(basename "$f")")
 done
-for d in StartScreens LoadingScreens; do
+for d in StartScreens LoadingScreens CharacterScreen; do
   for f in src/Assets/$d/*.jpg src/Assets/$d/*.jpeg; do
     [ -f "$f" ] && res+=("-resource:$f,$NAME.Assets.$d.$(basename "$f")")
   done

@@ -59,7 +59,7 @@ namespace TheGodsForgotten
             {
                 if (Active(fs.m_loading)) want = OnMainMenu.Value || OnWorldSelect.Value;
                 else if (Active(fs.m_startGamePanel) || Active(fs.m_createWorldPanel)) want = OnWorldSelect.Value;
-                else if (Active(fs.m_characterSelectScreen)) want = OnCharacterSelect.Value;
+                else if (Active(fs.m_characterSelectScreen)) want = OnCharacterSelect.Value && !CharacterScreen.BackdropReady;
                 else if (Active(fs.m_creditsPanel)) want = OnMainMenu.Value;
                 else if (Active(fs.m_mainMenu)) { want = OnMainMenu.Value; mainMenuOpen = true; }
                 else want = _menuBg.Group.alpha > 0.5f; // a popup on top: keep what was there
