@@ -64,6 +64,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<string> SideLocations;
         internal static ConfigEntry<int> SideChance;
         internal static ConfigEntry<float> SideRange;
+        internal static ConfigEntry<string> BranchLocations;
+        internal static ConfigEntry<float> BranchRange;
 
         internal static void Init(ConfigFile config)
         {
@@ -139,6 +141,12 @@ namespace TheGodsForgotten
             SideRange = config.Bind(Section, "SideRange", 300f, new ConfigDescription(
                 "Longest side path in metres; places further from any path or village get none.",
                 new AcceptableValueRange<float>(50f, 1500f)));
+            BranchLocations = config.Bind(Section, "BranchLocations", "BOM_*",
+                "Locations that each get their own branch path to the nearest path or village, outside the main network " +
+                "(* allowed, separated by commas). The default BOM_* is the mines from the OreMines mod.");
+            BranchRange = config.Bind(Section, "BranchRange", 800f, new ConfigDescription(
+                "Longest branch path in metres; BranchLocations further from any path or village get none.",
+                new AcceptableValueRange<float>(50f, 3000f)));
             SearchLimit = config.Bind(Section, "SearchLimit", 25000, new ConfigDescription(
                 "How many map cells the path search may try per path before giving up. Higher finds more paths but planning takes longer.",
                 new AcceptableValueRange<int>(2000, 200000)));

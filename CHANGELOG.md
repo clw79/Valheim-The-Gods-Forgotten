@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+- Paths reach the mines from the OreMines mod (blacks7ar): every mine gets its own full-width branch path to
+  the nearest path or abandoned village/farm within 800 m, and mines too far away can join a branch made for
+  a nearer mine. Mines don't take places in the main network, so bosses, traders and dungeons keep theirs.
+  Config `[Paths]` `BranchLocations` (default `BOM_*`, the OreMines mines; add any other locations by name, `*`
+  allowed) and `BranchRange`. Works for new worlds and for mines added to an existing world later.
+
 ## 0.8.0
 - New feature: ancient dirt paths between the world's locations (`[Paths]`). When a world first loads, the
   server plans paths between the spawn stones and the most important locations on each island (bosses,
