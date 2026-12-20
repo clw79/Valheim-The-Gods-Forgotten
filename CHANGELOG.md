@@ -4,6 +4,10 @@
 - New feature: menu colours. Valheim's orange-gold on the start screens (selected menu item and its
   arrows, the line above the menu, the links bottom left, Merch Store, on/off switches) becomes
   rune-glow blue. Any colour can be set in config section `[MenuColors]` (AccentColor).
+- Button labels are kept blue every frame, so the hover colour on the main menu changes too. Writes a
+  short "MenuColors check" to the log listing what the main menu buttons are made of.
+- New feature: main menu cleanup. Hides the Merch Store button (and clears the Right-arrow jump to it).
+  Can also hide the "modded version" notice (off by default). Config section `[MainMenu]`.
 
 ## 0.2.0
 - New feature: start screens and loading screens. The Gods Forgotten pictures behind the main menu,

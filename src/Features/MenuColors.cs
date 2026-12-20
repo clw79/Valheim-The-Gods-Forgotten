@@ -123,7 +123,12 @@ namespace TheGodsForgotten
                 ImageDefault(bic) = Fix(ImageDefault(bic));
 
             foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
+            {
                 if (IsGold(text.color)) text.color = Recolor(text.color);
+                // Labels on buttons get a guard that keeps them blue every frame (see GoldGuard).
+                if (text.GetComponentInParent<Selectable>() != null && text.GetComponent<GoldGuard>() == null)
+                    text.gameObject.AddComponent<GoldGuard>();
+            }
 
             // Leave the character creator alone: its hair and skin colour pickers are meant to be coloured.
             Transform skip = fs.m_newCharacterPanel != null ? fs.m_newCharacterPanel.transform : null;
@@ -139,6 +144,64 @@ namespace TheGodsForgotten
                 if (blue != null) img.sprite = blue;
             }
         }
+
+        // Keeps one button label blue. The hover orange on the main menu isn't in the button's colour
+        // block: something changes the label itself while you point at it (an animation, or the text's
+        // own face colour or colour gradient). Unity runs animations before LateUpdate, so checking
+        // here, after them, catches whatever turned it orange that frame. Only a few colour compares
+        // per label per frame.
+        internal class GoldGuard : MonoBehaviour
+        {
+            private TMP_Text _text;
+            private bool _faceChecked;
+
+            private void Awake() { _text = GetComponent<TMP_Text>(); }
+
+            private void LateUpdate()
+            {
+                if (_text == null || !Enabled.Value) return;
+                if (IsGold(_text.color)) _text.color = Recolor(_text.color);
+                if (_text.enableVertexGradient)
+                {
+                    VertexGradient g = _text.colorGradient;
+                    if (IsGold(g.topLeft) || IsGold(g.topRight) || IsGold(g.bottomLeft) || IsGold(g.bottomRight))
+                        _text.colorGradient = new VertexGradient(Fix(g.topLeft), Fix(g.topRight), Fix(g.bottomLeft), Fix(g.bottomRight));
+                }
+                // The face colour lives in the text's material; changing it gives the label its own copy,
+                // so only do it when it is actually orange.
+                if (!_faceChecked || IsGold(_text.faceColor))
+                {
+                    _faceChecked = true;
+                    Color32 face = _text.faceColor;
+                    if (IsGold(face)) _text.faceColor = Recolor(face);
+                }
+            }
+        }
+
+        // Writes once per launch what the main menu buttons are made of, so if something is still
+        // orange, the log (BepInEx/LogOutput.log, "MenuColors check") shows where the colour comes from.
+        private static bool _logged;
+
+        private static void LogMenuButtons(FejdStartup fs)
+        {
+            if (_logged || fs.m_menuList == null) return;
+            _logged = true;
+            foreach (Button b in fs.m_menuList.GetComponentsInChildren<Button>(true))
+            {
+                var sb = new System.Text.StringBuilder("MenuColors check: button '" + b.name + "' transition=" + b.transition +
+                    " highlighted=" + Hex(b.colors.highlightedColor) + " selected=" + Hex(b.colors.selectedColor) +
+                    " target=" + (b.targetGraphic != null ? b.targetGraphic.name : "none"));
+                foreach (Component c in b.GetComponents<Component>()) sb.Append(" [" + c.GetType().Name + "]");
+                foreach (TMP_Text t in b.GetComponentsInChildren<TMP_Text>(true))
+                    sb.Append(" | text '" + t.name + "' color=" + Hex(t.color) + " face=" + Hex(t.faceColor) +
+                        " gradient=" + t.enableVertexGradient + " material=" + (t.fontSharedMaterial != null ? t.fontSharedMaterial.name : "none"));
+                foreach (Graphic g in b.GetComponentsInChildren<Graphic>(true))
+                    if (!(g is TMP_Text)) sb.Append(" | " + g.GetType().Name + " '" + g.name + "' color=" + Hex(g.color));
+                Plugin.Log.LogInfo(sb.ToString());
+            }
+        }
+
+        private static string Hex(Color c) { return ColorUtility.ToHtmlStringRGBA(c); }
 
         // ---------- recolouring pictures ----------
 
@@ -220,6 +283,8 @@ namespace TheGodsForgotten
             [HarmonyPatch(typeof(FejdStartup), "Start")]
             private static void FejdStart(FejdStartup __instance)
             {
+                try { LogMenuButtons(__instance); }
+                catch (Exception ex) { Plugin.Log.LogWarning("MenuColors check failed: " + ex.Message); }
                 try { Apply(__instance); }
                 catch (Exception ex) { Plugin.Log.LogError("MenuColors: " + ex); }
                 _nextScan = Time.unscaledTime + 1f;

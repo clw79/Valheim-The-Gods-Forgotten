@@ -22,6 +22,10 @@ Valheim's orange-gold on the start screens becomes rune-glow blue, matching the 
 screen art: the selected menu item and its arrows, the line above the menu, the small links and the
 on/off switches. Pick any colour with `AccentColor`. Config section `[MenuColors]`.
 
+### Main menu cleanup
+Hides the Merch Store button on the main menu. Can also hide the "You are playing a modded version"
+notice (off by default). Config section `[MainMenu]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
