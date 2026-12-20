@@ -52,6 +52,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> UnknownLocationMinRadius;
         internal static ConfigEntry<int> UnknownLocationPriority;
         internal static ConfigEntry<bool> LinkNewLocations;
+        internal static ConfigEntry<int> MaxNewLocationsPerIsland;
         internal static ConfigEntry<float> SlopeCost;
         internal static ConfigEntry<float> PathReuse;
         internal static ConfigEntry<int> SearchLimit;
@@ -108,6 +109,10 @@ namespace TheGodsForgotten
             LinkNewLocations = config.Bind(Section, "LinkNewLocations", true,
                 "When the world has locations the path plan hasn't seen (new game content, a newly installed location mod, genloc), " +
                 "join each one that qualifies to the nearest path.");
+            MaxNewLocationsPerIsland = config.Bind(Section, "MaxNewLocationsPerIsland", 8, new ConfigDescription(
+                "Most new locations joined per island each time new ones show up (the most important first). Keeps a big " +
+                "location mod such as More World Locations from covering the map in paths.",
+                new AcceptableValueRange<int>(0, 100)));
             SlopeCost = config.Bind(Section, "SlopeCost", 12f, new ConfigDescription(
                 "How hard paths try to avoid hills. Higher = more winding paths that follow the land.",
                 new AcceptableValueRange<float>(0f, 50f)));

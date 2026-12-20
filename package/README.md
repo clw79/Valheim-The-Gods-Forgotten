@@ -74,7 +74,9 @@ the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and tre
 - **New and modded locations:** locations added later (a game update, a location mod such as Expand
   World Data, or the `genloc` command) are joined to the nearest path automatically, when the world loads
   or as soon as they appear. Locations the mod doesn't know get a path if they are big enough, and you
-  can add any by name with priorities (`ExtraLocations`) or leave some out (`ExcludeLocations`).
+  can add any by name with priorities (`ExtraLocations`) or leave some out (`ExcludeLocations`). Big location mods
+  such as More World Locations work too: their taverns, ports and traders come first, and only a few new
+  places per island are joined at a time (`MaxNewLocationsPerIsland`).
 - Paths appear in land nobody has visited yet (the game only builds each piece of land once), so they
   show best in a new world or unexplored areas. The plan is saved per world in
   `BepInEx/config/TheGodsForgotten/Paths/`.

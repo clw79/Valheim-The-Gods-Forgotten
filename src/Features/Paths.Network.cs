@@ -35,6 +35,7 @@ namespace TheGodsForgotten
             "AbandonedLogCabin*=0, FireHole=0, SwampWell*=0, InfestedTree*=0, TarPit*=0, Mistlands_Giant*=0, " +
             "Mistlands_Swords*=0, Mistlands_Statue*=0, Mistlands_RockSpire*=0, Mistlands_Viaduct*=0, " +
             "Mistlands_RoadPost*=0, Mistlands_Rock*=0, Mistlands_Harbour_*=0, StoneHouse*=0, Ruin1=0, Ruin2=0, " +
+            "MWL_*Tavern*=85, MWL_Port*=85, MWL_*Blacksmith*=80, MWL_*Trainer*=80, MWL_*Temple*=70, MWL_*Village*=70, " +
             "VoltureNest=0, LeviathanLava=0, CharredStone*=0, FortressRuins=0, Ashlands_*=0, Meteorite*=0";
 
         // Plans paths for the loaded world, saves and loads the plan, and links new locations.
@@ -187,7 +188,7 @@ namespace TheGodsForgotten
                     foreach (Trail r in _trails)
                         foreach (Vector2 p in r.Points)
                             anchors.Add(new Anchor { Pos = p, Radius = 0f, Island = IslandAt(p) });
-                    fresh.Sort(ByPriority);
+                    fresh = CapPerIsland(fresh, MaxNewLocationsPerIsland.Value);
                     Connect(fresh, anchors);
                 }
                 if (others.Count > 0) SidePaths(others);
@@ -253,6 +254,24 @@ namespace TheGodsForgotten
                     for (int i = 0; i < n; i++)
                         if (!done[i]) UpdateBest(waiting[i], anchors, firstNew, ref best[i], ref target[i]);
                 }
+            }
+
+            // The most important of the new locations on each island, at most max per island, so a
+            // big location mod (hundreds of places) doesn't cover the world in paths.
+            private static List<Loc> CapPerIsland(List<Loc> list, int max)
+            {
+                list.Sort(ByPriority);
+                var count = new Dictionary<int, int>();
+                var kept = new List<Loc>();
+                foreach (Loc l in list)
+                {
+                    int c;
+                    count.TryGetValue(l.Island, out c);
+                    if (c >= max) continue;
+                    count[l.Island] = c + 1;
+                    kept.Add(l);
+                }
+                return kept;
             }
 
             private static void EnsurePathfinder()

@@ -15,6 +15,9 @@
 - New and modded locations are joined to the nearest path automatically (on world load or as soon as they
   appear). Unknown locations get paths when big enough (`LinkUnknownLocations`, `UnknownLocationMinRadius`),
   and `ExtraLocations` / `ExcludeLocations` / `LocationPriorities` pick which ones by name (`*` allowed).
+- Works with big location mods such as More World Locations: their taverns, ports, blacksmiths, trainers,
+  temples and villages get high priority, and at most 8 new locations per island are joined each time new
+  ones show up (`MaxNewLocationsPerIsland`).
 - Console command `tgf_paths` (`info`, `map`, `link`, `pave [zones]`).
 
 ## 0.7.0
