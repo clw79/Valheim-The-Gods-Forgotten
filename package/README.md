@@ -62,6 +62,30 @@ A redesigned character selection screen:
 
 Config sections `[CharacterBackdrop]`, `[SagaCard]`, `[CharacterList]` and `[CharacterScreenStyle]`.
 
+### Ancient paths
+Old dirt paths between the world's locations, as if people walked them long ago, made when a world is
+first loaded. The spawn stones, boss altars, Haldor, Hildir, villages, crypts, towers and other important
+places on each island are joined by worn paths that follow the land, wind around steep hills and water,
+and meet and share the way where they can. The paths wander a little in width and the dirt is patchy at
+the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and trees and rocks are kept off.
+- **Abandoned villages and farms:** paths run right into the middle of the abandoned villages and farms
+  (`Settlements`), and some of the lone abandoned houses, cabins and ruins get a short side path to the
+  nearest path or village (`SideLocations`, `SideChance`, `SideRange`).
+- **New and modded locations:** locations added later (a game update, a location mod such as Expand
+  World Data, or the `genloc` command) are joined to the nearest path automatically, when the world loads
+  or as soon as they appear. Locations the mod doesn't know get a path if they are big enough, and you
+  can add any by name with priorities (`ExtraLocations`) or leave some out (`ExcludeLocations`). Big location mods
+  such as More World Locations work too: their taverns, ports and traders come first, and only a few new
+  places per island are joined at a time (`MaxNewLocationsPerIsland`).
+- Paths appear in land nobody has visited yet (the game only builds each piece of land once), so they
+  show best in a new world or unexplored areas. The plan is saved per world in
+  `BepInEx/config/TheGodsForgotten/Paths/`.
+- Console (with `devcommands`): `tgf_paths info`, `tgf_paths map` (pins along the paths),
+  `tgf_paths link` (link new locations now), `tgf_paths pave 1` (press paths into explored land around you).
+- Only the server (or the host in single player) needs the feature on; everyone sees the paths.
+
+Config section `[Paths]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

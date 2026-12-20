@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.8.0
+- New feature: ancient dirt paths between the world's locations (`[Paths]`). When a world first loads, the
+  server plans paths between the spawn stones and the most important locations on each island (bosses,
+  traders, villages, crypts, towers...), following the land around hills and water and sharing the way where
+  paths meet. Each piece of land gets its path when it is first built: worn dirt that wanders in width and is
+  patchy at the edges (`WornEdges`), ground only partly levelled (`Flatten`) and never raised into a bank: paths only sink slightly into the land
+  (`MaxRaise`, `MaxCut`), trees and rocks kept off.
+  `Surface = Paved` gives stone paths instead. The plan is saved per world in
+  `BepInEx/config/TheGodsForgotten/Paths/`. Idea from the ProceduralRoads mod by warpalicious; written from
+  scratch, no Jotunn needed.
+- Paths run into the middle of the abandoned villages and farms without reshaping their ground
+  (`Settlements`), and most of the lone abandoned houses, cabins and ruins get a short side path to the
+  nearest path or village (`SideLocations`, `SideChance`, `SideRange`).
+- New and modded locations are joined to the nearest path automatically (on world load or as soon as they
+  appear). Unknown locations get paths when big enough (`LinkUnknownLocations`, `UnknownLocationMinRadius`),
+  and `ExtraLocations` / `ExcludeLocations` / `LocationPriorities` pick which ones by name (`*` allowed).
+- Works with big location mods such as More World Locations: their taverns, ports, blacksmiths, trainers,
+  temples and villages get high priority, and at most 8 new locations per island are joined each time new
+  ones show up (`MaxNewLocationsPerIsland`).
+- Console command `tgf_paths` (`info`, `map`, `link`, `pave [zones]`).
+
 ## 0.7.0
 - The game's first screen (the big orange VALHEIM logo while the game starts up) now shows The Gods
   Forgotten title picture instead (steel and rune-blue VALHEIM with red slashes). The game's logo and its
