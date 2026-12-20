@@ -28,6 +28,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> GameMenuEnabled;
         internal static ConfigEntry<float> SlotOpacity;
         internal static ConfigEntry<float> SlotHover;
+        internal static ConfigEntry<float> SlotOutline;
         internal static ConfigEntry<bool> AlignSideTabs;
         internal static ConfigEntry<bool> CraftingSections;
 
@@ -44,6 +45,9 @@ namespace TheGodsForgotten
             SlotHover = config.Bind(InGameSection, "SlotHoverGlow", 0.35f,
                 new ConfigDescription("How strongly an inventory slot lights up in the accent colour when you point at it (0 = no glow).",
                     new AcceptableValueRange<float>(0f, 1f)));
+            SlotOutline = config.Bind(InGameSection, "SlotOutline", 0.45f,
+                new ConfigDescription("Strength of the thin stone-grey outline around each slot and ingredient box and the lines between " +
+                    "recipes, so they stand out from the panel (0 = none).", new AcceptableValueRange<float>(0f, 1f)));
             AlignSideTabs = config.Bind(InGameSection, "AlignSideTabs", true,
                 "Line up the armour and weight tabs beside the inventory: flush against its right edge, the same width, one above the other.");
             CraftingSections = config.Bind(InGameSection, "CraftingSectionOutlines", true,
@@ -71,6 +75,7 @@ namespace TheGodsForgotten
                 StyleSlots(root);
                 if (AlignSideTabs.Value) LineUpSideTabs(gui);
                 if (CraftingSections.Value) OutlineCraftingSections(gui);
+                StyleCraftingDetails(gui);
             }
         }
 
@@ -106,6 +111,61 @@ namespace TheGodsForgotten
                     el.m_button.transition = Selectable.Transition.ColorTint;
                 }
                 else bg.color = new Color(0f, 0f, 0f, SlotOpacity.Value);
+                AddSlotRing(bg.transform);
+            }
+        }
+
+        // Stone grey: the secondary colour for inner outlines (slots, rows), so blue stays for the main edges.
+        private static Color Stone(float a) { return new Color(0.62f, 0.67f, 0.72f, a); }
+
+        // A thin stone-grey ring around one box, so each box stands out from the panel.
+        private static void AddSlotRing(Transform box)
+        {
+            const string name = "TheGodsForgotten_SlotRing";
+            if (SlotOutline.Value <= 0f || box.Find(name) != null) return;
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            go.GetComponent<LayoutElement>().ignoreLayout = true;
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(box, false);
+            rt.SetAsFirstSibling();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            Image img = go.GetComponent<Image>();
+            img.sprite = RoundedSprite(4f, 1f);
+            img.type = Image.Type.Sliced;
+            img.color = Stone(SlotOutline.Value);
+            img.raycastTarget = false;
+        }
+
+        // Ingredient boxes under the recipe (InventoryGui.m_recipeRequirementList): same box and ring as
+        // inventory slots. Recipe list rows (children of m_recipeListRoot): a thin stone line under each.
+        private static void StyleCraftingDetails(InventoryGui gui)
+        {
+            foreach (GameObject req in gui.m_recipeRequirementList)
+            {
+                if (req == null) continue;
+                Image bg = req.GetComponent<Image>();
+                if (bg == null || (bg.sprite != null && bg.sprite.name == "TheGodsForgotten_Rounded")) continue;
+                bg.sprite = RoundedSprite(4f, 0f);
+                bg.type = Image.Type.Sliced;
+                bg.material = null;
+                bg.color = new Color(0f, 0f, 0f, SlotOpacity.Value);
+                AddSlotRing(req.transform);
+            }
+            if (gui.m_recipeListRoot == null || SlotOutline.Value <= 0f) return;
+            foreach (Transform row in gui.m_recipeListRoot)
+            {
+                if (row.Find("TheGodsForgotten_RowLine") != null) continue;
+                var go = new GameObject("TheGodsForgotten_RowLine", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+                go.GetComponent<LayoutElement>().ignoreLayout = true;
+                var rt = (RectTransform)go.transform;
+                rt.SetParent(row, false);
+                rt.anchorMin = new Vector2(0.03f, 0f); rt.anchorMax = new Vector2(0.97f, 0f);
+                rt.pivot = new Vector2(0.5f, 0f);
+                rt.sizeDelta = new Vector2(0f, 1f);
+                Image img = go.GetComponent<Image>();
+                img.color = Stone(SlotOutline.Value * 0.6f);
+                img.raycastTarget = false;
             }
         }
 

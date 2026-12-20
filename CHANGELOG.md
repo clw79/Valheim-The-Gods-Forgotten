@@ -10,7 +10,10 @@
   mouse passes over them (`SlotHoverGlow`), the armour and weight tabs lined up flush
   against the inventory's right edge (`AlignSideTabs`), light outlines around the crafting panel's parts
   (`CraftingSectionOutlines`; strength in `[PanelStyle]` `SectionFill`/`SectionEdge`, corner marks
-  `SectionCorners`), and a divider with a small diamond under the crafting title. The game's focus
+  `SectionCorners`), and a divider with a small diamond under the crafting title.
+- Contrast, using the mod's palette of black, rune blue and stone: a thin stone-grey outline around
+  every slot and ingredient box and a line between recipes (`SlotOutline`), stronger section outlines,
+  and a faint stone grain on all panels (`[PanelStyle]` `StoneTexture`). The game's focus
   highlights (board-shaped glows) become a plain accent edge.
 - Fix: the loading screen when entering a world now shows your pictures. 0.2.0 followed a picture
   the game no longer shows, so its own art appeared instead. The picture now covers the whole loading
