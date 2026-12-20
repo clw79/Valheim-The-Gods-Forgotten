@@ -23,8 +23,9 @@ screen art: the selected menu item and its arrows, the line above the menu, the 
 on/off switches. Pick any colour with `AccentColor`. Config section `[MenuColors]`.
 
 ### Main menu cleanup
-Hides the Merch Store button on the main menu. Can also hide the "You are playing a modded version"
-notice (off by default). Config section `[MainMenu]`.
+A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
+EULA, Show Player.log) and the "You are playing a modded version" notice. Each can be switched back
+on. Config section `[MainMenu]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
