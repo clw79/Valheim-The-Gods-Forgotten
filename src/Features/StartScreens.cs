@@ -24,7 +24,8 @@ namespace TheGodsForgotten
     //
     // This file: settings, finding pictures, choosing the next one. The full-screen picture object is
     // in StartScreens.Background.cs, the main menu part in StartScreens.Menu.cs and the in-game loading
-    // screen in StartScreens.Loading.cs.
+    // screen in StartScreens.Loading.cs. The game's first screen (VALHEIM logo)
+    // and the black "Loading..." screen after picking a world are in StartScreens.Boot.cs.
     [Feature(100)]
     internal static partial class StartScreens
     {
@@ -105,6 +106,7 @@ namespace TheGodsForgotten
             LastLoadingPicture = config.Bind(LoadSection, "LastShown", -1,
                 "Kept by the mod: the number (from 0) of the loading picture shown last, so Rotate can show the next one. No need to change it.");
 
+            InitBoot(config);
             Plugin.Harmony.PatchAll(typeof(MenuPatches));
             Plugin.Harmony.PatchAll(typeof(LoadingPatches));
         }

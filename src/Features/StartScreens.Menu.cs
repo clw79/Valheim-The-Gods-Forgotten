@@ -28,18 +28,27 @@ namespace TheGodsForgotten
         {
             _menuBg = null;
             _hiddenForBackdrop = false;
+            try { PrepareMenuLoadingText(fs); }
+            catch (System.Exception ex) { Plugin.Log.LogWarning("StartScreens: \"Loading...\" text recolour failed: " + ex.Message); }
             if (fs.m_mainMenu == null) return;
             Canvas canvas = fs.m_mainMenu.GetComponentInParent<Canvas>();
             if (canvas == null) { Plugin.Log.LogWarning("StartScreens: menu canvas not found."); return; }
             canvas = canvas.rootCanvas;
 
             List<Picture> pictures = FindPictures("StartScreens");
-            int index = PickNext(pictures.Count, Mode.Value, FixedPicture.Value, LastStartPicture);
+            // The first time after launch, when the first screen showed a start picture (BootPicture =
+            // StartPicture), show that same one, so the two screens run together.
+            int index = _bootPicture >= 0 && _bootPicture < pictures.Count
+                ? _bootPicture
+                : PickNext(pictures.Count, Mode.Value, FixedPicture.Value, LastStartPicture);
+            bool fromBoot = _bootPicture >= 0;
+            _bootPicture = -1;
             if (index < 0) { Plugin.Log.LogWarning("StartScreens: no start screen pictures found."); return; }
 
             _menuBg = Build(canvas.transform, "TheGodsForgotten_StartBackground");
             _menuBg.transform.SetAsFirstSibling();
             _menuBg.SetPicture(pictures[index]);
+            if (fromBoot) _menuBg.Show(true, true);   // already on screen: no fade in from the campfire
             Plugin.Log.LogInfo("StartScreens: showing " + pictures[index].Name + " (" + (index + 1) + " of " + pictures.Count + ").");
 
             // The Valheim logo: any picture on the menu canvas with "logo" in its name.

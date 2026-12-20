@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0
+- The game's first screen (the big orange VALHEIM logo while the game starts up) now shows The Gods
+  Forgotten title picture instead (steel and rune-blue VALHEIM with red slashes). The game's logo and its
+  orange glow are hidden from the start, so they never flash. `[StartScreens]` `BootScreen` switches
+  it off, `BootPicture` = `StartPicture` shows the main menu's next picture there instead, and a
+  `BootScreen.jpg` or `.png` next to the DLL replaces the title picture without rebuilding.
+  The Coffee Stain and Iron Gate logos before it are unchanged.
+- The black "Loading..." screen right after you pick a world now shows the loading picture, and the
+  loading screen that follows keeps the same picture (`[LoadingScreens]` `LoadingTextScreen`).
+- The loading spinners, the spinning hammers and the "Loading..." texts (first screen, after picking a
+  world, and the in-game loading screen) use the accent colour instead of orange, including when the
+  orange comes from the font itself (`[StartScreens]` `BlueLoadingSpinner`).
+- Notifications in the accent colour instead of orange-yellow: the "New build piece" / "New item"
+  boxes, the messages top left and in the middle of the screen, the biome name when you find one, and the
+  timers under status effects (`[InGameColors]` `Notifications`).
+- The in-game menu (Esc: Continue, Save, Settings, Log out, Quit) gets the shared panel behind its
+  buttons, like the main menu (`[InGameColors]` `GameMenuPanel`, `GameMenuPadding`).
+- Character list: in the Ornate look each name is a steel plate like the buttons along the bottom, blue
+  when pointed at and for the shown character.
+- The log lists what these two screens are made of ("first screen parts", "\"Loading...\" screen parts").
+
 ## 0.6.0
 - New panel look "Ornate" (now the default, `[PanelStyle]` `Look`; `Modern` keeps the plain black
   panels): carved steel frames with knotwork corners over dark stone, cut from the mod's UI art, on

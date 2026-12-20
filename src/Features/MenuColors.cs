@@ -117,6 +117,11 @@ namespace TheGodsForgotten
 
         private static Color Fix(Color c) { return IsGold(c) ? Recolor(c) : c; }
 
+        // For other features: a gold colour turned to the accent colour (anything else is kept), and a
+        // blue copy of a mostly-orange picture (the same picture back if it isn't orange).
+        internal static Color AccentIfGold(Color c) { return Fix(c); }
+        internal static Sprite AccentSprite(Sprite sp) { return SwapSprite(sp, 0.02f); }
+
         // Same as Recolor, for one pixel of a picture: dark brown-gold can become neutral grey instead.
         private static Color RecolorPixel(Color c)
         {

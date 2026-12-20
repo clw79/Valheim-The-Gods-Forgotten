@@ -31,6 +31,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> BoxBorderScale;
         internal static ConfigEntry<bool> AlignSideTabs;
         internal static ConfigEntry<bool> CraftingSections;
+        internal static ConfigEntry<bool> GameMenuPanel;
+        internal static ConfigEntry<Vector2> GameMenuPadding;
 
         private static void InitInGame(ConfigFile config)
         {
@@ -53,6 +55,13 @@ namespace TheGodsForgotten
                 "Line up the armour and weight tabs beside the inventory: flush against its right edge, the same width, one above the other.");
             CraftingSections = config.Bind(InGameSection, "CraftingSectionOutlines", true,
                 "Draw a light outline around each part of the crafting panel (recipe list, item details, ingredients).");
+            GameMenuPanel = config.Bind(InGameSection, "GameMenuPanel", true,
+                "Put the shared panel (steel frame over stone in the Ornate look) behind the in-game menu's buttons " +
+                "(Continue, Save, Settings, Log out, Quit), like the main menu.");
+            GameMenuPadding = config.Bind(InGameSection, "GameMenuPadding", new Vector2(70f, 60f),
+                "How far the in-game menu panel reaches past the buttons, left/right and top/bottom, in UI pixels. " +
+                "Takes effect the next time the game starts.");
+            InitNotices(config);
             Plugin.Harmony.PatchAll(typeof(InGamePatches));
         }
 
@@ -300,6 +309,102 @@ namespace TheGodsForgotten
                 LogBoards("game menu", images);
                 ReplaceBoards(images, skip);
                 ApplyOrnateButtons(root, skip);
+            }
+            // A panel behind the buttons, like the main menu's (the game draws them straight on the world).
+            if (menu.menuEntriesParent != null) ApplyGameMenuPanel(menu);
+        }
+
+        private static RectTransform _gameMenuPanel;
+        private static readonly List<Image> _gameMenuLines = new List<Image>();
+
+        // The Esc menu panel. The divider line with its knot above Continue is not inside the button list
+        // (menuEntriesParent) but beside it, so a panel inside the list drew over the line and hid it. So the
+        // panel moves up to the first parent that holds both the list and the line, placed before both of
+        // them: everything of the menu then draws in front of it.
+        private static void ApplyGameMenuPanel(Menu menu)
+        {
+            bool want = PanelsEnabled.Value && GameMenuPanel.Value;
+            if (_gameMenuPanel == null)
+            {
+                if (!want) return;
+                AddPanelBehind(menu.menuEntriesParent, GameMenuPadding.Value, true);
+                _gameMenuPanel = menu.menuEntriesParent.Find(MenuPanelName) as RectTransform;
+                if (_gameMenuPanel == null) return;
+                _gameMenuPanel.name = MenuPanelName + "_GameMenu";
+
+                _gameMenuLines.Clear();
+                Transform common = menu.menuEntriesParent.parent;
+                Transform top = menu.m_menuDialog != null ? menu.m_menuDialog : menu.m_root;
+                foreach (Image img in top.GetComponentsInChildren<Image>(true))
+                    if (img.sprite != null && img.sprite.name.StartsWith("BraidLine") && !img.transform.IsChildOf(menu.menuEntriesParent))
+                    {
+                        _gameMenuLines.Add(img);
+                        while (common != null && !img.transform.IsChildOf(common)) common = common.parent;
+                    }
+                if (common == null) common = menu.menuEntriesParent.parent;
+                int index = int.MaxValue;
+                for (int i = 0; i < common.childCount; i++)
+                {
+                    Transform c = common.GetChild(i);
+                    bool holds = menu.menuEntriesParent.IsChildOf(c);
+                    foreach (Image line in _gameMenuLines) holds |= line.transform.IsChildOf(c);
+                    if (holds) { index = i; break; }
+                }
+                _gameMenuPanel.SetParent(common, false);
+                _gameMenuPanel.SetSiblingIndex(index == int.MaxValue ? 0 : index);
+                _gameMenuPanel.sizeDelta = Vector2.zero;   // makes the fit below redraw the frame
+            }
+            if (_gameMenuPanel.gameObject.activeSelf != want) _gameMenuPanel.gameObject.SetActive(want);
+            if (want) FitPanelToButtons(menu.menuEntriesParent, _gameMenuPanel, GameMenuPadding.Value);
+        }
+
+        // The Esc menu's list box is smaller than its buttons (they spill out below it), so the panel is
+        // sized to the buttons that are showing instead: their outline in the panel's parent's coordinates,
+        // plus the padding. Re-done on each scan, so it follows buttons the game shows or hides. The divider
+        // line is then shortened to fit inside the panel, like on the main menu.
+        private static void FitPanelToButtons(Transform list, RectTransform panel, Vector2 pad)
+        {
+            var space = (RectTransform)panel.parent;
+            var corners = new Vector3[4];
+            bool any = false;
+            Vector2 min = Vector2.zero, max = Vector2.zero;
+            foreach (Selectable sel in list.GetComponentsInChildren<Selectable>(false))
+            {
+                var rt = sel.transform as RectTransform;
+                if (rt == null || rt.rect.height < 1f) continue;
+                rt.GetWorldCorners(corners);
+                for (int i = 0; i < 4; i++)
+                {
+                    Vector2 p = space.InverseTransformPoint(corners[i]);
+                    if (!any) { min = max = p; any = true; }
+                    else { min = Vector2.Min(min, p); max = Vector2.Max(max, p); }
+                }
+            }
+            if (!any) return;
+            // Anchored at the parent's pivot, which is the parent's own (0,0), so positions are the same numbers.
+            panel.anchorMin = panel.anchorMax = space.pivot;
+            panel.pivot = new Vector2(0.5f, 0.5f);
+            panel.anchoredPosition = (min + max) / 2f;
+            Vector2 size = (max - min) + 2f * pad;
+            if ((panel.sizeDelta - size).sqrMagnitude > 1f)
+            {
+                panel.sizeDelta = size;
+                MakePanel(panel.GetComponent<Image>(), true);   // again, so the frame's corners suit the new size
+            }
+
+            // The line: as wide as the panel minus a margin, measured in the line's own scale.
+            foreach (Image line in _gameMenuLines)
+            {
+                if (line == null) continue;
+                var lrt = line.rectTransform;
+                float scale = Mathf.Max(0.0001f, lrt.lossyScale.x / Mathf.Max(0.0001f, space.lossyScale.x));
+                float want = (size.x - 60f) / scale;
+                if (lrt.rect.width > want + 1f) lrt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, want);
+                // Centred on the panel, wherever the line's own pivot is.
+                lrt.GetWorldCorners(corners);
+                float mid = (space.InverseTransformPoint(corners[0]).x + space.InverseTransformPoint(corners[2]).x) / 2f;
+                float shift = panel.anchoredPosition.x - mid;
+                if (Mathf.Abs(shift) > 0.5f) lrt.position += space.TransformVector(new Vector3(shift, 0f, 0f));
             }
         }
 

@@ -174,10 +174,36 @@ namespace TheGodsForgotten
             return button;
         }
 
-        // The shown character's row is lit in the accent colour; the rest are faint and light up under the mouse.
+        // With the Ornate look each row is a steel plate like the buttons along the bottom: dark, blue when
+        // pointed at, and the shown character's row stays blue. Otherwise (Modern look) the shown row is lit
+        // in the accent colour and the rest are faint and light up under the mouse.
         private static void StyleRow(Button b, bool selected)
         {
             if (b == null) return;
+            Sprite dark = MenuColors.PlateSprite("PlateDark"), blue = MenuColors.PlateSprite("PlateBlue");
+            if (dark != null && blue != null)
+            {
+                var img = (Image)b.targetGraphic;
+                img.sprite = selected ? blue : dark;
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = 44f / RowHeight;   // plate pictures are 44 px tall
+                img.color = Color.white;
+                SpriteState ss = new SpriteState();
+                ss.highlightedSprite = blue;
+                ss.pressedSprite = blue;
+                ss.selectedSprite = img.sprite;
+                b.spriteState = ss;
+                b.transition = Selectable.Transition.SpriteSwap;
+                var plateLabel = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (plateLabel != null)
+                {
+                    plateLabel.color = MenuColors.PlateLabelColor;
+                    plateLabel.rectTransform.offsetMin = new Vector2(24f, 0f);   // clear of the plate's pointed end
+                    plateLabel.rectTransform.offsetMax = new Vector2(-20f, 0f);
+                }
+                return;
+            }
+            b.transition = Selectable.Transition.ColorTint;
             Color accent = Accent;
             ColorBlock cb = b.colors;
             cb.normalColor = selected ? new Color(accent.r, accent.g, accent.b, 0.35f) : new Color(1f, 1f, 1f, 0.06f);

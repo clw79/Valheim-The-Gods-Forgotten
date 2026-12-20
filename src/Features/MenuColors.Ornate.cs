@@ -85,6 +85,11 @@ namespace TheGodsForgotten
             return sp;
         }
 
+        // For other features: one of the steel plates ("PlateDark", "PlateBlue", "PlateRed") when the
+        // Ornate look and its buttons are on, otherwise null.
+        internal static Sprite PlateSprite(string name) { return IsOrnate && OrnateButtons.Value ? Ornate(name) : null; }
+        internal static Color PlateLabelColor { get { return LabelColor; } }
+
         private static bool IsOrnateSprite(Sprite sp) { return sp != null && sp.name.StartsWith("TheGodsForgotten_Ornate"); }
 
         // ---------- panels ----------

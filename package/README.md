@@ -10,6 +10,9 @@ The Gods Forgotten pictures behind the main menu, world list and credits, and on
 when you enter a world, respawn or teleport. You get a different picture each time: in turn (Rotate),
 at random, or always the same one (Fixed). The Valheim logo is hidden on the main menu, since the
 pictures carry their own title. The loading tips and progress stay on top.
+The game's first screen (the big orange VALHEIM logo while the game starts) shows The Gods Forgotten
+title picture instead, and the black "Loading..." screen after you pick a world shows the loading
+picture, so there's no plain Valheim screen in between. Loading spinners and "Loading..." text turn blue.
 
 Use your own pictures without rebuilding: make a `StartScreens` or `LoadingScreens` folder next to
 `TheGodsForgotten.dll` and put JPG or PNG files in it. They replace the built-in pictures and are shown
@@ -36,7 +39,8 @@ too. Config section `[PanelStyle]`.
 ### In-game colours
 The same look in the game's own windows (the Esc menu and its popups, inventory and crafting): black panels instead
 of wood, the accent colour instead of gold and orange (frames, titles, the selected recipe, item
-stats). Item icons keep their colours. Config section `[InGameColors]`.
+stats). Item icons keep their colours. The Esc menu gets a panel behind its buttons, and the game's
+notifications ("New build piece", messages, status effect timers) turn blue. Config section `[InGameColors]`.
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,
