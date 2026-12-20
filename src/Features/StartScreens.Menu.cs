@@ -34,8 +34,8 @@ namespace TheGodsForgotten
             canvas = canvas.rootCanvas;
 
             List<Picture> pictures = FindPictures("StartScreens");
-            // The first time after launch, show the picture the first screen already showed (it was
-            // chosen and remembered there), so the two screens run together.
+            // The first time after launch, when the first screen showed a start picture (BootPicture =
+            // StartPicture), show that same one, so the two screens run together.
             int index = _bootPicture >= 0 && _bootPicture < pictures.Count
                 ? _bootPicture
                 : PickNext(pictures.Count, Mode.Value, FixedPicture.Value, LastStartPicture);

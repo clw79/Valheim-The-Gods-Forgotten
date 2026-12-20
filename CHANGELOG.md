@@ -1,13 +1,17 @@
 # Changelog
 
 ## 0.7.0
-- The game's first screen (the big orange VALHEIM logo while the game starts up) now shows the start
-  picture instead, the same one the main menu then opens with, so the two run together without a fade
-  (`[StartScreens]` `BootScreen`). The Coffee Stain and Iron Gate logos before it are unchanged.
+- The game's first screen (the big orange VALHEIM logo while the game starts up) now shows The Gods
+  Forgotten title picture instead (steel and rune-blue VALHEIM with red slashes). The game's logo and its
+  orange glow are hidden from the start, so they never flash. `[StartScreens]` `BootScreen` switches
+  it off, `BootPicture` = `StartPicture` shows the main menu's next picture there instead, and a
+  `BootScreen.jpg` or `.png` next to the DLL replaces the title picture without rebuilding.
+  The Coffee Stain and Iron Gate logos before it are unchanged.
 - The black "Loading..." screen right after you pick a world now shows the loading picture, and the
   loading screen that follows keeps the same picture (`[LoadingScreens]` `LoadingTextScreen`).
-- The small loading spinner (first screen and in-game loading screen) and the "Loading..." text use the
-  accent colour instead of orange (`[StartScreens]` `BlueLoadingSpinner`).
+- The loading spinners, the spinning hammers and the "Loading..." texts (first screen, after picking a
+  world, and the in-game loading screen) use the accent colour instead of orange, including when the
+  orange comes from the font itself (`[StartScreens]` `BlueLoadingSpinner`).
 - The log lists what these two screens are made of ("first screen parts", "\"Loading...\" screen parts").
 
 ## 0.6.0

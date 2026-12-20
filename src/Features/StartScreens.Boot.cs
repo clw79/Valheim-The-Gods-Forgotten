@@ -12,9 +12,11 @@ namespace TheGodsForgotten
     // 1. The game's first screen (class SceneLoader, in the small boot scene that runs before the menu).
     //    It fades the Coffee Stain and Iron Gate logos, then shows the big orange VALHEIM logo
     //    (SceneLoader.gameLogo) with a small loading spinner in the corner (SceneLoader.loadingIndicator)
-    //    while the menu loads in the background. We put the start picture the main menu is about to show
-    //    on top of it (so going from this screen to the menu is seamless: same picture), hide the VALHEIM
-    //    logo, and turn the spinner blue. The studio logos before it are left alone.
+    //    while the menu loads in the background. We hide that logo (and the orange glow behind it) from
+    //    the start, so it never shows even for a frame, and fade in our own title picture instead
+    //    (src/Assets/BootScreen.jpg, or a BootScreen.jpg/.png next to the DLL), with the spinner in blue.
+    //    Set BootPicture to StartPicture to show the main menu's next picture there instead.
+    //    The studio logos before it are left alone.
     //
     // 2. The black "Loading..." screen right after you pick a world (FejdStartup.m_loading, switched on
     //    by FejdStartup.LoadMainScene just before the game starts loading the world). The game's own
@@ -25,6 +27,8 @@ namespace TheGodsForgotten
     {
         // [StartScreens]
         internal static ConfigEntry<bool> BootScreen;
+        internal enum BootArt { Title, StartPicture }
+        internal static ConfigEntry<BootArt> BootPicture;
         internal static ConfigEntry<bool> BlueSpinner;
         // [LoadingScreens]
         internal static ConfigEntry<bool> MenuLoading;
@@ -61,6 +65,9 @@ namespace TheGodsForgotten
                 "Show the start picture on the game's first screen (the big VALHEIM logo while the game starts up) " +
                 "instead of the logo. It is the same picture the main menu then shows, so the two run together. " +
                 "The Coffee Stain and Iron Gate logos before it are not changed.");
+            BootPicture = config.Bind(Section, "BootPicture", BootArt.Title,
+                "What the first screen shows. Title: The Gods Forgotten title picture (built in, or a BootScreen.jpg / " +
+                "BootScreen.png file next to the DLL to try another). StartPicture: the picture the main menu then opens with.");
             BlueSpinner = config.Bind(Section, "BlueLoadingSpinner", true,
                 "Colour the small loading spinner (on the first screen and the in-game loading screen) and the " +
                 "\"Loading...\" text in the accent colour from [MenuColors] instead of orange.");
@@ -96,22 +103,61 @@ namespace TheGodsForgotten
             canvas = canvas.rootCanvas;
             LogParts(canvas.transform, "StartScreens: first screen parts:");
 
-            List<Picture> pictures = FindPictures("StartScreens");
-            int index = PickNext(pictures.Count, Mode.Value, FixedPicture.Value, LastStartPicture);
-            if (index < 0) return;
+            Picture pic = null;
+            if (BootPicture.Value == BootArt.Title) pic = FindBootPicture();
+            if (pic == null)
+            {
+                List<Picture> pictures = FindPictures("StartScreens");
+                int index = PickNext(pictures.Count, Mode.Value, FixedPicture.Value, LastStartPicture);
+                if (index < 0) return;
+                pic = pictures[index];
+                _bootPicture = index;   // the main menu opens on the same one
+            }
+
+            // Hide the VALHEIM logo and its orange glow ("blob") right now, while they are still switched
+            // off: a CanvasGroup at 0 makes a part of the UI invisible whatever the game does with it. (0.7.0
+            // switched the logo off a frame after the game switched it on, so it flashed for a moment.)
+            Hide(logo);
+            foreach (Image img in canvas.GetComponentsInChildren<Image>(true))
+                if (img.sprite != null && img.sprite.name == "gui_blur") Hide(img.gameObject);
 
             // On top of everything on this screen, with the spinner lifted above it.
             Background bg = Build(canvas.transform, "TheGodsForgotten_BootBackground");
             bg.transform.SetAsLastSibling();
-            bg.SetPicture(pictures[index]);
+            bg.SetPicture(pic);
             if (ind != null) Lift(ind.gameObject);
-            _bootPicture = index;
-            Plugin.Log.LogInfo("StartScreens: first screen shows " + pictures[index].Name + ".");
+            Plugin.Log.LogInfo("StartScreens: first screen shows " + pic.Name + ".");
 
             var cover = loader.gameObject.AddComponent<BootCover>();
             cover.Bg = bg;
             cover.Logo = logo;
             cover.Indicator = ind;
+        }
+
+        private static void Hide(GameObject go)
+        {
+            var g = go.GetComponent<CanvasGroup>();
+            if (g == null) g = go.AddComponent<CanvasGroup>();
+            g.alpha = 0f;
+            g.blocksRaycasts = false;
+        }
+
+        // The title picture: a BootScreen.jpg/.png next to the DLL wins, else the built-in one.
+        private static Picture FindBootPicture()
+        {
+            try
+            {
+                string dir = System.IO.Path.GetDirectoryName(typeof(Plugin).Assembly.Location) ?? "";
+                foreach (string n in new[] { "BootScreen.jpg", "BootScreen.jpeg", "BootScreen.png" })
+                {
+                    string f = System.IO.Path.Combine(dir, n);
+                    if (System.IO.File.Exists(f)) return new Picture { Name = n, FilePath = f };
+                }
+            }
+            catch (System.Exception ex) { Plugin.Log.LogWarning("StartScreens: couldn't look for BootScreen files: " + ex.Message); }
+            foreach (string r in typeof(Plugin).Assembly.GetManifestResourceNames())
+                if (r == "TheGodsForgotten.Assets.BootScreen.jpg") return new Picture { Name = "BootScreen.jpg", Asset = "BootScreen.jpg" };
+            return null;
         }
 
         // Runs on the first screen each frame: the moment the game switches the VALHEIM logo on, we
@@ -144,9 +190,8 @@ namespace TheGodsForgotten
         {
             if (fs.m_loading == null) return;
             // Recolour the orange "Loading..." text either way (when the blue spinner option is on).
-            if (BlueSpinner.Value)
-                foreach (TMP_Text t in fs.m_loading.GetComponentsInChildren<TMP_Text>(true))
-                    t.color = MenuColors.AccentIfGold(t.color);
+            foreach (TMP_Text t in fs.m_loading.GetComponentsInChildren<TMP_Text>(true))
+                AccentText(t);
             if (!LoadEnabled.Value || !MenuLoading.Value) return;
 
             Canvas canvas = fs.m_loading.GetComponentInParent<Canvas>(true);
@@ -190,9 +235,45 @@ namespace TheGodsForgotten
             if (text != null)
             {
                 Color c = IndTextColor(ind).a > 0f ? IndTextColor(ind) : text.color;
-                IndTextColor(ind) = MenuColors.AccentIfGold(c);
-                text.color = MenuColors.AccentIfGold(text.color);
+                IndTextColor(ind) = new Color(accent.r, accent.g, accent.b, c.a);
+                AccentText(text);
             }
+        }
+
+        // Makes a text the accent colour, however the game coloured it: the text colour, a colour
+        // gradient, colour tags inside the text, or the font material's own face/glow colour (TextMesh Pro
+        // multiplies the text colour with the material's, so an orange material keeps any text orange).
+        internal static void AccentText(TMP_Text t)
+        {
+            if (t == null || !BlueSpinner.Value || MenuColors.Accent == null) return;
+            Color a = MenuColors.Accent.Value;
+            t.enableVertexGradient = false;
+            t.color = new Color(a.r, a.g, a.b, t.color.a);
+            string fixedText = MenuColors.RewriteColorTags(t.text);
+            if (!ReferenceEquals(fixedText, t.text)) t.text = fixedText;
+
+            Material m = t.fontSharedMaterial;
+            if (m == null) return;
+            bool faceTinted = m.HasProperty("_FaceColor") && !NearWhite(m.GetColor("_FaceColor"));
+            bool glowGold = m.HasProperty("_GlowColor") && MenuColors.AccentIfGold(m.GetColor("_GlowColor")) != m.GetColor("_GlowColor");
+            bool outlineGold = m.HasProperty("_OutlineColor") && MenuColors.AccentIfGold(m.GetColor("_OutlineColor")) != m.GetColor("_OutlineColor");
+            if (!faceTinted && !glowGold && !outlineGold) return;
+            Material own = t.fontMaterial;   // a copy for this text only, so other texts keep their look
+            if (faceTinted) own.SetColor("_FaceColor", Color.white);
+            if (glowGold) own.SetColor("_GlowColor", MenuColors.AccentIfGold(own.GetColor("_GlowColor")));
+            if (outlineGold) own.SetColor("_OutlineColor", MenuColors.AccentIfGold(own.GetColor("_OutlineColor")));
+        }
+
+        private static bool NearWhite(Color c) { return c.r > 0.95f && c.g > 0.95f && c.b > 0.95f; }
+
+        // The game's little spinning hammers outside a LoadingIndicator, tinted the accent colour.
+        internal static void AccentHammers(Transform root)
+        {
+            if (root == null || !BlueSpinner.Value || MenuColors.Accent == null) return;
+            Color a = MenuColors.Accent.Value;
+            foreach (Image img in root.GetComponentsInChildren<Image>(true))
+                if (img.sprite != null && img.sprite.name == "hammer_icon" && img.GetComponentInParent<LoadingIndicator>(true) == null)
+                    StyleImage(img, img.color, a);
         }
 
         // Returns the colour the indicator should remember for this image.

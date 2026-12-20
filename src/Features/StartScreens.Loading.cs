@@ -42,6 +42,10 @@ namespace TheGodsForgotten
             Lift(hud.m_loadingTip != null ? hud.m_loadingTip.gameObject : null);
             Lift(hud.m_loadingIndicator != null ? hud.m_loadingIndicator.gameObject : null);
             StyleIndicator(hud.m_loadingIndicator);
+            // Other orange bits on the loading screen: gold texts (not the tips) and the spinning hammers.
+            foreach (TMPro.TMP_Text t in parent.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                if (t != hud.m_loadingTip && MenuColors.Accent != null && MenuColors.AccentIfGold(t.color) != t.color) AccentText(t);
+            AccentHammers(parent);
         }
 
         private static void Lift(GameObject go)
