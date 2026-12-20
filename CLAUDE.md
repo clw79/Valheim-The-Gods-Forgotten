@@ -12,7 +12,10 @@ Chris's Valheim mod. Built from the Realms Reforged starter kit, so it works the
 - `src/Features/` — one static class per feature (split big ones into `Name.Part.cs` partial-style
   files). Each has its own config section with an `Enabled` switch and sensible defaults, and patches
   only its own nested classes with `Plugin.Harmony.PatchAll(typeof(SomePatch))`.
-- `src/Assets/` — every file here is embedded as `TheGodsForgotten.Assets.<file name>`.
+- `src/Assets/` — every file directly here is embedded as `TheGodsForgotten.Assets.<file name>`.
+  The picture folders `StartScreens/` and `LoadingScreens/` embed only their JPGs, as
+  `TheGodsForgotten.Assets.<folder>.<file name>` (Chris keeps his original PNGs beside them).
+  Adding another embedded folder means a line in the csproj AND in tools/cloud-build/build.sh.
 - `package/` — Thunderstore files (manifest.json, README.md, icon.png 256x256).
 
 ## Code rules
@@ -40,6 +43,8 @@ Chris's Valheim mod. Built from the Realms Reforged starter kit, so it works the
 - One PR per version, from its own branch, based on main. Never stack PRs on other PR branches.
   Chris merges with "Create a merge commit". Before he merges, merge main into the PR branch and,
   if version lines conflict, keep only the newest version (never both).
+- Thunderstore zip: `bash tools/package.sh [dll]` → `bin/TheGodsForgotten-<version>.zip` (manifest, README,
+  icon, CHANGELOG, DLL at the top level). Chris uploads it at thunderstore.io (Valheim community).
 - `.github/workflows/tag-release.yml` tags vX.Y.Z and makes a GitHub release on every push to main.
   After a merge, just check the tag exists.
 

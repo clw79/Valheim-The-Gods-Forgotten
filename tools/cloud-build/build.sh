@@ -23,12 +23,21 @@ for f in "$M"/*.dll; do
     mscorlib.dll|netstandard.dll|System*.dll|assembly_*|UnityEngine*|Unity.*|SoftReferenceableAssets.dll) refs="$refs -r:$f";;
   esac
 done
-res=""
+# Files packed into the DLL (kept in step with the EmbeddedResource lines in the csproj):
+#  - every file directly in src/Assets, as <name>.Assets.<file name>
+#  - only the JPGs in the picture folders, as <name>.Assets.<folder>.<file name>
+# An array, so file names with spaces work.
+res=()
 for f in src/Assets/*; do
-  [ -f "$f" ] && [ "$(basename "$f")" != ".gitkeep" ] && res="$res -resource:$f,$NAME.Assets.$(basename "$f")"
+  [ -f "$f" ] && [ "$(basename "$f")" != ".gitkeep" ] && res+=("-resource:$f,$NAME.Assets.$(basename "$f")")
+done
+for d in StartScreens LoadingScreens; do
+  for f in src/Assets/$d/*.jpg src/Assets/$d/*.jpeg; do
+    [ -f "$f" ] && res+=("-resource:$f,$NAME.Assets.$d.$(basename "$f")")
+  done
 done
 
 dotnet "$CSC" -nologo -nostdlib -noconfig -langversion:7.3 -target:library -optimize \
   -nowarn:CS0436,CS1701,CS0649,CS0169,CS0414 -out:"$OUT" \
-  $refs -r:"$B/BepInEx.dll" -r:"$B/0Harmony.dll" $res $(find src -name '*.cs')
+  $refs -r:"$B/BepInEx.dll" -r:"$B/0Harmony.dll" "${res[@]}" $(find src -name '*.cs')
 ls -la "$OUT"

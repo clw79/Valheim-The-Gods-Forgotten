@@ -1,11 +1,21 @@
 # The Gods Forgotten
 
-What the mod does, in a few lines.
+A large overhaul of Valheim, from the loading screens to the HUD, with a modern, clean look.
+Every feature can be switched on or off and tuned in the config.
 
 ## Features
 
-### HelloWorld (example)
-Shows a greeting when you enter the world and when you press F9. Config section `[HelloWorld]`.
+### Start and loading screens
+The Gods Forgotten pictures behind the main menu, world list and credits, and on the loading screen
+when you enter a world, respawn or teleport. You get a different picture each time: in turn (Rotate),
+at random, or always the same one (Fixed). The Valheim logo is hidden on the main menu, since the
+pictures carry their own title. The loading tips and progress stay on top.
+
+Use your own pictures without rebuilding: make a `StartScreens` or `LoadingScreens` folder next to
+`TheGodsForgotten.dll` and put JPG or PNG files in it. They replace the built-in pictures and are shown
+in file-name order.
+
+Config sections `[StartScreens]` and `[LoadingScreens]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into

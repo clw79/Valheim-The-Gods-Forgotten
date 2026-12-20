@@ -1,4 +1,15 @@
 # Changelog
 
+## 0.2.0
+- New feature: start screens and loading screens. The Gods Forgotten pictures behind the main menu,
+  world list and credits, and on the loading screen when entering a world, respawning or teleporting.
+  A different picture each time (Rotate, Random or Fixed). Hides the Valheim logo on the main menu.
+  Config sections `[StartScreens]` and `[LoadingScreens]`.
+- Pictures can be swapped without rebuilding: put JPG/PNG files in a `StartScreens` or `LoadingScreens`
+  folder next to the DLL.
+- Removed the HelloWorld example feature.
+- Build: the picture folders in src/Assets are packed into the DLL (JPGs only); the test profile path in
+  the csproj now points at "The Gods Forgotten".
+
 ## 0.1.0
 - First version: project set up from the starter kit (example HelloWorld feature).
