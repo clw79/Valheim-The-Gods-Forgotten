@@ -66,6 +66,9 @@ namespace TheGodsForgotten
                 c.a = main ? PanelOpacity.Value : InnerOpacity.Value;
                 img.sprite = null;          // plain rectangle instead of the painted wood
                 img.overrideSprite = null;
+                // The game's board also has its own material carrying the wood texture with ragged
+                // edges; with no sprite, Unity would draw that texture instead. Plain UI material:
+                img.material = null;
                 img.type = Image.Type.Simple;
                 img.color = c;
                 if (main && PanelEdge.Value && img.GetComponent<Outline>() == null)
