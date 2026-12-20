@@ -12,6 +12,13 @@
 - The loading spinners, the spinning hammers and the "Loading..." texts (first screen, after picking a
   world, and the in-game loading screen) use the accent colour instead of orange, including when the
   orange comes from the font itself (`[StartScreens]` `BlueLoadingSpinner`).
+- Notifications in the accent colour instead of orange-yellow: the "New build piece" / "New item"
+  boxes, the messages top left and in the middle of the screen, the biome name when you find one, and the
+  timers under status effects (`[InGameColors]` `Notifications`).
+- The in-game menu (Esc: Continue, Save, Settings, Log out, Quit) gets the shared panel behind its
+  buttons, like the main menu (`[InGameColors]` `GameMenuPanel`, `GameMenuPadding`).
+- Character list: in the Ornate look each name is a steel plate like the buttons along the bottom, blue
+  when pointed at and for the shown character.
 - The log lists what these two screens are made of ("first screen parts", "\"Loading...\" screen parts").
 
 ## 0.6.0

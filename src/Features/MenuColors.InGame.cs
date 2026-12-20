@@ -31,6 +31,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> BoxBorderScale;
         internal static ConfigEntry<bool> AlignSideTabs;
         internal static ConfigEntry<bool> CraftingSections;
+        internal static ConfigEntry<bool> GameMenuPanel;
+        internal static ConfigEntry<Vector2> GameMenuPadding;
 
         private static void InitInGame(ConfigFile config)
         {
@@ -53,6 +55,13 @@ namespace TheGodsForgotten
                 "Line up the armour and weight tabs beside the inventory: flush against its right edge, the same width, one above the other.");
             CraftingSections = config.Bind(InGameSection, "CraftingSectionOutlines", true,
                 "Draw a light outline around each part of the crafting panel (recipe list, item details, ingredients).");
+            GameMenuPanel = config.Bind(InGameSection, "GameMenuPanel", true,
+                "Put the shared panel (steel frame over stone in the Ornate look) behind the in-game menu's buttons " +
+                "(Continue, Save, Settings, Log out, Quit), like the main menu.");
+            GameMenuPadding = config.Bind(InGameSection, "GameMenuPadding", new Vector2(70f, 60f),
+                "How far the in-game menu panel reaches past the buttons, left/right and top/bottom, in UI pixels. " +
+                "Takes effect the next time the game starts.");
+            InitNotices(config);
             Plugin.Harmony.PatchAll(typeof(InGamePatches));
         }
 
@@ -301,6 +310,9 @@ namespace TheGodsForgotten
                 ReplaceBoards(images, skip);
                 ApplyOrnateButtons(root, skip);
             }
+            // A panel behind the buttons, like the main menu's (the game draws them straight on the world).
+            if (menu.menuEntriesParent != null)
+                AddPanelBehind(menu.menuEntriesParent, GameMenuPadding.Value, PanelsEnabled.Value && GameMenuPanel.Value);
         }
 
         [HarmonyPatch]

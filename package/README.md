@@ -39,7 +39,8 @@ too. Config section `[PanelStyle]`.
 ### In-game colours
 The same look in the game's own windows (the Esc menu and its popups, inventory and crafting): black panels instead
 of wood, the accent colour instead of gold and orange (frames, titles, the selected recipe, item
-stats). Item icons keep their colours. Config section `[InGameColors]`.
+stats). Item icons keep their colours. The Esc menu gets a panel behind its buttons, and the game's
+notifications ("New build piece", messages, status effect timers) turn blue. Config section `[InGameColors]`.
 
 ### Main menu cleanup
 A cleaner main menu: hides the Merch Store button, the links in the bottom left corner (Changelog,

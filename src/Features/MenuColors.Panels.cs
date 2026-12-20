@@ -115,26 +115,30 @@ namespace TheGodsForgotten
         private static void ApplyMainMenuPanel(FejdStartup fs)
         {
             if (fs.m_menuList == null) return;
-            Transform list = fs.m_menuList.transform;
+            AddPanelBehind(fs.m_menuList.transform, MainMenuPadding.Value, PanelsEnabled.Value && MainMenuPanel.Value);
+        }
+
+        // Puts our panel behind a list of buttons (first child, ignored by the list's layout), reaching
+        // `pad` past it on each side. Made once; later calls only switch it on or off.
+        internal static void AddPanelBehind(Transform list, Vector2 pad, bool want)
+        {
             Transform mine = list.Find(MenuPanelName);
-            bool want = PanelsEnabled.Value && MainMenuPanel.Value;
             if (mine != null)
             {
                 if (mine.gameObject.activeSelf != want) mine.gameObject.SetActive(want);
                 return;
             }
             if (!want) return;
-            Image own = fs.m_menuList.GetComponent<Image>();
+            Image own = list.GetComponent<Image>();
             if (own != null) own.enabled = false;   // the game's board stays hidden
             var go = new GameObject(MenuPanelName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
             go.GetComponent<LayoutElement>().ignoreLayout = true;
-            go.layer = fs.m_menuList.layer;
+            go.layer = list.gameObject.layer;
             var rt = (RectTransform)go.transform;
             rt.SetParent(list, false);
             rt.SetAsFirstSibling();   // behind the buttons
             rt.anchorMin = Vector2.zero;
             rt.anchorMax = Vector2.one;
-            Vector2 pad = MainMenuPadding.Value;
             rt.offsetMin = new Vector2(-pad.x, -pad.y);
             rt.offsetMax = new Vector2(pad.x, pad.y);
             Image img = go.GetComponent<Image>();
