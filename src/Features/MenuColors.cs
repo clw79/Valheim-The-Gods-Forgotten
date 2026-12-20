@@ -153,7 +153,7 @@ namespace TheGodsForgotten
                 foreach (GameObject panel in new[] { fs.m_characterSelectScreen, fs.m_startGamePanel, fs.m_createWorldPanel,
                     fs.m_worldListPanel, fs.m_serverListPanel, fs.m_worldSourceInfoPanel, fs.m_removeWorldDialog,
                     fs.m_removeCharacterDialog, fs.m_worldVersionPanel, fs.m_playerVersionPanel, fs.m_newGameVersionPanel,
-                    fs.m_connectionFailedPanel })
+                    fs.m_connectionFailedPanel, fs.m_manageSavesMenu != null ? fs.m_manageSavesMenu.gameObject : null })
                 {
                     if (panel == null) continue;
                     ApplyTo(panel.transform, skip, skip2, SettingsGoldShare.Value);

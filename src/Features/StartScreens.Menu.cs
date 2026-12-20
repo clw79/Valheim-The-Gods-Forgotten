@@ -69,6 +69,8 @@ namespace TheGodsForgotten
                     want = OnCharacterSelect.Value && !backdropShowing;
                 }
                 else if (Active(fs.m_creditsPanel)) want = OnMainMenu.Value;
+                // Manage saves (from the character or world screen) covers the menus: show the picture behind it.
+                else if (fs.m_manageSavesMenu != null && fs.m_manageSavesMenu.IsVisible()) want = OnMainMenu.Value;
                 else if (Active(fs.m_mainMenu)) { want = OnMainMenu.Value; mainMenuOpen = true; }
                 else want = _menuBg.Group.alpha > 0.5f; // a popup on top: keep what was there
             }

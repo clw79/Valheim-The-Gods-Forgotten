@@ -15,8 +15,9 @@
   (`MainMenuPanel`, `MainMenuPadding`).
 - Hover colours: buttons that swap pictures or animate on hover no longer turn orange (picture swaps
   are recoloured and a guard checks animated buttons after each frame). The character screen's
-  buttons lose their gold frames too, and so do the world and server screens, the create-world screen
-  and the popups, including gold titles like "Select World".
+  buttons lose their gold frames too, and so do the world and server screens, the create-world screen,
+  Manage saves and the popups, including gold titles like "Select World".
+- Manage saves now shows the start screen picture behind it instead of the game's blurred campfire scene.
 - Fix: pressing Back on the character screen no longer flashes the game's campfire scene before the
   start screen picture. The picture now appears at once when you leave the character screen.
 - Menu colours keep working while Settings is open from the main menu (the main menu is switched off
