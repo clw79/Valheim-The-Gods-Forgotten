@@ -59,7 +59,7 @@ namespace TheGodsForgotten
             Enabled = config.Bind(Section, "Enabled", true,
                 "Abandoned farms (any place in the world with tilled soil) may have a few crops still growing. " +
                 "Only the world's host needs this.");
-            ChancePercent = config.Bind(Section, "ChancePercent", 25f, new ConfigDescription(
+            ChancePercent = config.Bind(Section, "ChancePercent", 8f, new ConfigDescription(
                 "Chance, in %, that a farm has anything growing. Each farm rolls once, the first time it loads.",
                 new AcceptableValueRange<float>(0f, 100f)));
             MinCrops = config.Bind(Section, "MinCrops", 1, new ConfigDescription(
