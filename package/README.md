@@ -118,6 +118,8 @@ Config sections `[Runestones]` and `[Runestones.Skills]`.
 Creatures keep to their own kind instead of following the game's fixed factions.
 - **Each kind keeps to its own** (`KindsKeepToOwn`): wolves stay with wolves, greydwarfs with greydwarfs, and
   they leave other kinds alone unless one hits them. Then they fight back for 30 seconds (`FightBackSeconds`).
+- **Stray hits start fights** (`StrayHits`, `GrudgeRange`): a greydwarf swinging at you can hit a boar in the
+  way. Then every boar within 30 m goes after the greydwarfs, and the greydwarfs fight back.
 - **Hate everyone** (`HateEveryone`): trolls, bears (Bjorn, Unbjorn), bats and deathsquitos attack every other
   creature.
 - **Your own factions:** `BepInEx/config/TheGodsForgotten.Factions.txt` (made with switched-off examples the

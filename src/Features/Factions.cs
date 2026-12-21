@@ -43,6 +43,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<string> HateEveryone;
         internal static ConfigEntry<float> FightBackSeconds;
         internal static ConfigEntry<string> FactionsFile;
+        internal static ConfigEntry<bool> StrayHits;
+        internal static ConfigEntry<float> GrudgeRange;
 
         internal static void Init(ConfigFile config)
         {
@@ -58,6 +60,13 @@ namespace TheGodsForgotten
             FightBackSeconds = config.Bind(Section, "FightBackSeconds", 30f, new ConfigDescription(
                 "How long a neutral creature stays angry at a creature that hit it, in seconds.",
                 new AcceptableValueRange<float>(0f, 600f)));
+            StrayHits = config.Bind(Section, "StrayHits", true,
+                "A swing, arrow or blast aimed at someone else also hits neutral creatures in the way (a greydwarf swinging " +
+                "at you can hit a boar). Off = it passes through them, like in the normal game.");
+            GrudgeRange = config.Bind(Section, "GrudgeRange", 30f, new ConfigDescription(
+                "When a creature is hit by another kind, every creature of its faction within this many metres turns on the " +
+                "attacker's faction for FightBackSeconds (hit a boar and the boars nearby go after the greydwarfs). 0 = only " +
+                "the creature that was hit fights back.", new AcceptableValueRange<float>(0f, 200f)));
             FactionsFile = config.Bind(Section, "FactionsFile", "TheGodsForgotten.Factions.txt",
                 "Your factions file, in BepInEx\\config. It is made with examples (switched off) the first time. " +
                 "Type 'tgf_factions reload' in the console after editing it.");
@@ -73,6 +82,7 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(SpawnPatch));
             Plugin.Harmony.PatchAll(typeof(HitPatch));
             Plugin.Harmony.PatchAll(typeof(CommandPatch));
+            Plugin.Harmony.PatchAll(typeof(StrayHitPatch));
         }
 
         // ---------------------------------------------------------------- what we know about each creature
@@ -170,7 +180,11 @@ namespace TheGodsForgotten
             {
                 case Rel.Friend: enemy = false; return true;
                 case Rel.Enemy: enemy = true; return true;
-                case Rel.Neutral: enemy = RecentlyFought(ia, b) || RecentlyFought(ib, a); return true;
+                case Rel.Neutral:
+                    enemy = (_hitCheck > 0 && StrayHits.Value)          // a blow in flight: let it land
+                            || RecentlyFought(ia, b) || RecentlyFought(ib, a)
+                            || HasGrudge(ia, ib, a);
+                    return true;
                 default: return false;
             }
         }
@@ -204,6 +218,63 @@ namespace TheGodsForgotten
             }
             if (hits.Count >= 4) hits.RemoveAt(0);   // only the last few attackers matter
             hits.Add(new Hit { By = attacker, Time = Time.time });
+            AddGrudge(victim, attacker);
+        }
+
+        // ---------------------------------------------------------------- grudges between factions
+
+        // "The boars near here are angry at the greydwarfs": one faction against another, around a spot, for a while.
+        private struct Grudge
+        {
+            public string Victims;
+            public string Attackers;
+            public Vector3 Where;
+            public float Time;
+        }
+
+        private static readonly List<Grudge> _grudges = new List<Grudge>();
+
+        private static void AddGrudge(Character victim, Character attacker)
+        {
+            if (GrudgeRange.Value <= 0f || attacker.IsPlayer() || attacker.IsTamed()) return;
+            Info iv = GetInfo(victim), ia = GetInfo(attacker);
+            if (LeftToGame(victim, iv) || LeftToGame(attacker, ia)) return;
+            if (string.Equals(iv.Faction, ia.Faction, StringComparison.Ordinal)) return;   // a stray hit among friends
+
+            float now = Time.time, limit = now - FightBackSeconds.Value;
+            _grudges.RemoveAll(g => g.Time < limit);
+            for (int i = 0; i < _grudges.Count; i++)
+            {
+                Grudge g = _grudges[i];
+                if (g.Victims == iv.Faction && g.Attackers == ia.Faction &&
+                    (g.Where - victim.transform.position).sqrMagnitude < GrudgeRange.Value * GrudgeRange.Value * 0.25f)
+                {
+                    g.Time = now;                              // same fight, nearby: keep it going
+                    g.Where = victim.transform.position;
+                    _grudges[i] = g;
+                    return;
+                }
+            }
+            if (_grudges.Count >= 32) _grudges.RemoveAt(0);
+            _grudges.Add(new Grudge { Victims = iv.Faction, Attackers = ia.Faction, Where = victim.transform.position, Time = now });
+        }
+
+        // Do a's and b's factions have a fresh grudge (either way round) near creature c?
+        private static bool HasGrudge(Info a, Info b, Character c)
+        {
+            if (_grudges.Count == 0) return false;
+            float limit = Time.time - FightBackSeconds.Value;
+            float range2 = GrudgeRange.Value * GrudgeRange.Value;
+            Vector3 pos = c.transform.position;
+            for (int i = 0; i < _grudges.Count; i++)
+            {
+                Grudge g = _grudges[i];
+                if (g.Time < limit) continue;
+                bool pair = (g.Victims == a.Faction && g.Attackers == b.Faction) ||
+                            (g.Victims == b.Faction && g.Attackers == a.Faction);
+                if (pair && (g.Where - pos).sqrMagnitude <= range2) return true;
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------- patches
@@ -248,6 +319,35 @@ namespace TheGodsForgotten
             {
                 Character me = __instance.GetComponent<Character>();
                 RememberHit(me, attacker);
+            }
+        }
+
+        // While the game is working out what a swing, arrow or blast hits, IsEnemy is asked "may this hit that
+        // creature?". During those moments a neutral creature counts as fair game, so a blow aimed at you can land
+        // on a boar in the way (and then the boar fights back).
+        private static int _hitCheck;
+
+        [HarmonyPatch]
+        private static class StrayHitPatch
+        {
+            // The game functions that decide what a blow hits: melee swings, area swings, arrows and blasts.
+            private static IEnumerable<System.Reflection.MethodBase> TargetMethods()
+            {
+                yield return AccessTools.Method(typeof(Attack), "DoMeleeAttack");
+                yield return AccessTools.Method(typeof(Attack), "DoAreaAttack");
+                yield return AccessTools.Method(typeof(Projectile), "OnHit");
+                yield return AccessTools.Method(typeof(Projectile), "IsValidTarget");
+                yield return AccessTools.Method(typeof(Projectile), "DoAOE");
+                yield return AccessTools.Method(typeof(Aoe), "ShouldHit");
+            }
+
+            private static void Prefix() { _hitCheck++; }
+
+            // A finalizer runs after the function even if the game's code fails, so the count never gets stuck.
+            private static Exception Finalizer(Exception __exception)
+            {
+                if (_hitCheck > 0) _hitCheck--;
+                return __exception;
             }
         }
 
