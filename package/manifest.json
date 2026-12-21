@@ -1,8 +1,8 @@
 {
   "name": "TheGodsForgotten",
-  "version_number": "0.13.0",
+  "version_number": "0.14.0",
   "website_url": "https://github.com/clw79/Valheim-The-Gods-Forgotten",
-  "description": "A large overhaul of Valheim with a modern, clean look, from the loading screens to ancient paths, creature factions and the forgotten gods' runestones. Every feature can be switched on or off and tuned in the config.",
+  "description": "A large overhaul of Valheim with a modern, clean look, from the loading screens to ancient paths, creature factions, abandoned farms and the gods' runestones. Every feature can be switched on or off and tuned in the config.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2360"
   ]
