@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+- Paths: about half as many paths in a new world, to cut stutter. Each path changes the ground of every
+  64 m piece of land it crosses, and the game has to rebuild that ground each time the land loads.
+  New defaults: `MaxLocationsPerIsland` 16 → 8, `MaxNewLocationsPerIsland` 8 → 4, `SideChance` 75 → 35.
+  Existing config files keep their old values, and worlds already planned keep their paths.
+
 ## 0.11.0
 - Loading screen slideshow: while a loading screen stays up, the loading pictures fade from one to the next
   every 8 seconds, so you can read every tip (`[LoadingScreens]` `Slideshow`, `SlideSeconds`,
