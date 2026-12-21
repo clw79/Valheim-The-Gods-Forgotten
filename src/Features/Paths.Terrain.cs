@@ -179,16 +179,42 @@ namespace TheGodsForgotten
                 if (level == null || level.Length < pitch * pitch || build.m_baseHeights.Count < pitch * pitch) return false;
                 bool changed = false;
 
-                // Heights.
+                // Heights. Each path point only reaches a few metres, so instead of checking every ground corner
+                // against every path point in the zone (slow, and it made the game stutter while exploring),
+                // each point adds itself to just the corners within its reach. Same result, many times faster.
+                int n = pitch * pitch;
+                float[] wsum = new float[n], hsum = new float[n], best = new float[n];
+                foreach (Sample s in samples)
+                {
+                    float reach = s.Half + Edge;
+                    int x0 = Mathf.Max(0, Mathf.FloorToInt((s.P.x - reach - origin.x) / scale) + mid);
+                    int x1 = Mathf.Min(w, Mathf.CeilToInt((s.P.x + reach - origin.x) / scale) + mid);
+                    int y0 = Mathf.Max(0, Mathf.FloorToInt((s.P.y - reach - origin.z) / scale) + mid);
+                    int y1 = Mathf.Min(w, Mathf.CeilToInt((s.P.y + reach - origin.z) / scale) + mid);
+                    for (int y = y0; y <= y1; y++)
+                        for (int x = x0; x <= x1; x++)
+                        {
+                            float dx = s.P.x - (origin.x + (x - mid) * scale), dz = s.P.y - (origin.z + (y - mid) * scale);
+                            float d2 = dx * dx + dz * dz;
+                            if (d2 >= reach * reach) continue;
+                            float d = Mathf.Sqrt(d2);
+                            float t = d <= s.Half ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (d - s.Half) / Edge);
+                            float weight = t * t + 0.001f;
+                            int idx = y * pitch + x;
+                            wsum[idx] += weight;
+                            hsum[idx] += s.H * weight;
+                            if (t > best[idx]) best[idx] = t;
+                        }
+                }
                 for (int y = 0; y < pitch; y++)
                     for (int x = 0; x < pitch; x++)
                     {
-                        var p = new Vector2(origin.x + (x - mid) * scale, origin.z + (y - mid) * scale);
-                        float blend, target;
-                        if (!Blend(samples, p, out blend, out target)) continue;
                         int idx = y * pitch + x;
+                        if (wsum[idx] <= 0f || best[idx] <= 0f) continue;
+                        float target = hsum[idx] / wsum[idx];
+                        var p = new Vector2(origin.x + (x - mid) * scale, origin.z + (y - mid) * scale);
                         float baseH = build.m_baseHeights[idx] + origin.y;
-                        blend *= Flatten.Value * OutsideSettlements(p);
+                        float blend = best[idx] * Flatten.Value * OutsideSettlements(p);
                         if (blend <= 0f) continue;
                         float want = Mathf.Clamp(target - baseH, -MaxCut.Value, MaxRaise.Value) * blend;
                         // On already explored land, keep a fade-out on top of what is there.
@@ -198,22 +224,43 @@ namespace TheGodsForgotten
                         changed = true;
                     }
 
-                // Surface paint (same grid, half a square offset; see Heightmap.VertexMaskToWorld).
+                // Surface paint (same grid, half a square offset; see Heightmap.VertexMaskToWorld), done the same
+                // fast way: each path point marks only the paint corners near it.
                 if (PathSurface.Value != Surface.None && paint != null && modPaint != null)
                 {
                     Color colour = PathSurface.Value == Surface.Paved ? Heightmap.m_paintMaskPaved : Heightmap.m_paintMaskDirt;
+                    float[] strengthAt = new float[n];
+                    foreach (Sample s in samples)
+                    {
+                        float outer = s.Half + 1f;
+                        int x0 = Mathf.Max(0, Mathf.FloorToInt((s.P.x - outer - origin.x) / scale + 0.5f) + mid);
+                        int x1 = Mathf.Min(w, Mathf.CeilToInt((s.P.x + outer - origin.x) / scale + 0.5f) + mid);
+                        int y0 = Mathf.Max(0, Mathf.FloorToInt((s.P.y - outer - origin.z) / scale + 0.5f) + mid);
+                        int y1 = Mathf.Min(w, Mathf.CeilToInt((s.P.y + outer - origin.z) / scale + 0.5f) + mid);
+                        for (int y = y0; y <= y1; y++)
+                            for (int x = x0; x <= x1; x++)
+                            {
+                                float dx = s.P.x - (origin.x + (x - mid - 0.5f) * scale), dz = s.P.y - (origin.z + (y - mid - 0.5f) * scale);
+                                float d2 = dx * dx + dz * dz;
+                                if (d2 >= outer * outer) continue;
+                                float d = Mathf.Sqrt(d2);
+                                float t = d <= s.Half ? 1f : 1f - (d - s.Half) / (outer - s.Half);
+                                int idx = y * pitch + x;
+                                if (t > strengthAt[idx]) strengthAt[idx] = t;
+                            }
+                    }
                     for (int y = 0; y < pitch; y++)
                         for (int x = 0; x < pitch; x++)
                         {
+                            int idx = y * pitch + x;
+                            float strength = strengthAt[idx];
+                            if (strength < 0.5f) continue;
                             Vector3 wp = hmap.VertexMaskToWorld(x, y);
-                            float strength = PaintStrength(samples, new Vector2(wp.x, wp.z));
                             // Patchy edges: here and there the grass has grown back over the edge of the path.
                             // The game only removes grass where the dirt colour is over one half, so a
                             // spot is either dirt (at least 0.8) or left alone.
                             if (WornEdges.Value && strength < 1f && Noise(wp.x, wp.z, 0.35f) < 0.45f) continue;
-                            if (strength < 0.5f) continue;
                             strength = Mathf.Max(strength, 0.8f);
-                            int idx = y * pitch + x;
                             if (idx >= paint.Length) continue;
                             Color old = paint[idx];
                             Color c = Color.Lerp(old, colour, strength);
@@ -230,49 +277,6 @@ namespace TheGodsForgotten
                     hmap.Poke(1);
                 }
                 return changed;
-            }
-
-            // How strongly a ground corner follows the path (1 on the path, fading to 0 at the
-            // sides) and the path height there, mixed from all nearby path points so junctions meet.
-            private static bool Blend(List<Sample> samples, Vector2 p, out float blend, out float target)
-            {
-                blend = 0f; target = 0f;
-                float wsum = 0f, hsum = 0f;
-                for (int i = 0; i < samples.Count; i++)
-                {
-                    Sample s = samples[i];
-                    float reach = s.Half + Edge;
-                    float dx = s.P.x - p.x, dz = s.P.y - p.y;
-                    float d2 = dx * dx + dz * dz;
-                    if (d2 >= reach * reach) continue;
-                    float d = Mathf.Sqrt(d2);
-                    float t = d <= s.Half ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (d - s.Half) / Edge);
-                    float weight = t * t + 0.001f;
-                    wsum += weight;
-                    hsum += s.H * weight;
-                    if (t > blend) blend = t;
-                }
-                if (wsum <= 0f) return false;
-                target = hsum / wsum;
-                return blend > 0f;
-            }
-
-            private static float PaintStrength(List<Sample> samples, Vector2 p)
-            {
-                float best = 0f;
-                for (int i = 0; i < samples.Count; i++)
-                {
-                    Sample s = samples[i];
-                    float dx = s.P.x - p.x, dz = s.P.y - p.y;
-                    float d2 = dx * dx + dz * dz;
-                    float outer = s.Half + 1f;
-                    if (d2 >= outer * outer) continue;
-                    float d = Mathf.Sqrt(d2);
-                    float inner = s.Half;
-                    float t = d <= inner ? 1f : 1f - (d - inner) / (outer - inner);
-                    if (t > best) best = t;
-                }
-                return best;
             }
 
             // The tgf_paths pave command: press paths into the zones around the player, for land

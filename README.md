@@ -88,6 +88,27 @@ the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and tre
 
 Config section `[Paths]`.
 
+### Forgotten gods' runestones
+Every runestone glows rune blue instead of red, and every lore stone belongs to a forgotten god: looking at it
+shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives.
+- **Skill gift:** the first time a character reads a stone, it raises one skill by a level (`LevelsPerStone`).
+  Each stone pays out once per character.
+- **Fits the land:** each stone's skill is picked from the skills that suit its biome (Axes and Run in the
+  Meadows, Bows and Sneak in the Black Forest, Blocking in the Swamp...), from the world seed, so it is the same
+  stone for everyone on a server. Each skill has its own god, named from the world seed. Change the lists in
+  `[Runestones.Skills]`.
+- **Favour:** every 5 stones read (`MilestoneEvery`), the god of that stone grants a lasting favour: that
+  skill learns 5% faster (`MilestoneXpBonus`), up to 25% per skill (`MaxXpBonus`).
+- **Choose your gift:** after reading 3 stones of one god (`ChooseAfter`), their next stone lets you pick the
+  skill yourself: press Shift + E on the stone to change it, then read it.
+- Only the lore stones give gifts. Vegvisirs (the stones that mark a boss) and the start temple's boss stones
+  just turn blue.
+- Console (with `devcommands`): `tgf_runestones info` (what you have read), `tgf_runestones reset` (forget it
+  all, for testing), `tgf_runestones look` (what the nearest stone is made of, if one stays red).
+- Only the player needs the feature on, not the server.
+
+Config sections `[Runestones]` and `[Runestones.Skills]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
