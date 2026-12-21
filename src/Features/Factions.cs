@@ -43,6 +43,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<string> HateEveryone;
         internal static ConfigEntry<float> FightBackSeconds;
         internal static ConfigEntry<string> FactionsFile;
+        internal static ConfigEntry<string> Families;
         internal static ConfigEntry<bool> StrayHits;
         internal static ConfigEntry<float> GrudgeRange;
 
@@ -60,6 +61,12 @@ namespace TheGodsForgotten
             FightBackSeconds = config.Bind(Section, "FightBackSeconds", 30f, new ConfigDescription(
                 "How long a neutral creature stays angry at a creature that hit it, in seconds.",
                 new AcceptableValueRange<float>(0f, 600f)));
+            Families = config.Bind(Section, "Families",
+                "Greydwarf, Skeleton, Draugr, Goblin, Seeker, Dverger, Blob, Fenring, Charred, Wolf, Lox, Boar, Serpent, " +
+                "Tick, Gjall, Hatchling, Ulv, Asksvin, Volture, Morgen, Fallen",
+                "Families of creatures that count as one kind: every creature whose spawn name starts with one of these names " +
+                "belongs to it (Greydwarf_Elite and Greydwarf_Shaman are greydwarfs, GoblinBrute is a goblin). Any other " +
+                "creature's kind is its spawn name up to the first '_' (Wolf_cub is a wolf). Works for modded creatures too.");
             StrayHits = config.Bind(Section, "StrayHits", true,
                 "A swing, arrow or blast aimed at someone else also hits neutral creatures in the way (a greydwarf swinging " +
                 "at you can hit a boar). Off = it passes through them, like in the normal game.");
@@ -76,6 +83,7 @@ namespace TheGodsForgotten
             KindsKeepToOwn.SettingChanged += (s, a) => Reload();
             HateEveryone.SettingChanged += (s, a) => Reload();
             FactionsFile.SettingChanged += (s, a) => Reload();
+            Families.SettingChanged += (s, a) => Reload();
             LoadRules();
 
             Plugin.Harmony.PatchAll(typeof(EnemyPatch));
@@ -92,8 +100,10 @@ namespace TheGodsForgotten
         private class Info
         {
             public int Generation;                    // rules version this was worked out for
-            public string Kind;                        // spawn name, lower case ("troll")
-            public string KindShown;                   // spawn name as the game writes it ("Troll")
+            public string Spawn;                       // spawn name, lower case ("greydwarf_elite")
+            public string KindShown;                   // spawn name as the game writes it ("Greydwarf_Elite")
+            public string Kind;                        // family, lower case ("greydwarf")
+            public string FamilyShown;                 // family as written ("Greydwarf")
             public Character.Faction Original;         // the game's own faction for this creature
             public string Faction;                     // our faction name, lower case
             public string FactionShown;
@@ -117,7 +127,7 @@ namespace TheGodsForgotten
             if (!_info.TryGetValue(c, out info))
             {
                 info = new Info { Original = c.m_faction, KindShown = Utils.GetPrefabName(c.gameObject) };
-                info.Kind = info.KindShown.ToLowerInvariant();
+                info.Spawn = info.KindShown.ToLowerInvariant();
                 _info.Add(c, info);
             }
             if (info.Generation != _generation) Assign(c, info);
@@ -128,7 +138,9 @@ namespace TheGodsForgotten
         private static void Assign(Character c, Info info)
         {
             info.Generation = _generation;
-            Def def = FindDef(info.Kind, info.Original);
+            info.FamilyShown = FamilyOf(info.KindShown);
+            info.Kind = info.FamilyShown.ToLowerInvariant();
+            Def def = FindDef(info.Spawn, info.Kind, info.Original);
             info.Def = def;
             if (def != null && def.IsCustom)
             {
@@ -138,7 +150,7 @@ namespace TheGodsForgotten
             else if (KindsKeepToOwn.Value)
             {
                 info.Faction = info.Kind;
-                info.FactionShown = info.KindShown;
+                info.FactionShown = info.FamilyShown;
             }
             else
             {
@@ -147,6 +159,18 @@ namespace TheGodsForgotten
             }
             Character.Faction game = def != null && def.ActsLike.HasValue ? def.ActsLike.Value : info.Original;
             if (c.m_faction != game) c.m_faction = game;
+        }
+
+        // A creature's family: the longest name in Families its spawn name starts with, else the spawn name up to
+        // the first '_'. "Greydwarf_Shaman" -> "Greydwarf", "GoblinBrute" -> "Goblin", "Wolf_cub" -> "Wolf".
+        private static string FamilyOf(string spawn)
+        {
+            string best = null;
+            foreach (string f in _families)
+                if (spawn.StartsWith(f, StringComparison.OrdinalIgnoreCase) && (best == null || f.Length > best.Length)) best = f;
+            if (best != null) return best;
+            int cut = spawn.IndexOf('_');
+            return cut > 0 ? spawn.Substring(0, cut) : spawn;
         }
 
         // Creatures we leave to the game: players, their summons, training dummies and bosses.
@@ -400,14 +424,17 @@ namespace TheGodsForgotten
         {
             Player p = Player.m_localPlayer;
             if (p == null) return "Factions: no player.";
-            var sb = new StringBuilder("Creatures within 40 m (spawn name: faction, game faction):");
+            var sb = new StringBuilder("Creatures within 40 m (spawn name (family): faction, game faction):");
             int n = 0;
             foreach (Character c in Character.GetAllCharacters())
             {
                 if (c == null || c.IsPlayer()) continue;
                 if (Vector3.Distance(c.transform.position, p.transform.position) > 40f) continue;
                 Info i = GetInfo(c);
-                sb.Append("\n  ").Append(i.KindShown).Append(": ");
+                sb.Append("\n  ").Append(i.KindShown);
+                if (!string.Equals(i.FamilyShown, i.KindShown, StringComparison.OrdinalIgnoreCase))
+                    sb.Append(" (").Append(i.FamilyShown).Append(")");
+                sb.Append(": ");
                 if (LeftToGame(c, i)) sb.Append("game rules (").Append(c.m_faction).Append(")");
                 else if (c.IsTamed()) sb.Append("tamed, game rules");
                 else sb.Append(i.FactionShown).Append(", ").Append(c.m_faction);

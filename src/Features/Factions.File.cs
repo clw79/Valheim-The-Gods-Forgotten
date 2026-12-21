@@ -19,7 +19,7 @@ namespace TheGodsForgotten
     // Names in Friends/Enemies/Neutral can be one of your factions, a creature's spawn name, a game faction
     // (ForestMonsters, Undead...) or "all". The most exact name wins (a spawn name or faction before "all").
     // A block with no Members gives rules to a creature kind or a game faction with that name instead, for
-    // example [Faction: Greydwarf] with Enemies = Neck makes greydwarfs hunt necks.
+    // example [Faction: Greydwarf] with Enemies = Neck makes greydwarfs (every variant) hunt necks.
     // If either side of a pair says Enemy they fight; otherwise Friend beats Neutral.
     internal static partial class Factions
     {
@@ -36,6 +36,7 @@ namespace TheGodsForgotten
             public Rel RuleFor(Info other)
             {
                 Rel r = Match(other.Faction);
+                if (r == Rel.None) r = Match(other.Spawn);
                 if (r == Rel.None) r = Match(other.Kind);
                 if (r == Rel.None) r = Match(GameName(other.Original));
                 if (r == Rel.None) r = Match(All);
@@ -57,6 +58,7 @@ namespace TheGodsForgotten
         private static readonly Dictionary<string, Def> _memberOf = new Dictionary<string, Def>(StringComparer.Ordinal);
         private static readonly Dictionary<Character.Faction, string> _gameNames = new Dictionary<Character.Faction, string>();
         private static readonly Def _hatesAll = MakeHatesAll();
+        private static readonly List<string> _families = new List<string>();
         private static readonly HashSet<string> _haters = new HashSet<string>(StringComparer.Ordinal);
 
         private static Def MakeHatesAll()
@@ -73,9 +75,13 @@ namespace TheGodsForgotten
             return s;
         }
 
-        private static Def FindDef(string kind, Character.Faction original)
+        // The exact spawn name is checked before the family, so one variant can be treated differently.
+        private static Def FindDef(string spawn, string kind, Character.Faction original)
         {
             Def d;
+            if (_memberOf.TryGetValue(spawn, out d)) return d;
+            if (_byName.TryGetValue(spawn, out d) && !d.IsCustom) return d;
+            if (_haters.Contains(spawn)) return _hatesAll;
             if (_memberOf.TryGetValue(kind, out d)) return d;
             if (_byName.TryGetValue(kind, out d) && !d.IsCustom) return d;
             if (_haters.Contains(kind)) return _hatesAll;
@@ -96,6 +102,9 @@ namespace TheGodsForgotten
             _byName.Clear();
             _memberOf.Clear();
             _haters.Clear();
+            _families.Clear();
+            foreach (string part in (Families.Value ?? "").Split(','))
+                if (part.Trim().Length > 0) _families.Add(part.Trim());
             foreach (string n in SplitNames(HateEveryone.Value)) _haters.Add(n);
 
             string path = FilePath();
@@ -226,7 +235,8 @@ namespace TheGodsForgotten
 # (F5) or restart the game. 'tgf_factions' shows the spawn names and factions of creatures near you.
 #
 #   [Faction: Name]
-#   Members  = spawn names of the creatures in this faction, comma separated
+#   Members  = spawn names or families of the creatures in this faction, comma separated
+#              (a family, such as Greydwarf, takes in every variant: Greydwarf_Elite, Greydwarf_Shaman...)
 #   Friends  = never fight these
 #   Enemies  = always fight these
 #   Neutral  = leave these alone unless they hit first
@@ -243,24 +253,23 @@ namespace TheGodsForgotten
 
 # The dead of the forgotten gods stand together and hunt the living.
 #[Faction: Forgotten]
-#Members  = Draugr, Draugr_Elite, Draugr_Ranged, Skeleton, Skeleton_Poison, Ghost, Wraith
+#Members  = Draugr, Skeleton, Ghost, Wraith
 #Friends  = Demon
-#Enemies  = AnimalsVeg, Greydwarf, Greydwarf_Elite, Greydwarf_Shaman
+#Enemies  = AnimalsVeg, Greydwarf
 #ActsLike = Undead
 
 # The forest folk look after each other and drive off the dead.
 #[Faction: Forest]
-#Members  = Greydwarf, Greydwarf_Elite, Greydwarf_Shaman
+#Members  = Greydwarf, Greyling
 #Enemies  = Forgotten
 
-# Move one creature into a game faction (here trolls join the Undead for music and resting checks).
+# Move one creature into a game faction (here bats join the Undead for music and resting checks).
 #[Faction: Undead]
-#Members  = Troll
+#Members  = Bat
 
-# Rules for a single kind: greylings run with greydwarfs and leave everything else alone.
-#[Faction: Greyling]
-#Friends  = Greydwarf, Greydwarf_Elite
-#Neutral  = all
+# Rules for a single family: necks hunt boars (and boars fight back).
+#[Faction: Neck]
+#Enemies  = Boar
 ";
     }
 }

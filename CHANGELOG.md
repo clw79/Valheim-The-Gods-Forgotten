@@ -2,7 +2,8 @@
 
 ## 0.12.0
 - New feature: creature factions (`[Factions]`). Every kind of creature keeps to its own and leaves other
-  kinds alone unless hit; a stray blow aimed at you that hits another creature turns that creature's kin
+  kinds alone unless hit (variants count as one family: Greydwarf_Elite and Greydwarf_Shaman are greydwarfs,
+  `Families`); a stray blow aimed at you that hits another creature turns that creature's kin
   nearby on the attacker's kind (`StrayHits`, `GrudgeRange`); trolls, bears, bats and deathsquitos hate everyone. Make your own factions in
   `BepInEx/config/TheGodsForgotten.Factions.txt`. Console command `tgf_factions`.
 
