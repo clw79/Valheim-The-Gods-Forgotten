@@ -97,7 +97,8 @@ Config section `[Paths]`.
 Every runestone glows rune blue instead of red, and every lore stone belongs to a forgotten god: looking at it
 shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives.
 - **Skill gift:** the first time a character reads a stone, it raises one skill by a level (`LevelsPerStone`).
-  Each stone pays out once per character.
+  Each stone pays out once per character. The game's lore text no longer shows (`HideLore`), and once you
+  have a stone's gift it can't be read again (`ReadOnce`).
 - **Fits the land:** each stone's skill is picked from the skills that suit its biome (Axes and Run in the
   Meadows, Bows and Sneak in the Black Forest, Blocking in the Swamp...), from the world seed, so it is the same
   stone for everyone on a server. Each skill has its own god, named from the world seed. Change the lists in
@@ -135,6 +136,13 @@ Creatures keep to their own kind instead of following the game's fixed factions.
 - In multiplayer, every player should have the same settings and factions file.
 
 Config section `[Factions]`.
+
+### No skill drain
+Dying no longer lowers your skills (`SkillLossPercent`, 0 = no loss, 100 = the game's normal loss), and the
+"No skill drain" timer after a death no longer shows, since there's nothing to protect (`HideNoDrainTimer`).
+The world setting that resets all skills on death still works as set.
+
+Config section `[SkillDrain]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into

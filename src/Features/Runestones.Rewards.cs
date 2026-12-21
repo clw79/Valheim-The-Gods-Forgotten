@@ -117,6 +117,13 @@ namespace TheGodsForgotten
                 return _favour.TryGetValue(skill, out f) ? f : 0f;
             }
 
+            // True when this character already has this stone's gift.
+            internal static bool IsRead(RuneStone stone, Player p)
+            {
+                Load(p);
+                return _read.Contains(StoneKey(stone));
+            }
+
             // ------------------------------------------------------------ hover
 
             internal static string HoverText(RuneStone stone, string original)
@@ -142,9 +149,10 @@ namespace TheGodsForgotten
                           .Append(" +").Append(LevelsText()).Append("</color>");
                 }
 
-                // Keep the game's own "[E] Read" line, then add ours.
+                // Keep the game's own "[E] Read" line, then add ours. A stone you can't read again gets no Read line.
+                bool readable = !(ReadOnce.Value && SkillRewards.Value && p != null && _read.Contains(StoneKey(stone)));
                 int nl = original.IndexOf('\n');
-                sb.Append(nl >= 0 ? original.Substring(nl) : "\n" + original);
+                if (readable) sb.Append(nl >= 0 ? original.Substring(nl) : "\n" + original);
                 if (SkillRewards.Value && p != null && !_read.Contains(StoneKey(stone)) && IsChoiceStone(god))
                     sb.Append(Localization.instance.Localize("\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] change gift"));
                 return sb.ToString();
