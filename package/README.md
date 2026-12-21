@@ -137,6 +137,13 @@ Creatures keep to their own kind instead of following the game's fixed factions.
 
 Config section `[Factions]`.
 
+### No skill drain
+Dying no longer lowers your skills (`SkillLossPercent`, 0 = no loss, 100 = the game's normal loss), and the
+"No skill drain" timer after a death no longer shows, since there's nothing to protect (`HideNoDrainTimer`).
+The world setting that resets all skills on death still works as set.
+
+Config section `[SkillDrain]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

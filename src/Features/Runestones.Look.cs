@@ -30,7 +30,7 @@ namespace TheGodsForgotten
                 if (!_done.Add(stone.GetInstanceID())) return;
                 try
                 {
-                    foreach (Renderer r in stone.GetComponentsInChildren<Renderer>(true)) Recolour(r);
+                    foreach (Renderer r in NearbyRenderers(stone)) Recolour(r);
                     foreach (Light l in NearbyLights(stone)) l.color = Shift(l.color, true);
                     Particles.Recolour(stone.gameObject);
                 }
@@ -47,6 +47,22 @@ namespace TheGodsForgotten
                 foreach (Light l in root.GetComponentsInChildren<Light>(true))
                     if (l.transform.IsChildOf(stone.transform) || (l.transform.position - p).sqrMagnitude < 6f * 6f)
                         yield return l;
+            }
+
+            // The stone's own renderers, plus renderers right beside it in the same location. A Vegvisir's glowing
+            // rune picture can sit next to the stone object rather than inside it.
+            private static IEnumerable<Renderer> NearbyRenderers(RuneStone stone)
+            {
+                foreach (Renderer r in stone.GetComponentsInChildren<Renderer>(true)) yield return r;
+                Location loc = stone.GetComponentInParent<Location>();
+                Transform root = loc != null ? loc.transform : stone.transform.parent;
+                if (root == null) yield break;
+                Vector3 p = stone.transform.position;
+                foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r.transform.IsChildOf(stone.transform)) continue;
+                    if ((r.bounds.center - p).sqrMagnitude < 3f * 3f) yield return r;
+                }
             }
 
             private static void Recolour(Renderer r)
@@ -99,9 +115,46 @@ namespace TheGodsForgotten
                     }
                 }
 
+                // Glowing materials that take their glow from the main picture (unlit/additive shaders, or emission
+                // switched on): if that picture or the main colour is red, make it grey and tint it rune blue.
+                if (LooksEmissive(mat))
+                {
+                    if (mat.HasProperty("_Color") && IsWarm(mat.GetColor("_Color")))
+                    {
+                        if (copy == null) copy = new Material(mat) { name = mat.name + " (rune blue)" };
+                        Color c = mat.GetColor("_Color");
+                        copy.SetColor("_Color", Tint(c.maxColorComponent, c.a));
+                    }
+                    if (mat.HasProperty("_MainTex") && mat.GetTexture("_MainTex") != null)
+                    {
+                        Texture2D grey = GreyIfWarm(mat.GetTexture("_MainTex"));
+                        if (grey != null)
+                        {
+                            if (copy == null) copy = new Material(mat) { name = mat.name + " (rune blue)" };
+                            copy.SetTexture("_MainTex", grey);
+                            if (copy.HasProperty("_Color"))
+                            {
+                                Color c = copy.GetColor("_Color");
+                                if (!IsBlueish(c)) copy.SetColor("_Color", Tint(Mathf.Max(c.maxColorComponent, 1f), c.a));
+                            }
+                        }
+                    }
+                }
+
                 Material result = copy ?? mat;
                 _blueMaterials[mat] = result;
                 return result;
+            }
+
+            // A material that glows: an unlit, additive or glow shader, or emission switched on with a bright colour.
+            private static bool LooksEmissive(Material mat)
+            {
+                string shader = mat.shader != null ? mat.shader.name.ToLowerInvariant() : "";
+                if (shader.Contains("unlit") || shader.Contains("additive") || shader.Contains("particle") ||
+                    shader.Contains("glow") || shader.Contains("emiss") || shader.Contains("decal") || shader.Contains("rune"))
+                    return true;
+                if (mat.IsKeywordEnabled("_EMISSION")) return true;
+                return mat.HasProperty("_EmissionColor") && mat.GetColor("_EmissionColor").maxColorComponent > 0.05f;
             }
 
             // Warm = clearly red, orange or yellow-orange (not grey, not dark).
@@ -202,7 +255,7 @@ namespace TheGodsForgotten
                 var sb = new StringBuilder();
                 sb.Append("Runestone '").Append(best.name).Append("' at ").Append(StoneKey(best))
                   .Append(", skill ").Append(StoneSkill(best)).Append(", god ").Append(GodName(StoneSkill(best))).Append('\n');
-                foreach (Renderer r in best.GetComponentsInChildren<Renderer>(true))
+                foreach (Renderer r in NearbyRenderers(best))
                 {
                     sb.Append("  renderer ").Append(r.name).Append(" (").Append(r.GetType().Name).Append(")\n");
                     foreach (Material m in r.sharedMaterials)
@@ -212,6 +265,8 @@ namespace TheGodsForgotten
                         foreach (string p in ColorProps) if (m.HasProperty(p)) sb.Append(' ').Append(p).Append('=').Append(m.GetColor(p));
                         foreach (string p in EmissionTexProps) if (m.HasProperty(p) && m.GetTexture(p) != null) sb.Append(' ').Append(p).Append('=').Append(m.GetTexture(p).name);
                         if (m.HasProperty("_Color")) sb.Append(" _Color=").Append(m.GetColor("_Color"));
+                        if (m.HasProperty("_MainTex") && m.GetTexture("_MainTex") != null) sb.Append(" _MainTex=").Append(m.GetTexture("_MainTex").name);
+                        if (m.shaderKeywords.Length > 0) sb.Append(" keywords=").Append(string.Join(",", m.shaderKeywords));
                         sb.Append('\n');
                     }
                 }

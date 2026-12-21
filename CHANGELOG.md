@@ -3,6 +3,9 @@
 ## 0.13.0
 - Runestones: lore stones no longer show the game's lore text. Reading one just gives its god's gift
   (`HideLore`), and once the gift is yours the stone can't be read again (`ReadOnce`).
+- Runestones: the Vegvisir's rune picture (and any glow right beside a stone) now turns blue too.
+- New feature: no skill drain on death (`[SkillDrain]`). Dying keeps your skills (`SkillLossPercent`, default 0)
+  and the "No skill drain" timer is hidden (`HideNoDrainTimer`).
 - Two new loading pictures: game tips about creatures that hate everything and about abandoned farms.
 
 ## 0.12.0
