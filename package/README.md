@@ -81,6 +81,9 @@ the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and tre
   can add any by name with priorities (`ExtraLocations`) or leave some out (`ExcludeLocations`). Big location mods
   such as More World Locations work too: their taverns, ports and traders come first, and only a few new
   places per island are joined at a time (`MaxNewLocationsPerIsland`).
+- **How many:** up to 8 important places per island are joined (`MaxLocationsPerIsland`) and about a third
+  of the lone houses get a side path (`SideChance`). Every path reshapes the ground it crosses, and the game
+  rebuilds that ground whenever the land loads, so more paths can mean more stutter on slower PCs.
 - Paths appear in land nobody has visited yet (the game only builds each piece of land once), so they
   show best in a new world or unexplored areas. The plan is saved per world in
   `BepInEx/config/TheGodsForgotten/Paths/`.
