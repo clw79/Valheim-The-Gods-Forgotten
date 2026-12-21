@@ -155,8 +155,16 @@ namespace TheGodsForgotten
                 if (on) ApplyLayout();
                 float target = on && _tex != null ? 1f : 0f;
                 float fade = FadeSeconds.Value;
-                if (instant || fade <= 0f) Group.alpha = target;
-                else Group.alpha = Mathf.MoveTowards(Group.alpha, target, Time.unscaledDeltaTime / fade);
+                if (instant || fade <= 0f) SetAlpha(target);
+                else SetAlpha(Mathf.MoveTowards(Group.alpha, target, Time.unscaledDeltaTime / fade));
+            }
+
+            // Sets how see-through the whole picture is (0 = gone, 1 = solid). Parts are switched off
+            // completely while it is invisible, so they cost nothing to draw.
+            internal void SetAlpha(float alpha)
+            {
+                if (alpha > 0f && _tex == null) alpha = 0f;
+                Group.alpha = alpha;
                 bool visible = Group.alpha > 0.001f;
                 for (int i = 0; i < transform.childCount; i++)
                 {
