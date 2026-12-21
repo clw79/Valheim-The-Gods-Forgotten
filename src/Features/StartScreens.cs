@@ -12,7 +12,8 @@ namespace TheGodsForgotten
     //  [StartScreens]   the picture behind the main menu, world list and credits. A different one each
     //                   time the main menu opens (rotating, random or always the same one).
     //  [LoadingScreens] the picture on the black loading screen you get when entering a world,
-    //                   respawning or teleporting. A different one each time a loading screen starts.
+    //                   respawning or teleporting. A different one each time a loading screen starts,
+    //                   and a slideshow (one picture after another) while it stays up.
     //
     // Where the pictures come from:
     //  - Built in: every JPG in src/Assets/StartScreens and src/Assets/LoadingScreens is packed into
@@ -56,6 +57,9 @@ namespace TheGodsForgotten
         internal static ConfigEntry<PickMode> LoadMode;
         internal static ConfigEntry<int> LoadFixedPicture;
         internal static ConfigEntry<int> LastLoadingPicture;
+        internal static ConfigEntry<bool> Slideshow;
+        internal static ConfigEntry<float> SlideSeconds;
+        internal static ConfigEntry<float> SlideFadeSeconds;
 
         internal static void Init(ConfigFile config)
         {
@@ -105,6 +109,16 @@ namespace TheGodsForgotten
                     new AcceptableValueRange<int>(1, 99)));
             LastLoadingPicture = config.Bind(LoadSection, "LastShown", -1,
                 "Kept by the mod: the number (from 0) of the loading picture shown last, so Rotate can show the next one. No need to change it.");
+
+            Slideshow = config.Bind(LoadSection, "Slideshow", true,
+                "While a loading screen stays up, fade to the next picture every SlideSeconds (in the order set by Mode). " +
+                "Off: one picture per loading screen. Not used when Mode is Fixed.");
+            SlideSeconds = config.Bind(LoadSection, "SlideSeconds", 8f,
+                new ConfigDescription("How long each loading picture stays up in the slideshow, in seconds. Long enough to read the tip on it.",
+                    new AcceptableValueRange<float>(2f, 60f)));
+            SlideFadeSeconds = config.Bind(LoadSection, "SlideFadeSeconds", 1f,
+                new ConfigDescription("How long the next slideshow picture takes to fade in, in seconds (0 = switch at once).",
+                    new AcceptableValueRange<float>(0f, 5f)));
 
             InitBoot(config);
             Plugin.Harmony.PatchAll(typeof(MenuPatches));

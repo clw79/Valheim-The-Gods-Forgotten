@@ -16,14 +16,18 @@ namespace TheGodsForgotten
     // Hud.m_loadingProgress (the game switches it on only while loading): the moment it appears, a new
     // loading screen has started, so we choose the next picture.
     //
-    // Later idea (not built yet): one tip per slide. The game already flips tips with Space, click or
-    // the arrow keys (Hud.UpdateShownTip, m_loadingTips, m_currentLoadingTipIndex), so slide N could be
-    // tied to tip N.
+    // Slideshow: while the loading screen stays up, the next picture fades in over the current one
+    // every SlideSeconds (config [LoadingScreens] Slideshow). Two picture layers take turns: the new
+    // picture is loaded into the hidden layer, moved on top and faded in; then the old layer is hidden.
+    // Each slide can carry its own game tip baked into the picture.
     internal static partial class StartScreens
     {
-        private static Background _loadBg;
+        private static Background _loadBg;      // the picture showing now
+        private static Background _loadBgNext;  // the other layer: the next slide fades in here
         private static Hud _hud;
         private static bool _loadShowing;
+        private static float _slideTimer;       // seconds the current slide has been up
+        private static float _slideFade = -1f;  // 0..1 while the next slide fades in, -1 when not fading
 
         // Our picture goes on top of everything in the loading screen (so whatever art the game uses is
         // covered, wherever it sits), and the tip text and the spinning loading indicator are lifted
@@ -32,11 +36,15 @@ namespace TheGodsForgotten
         private static void SetupHud(Hud hud)
         {
             _loadBg = null;
+            _loadBgNext = null;
+            _slideFade = -1f;
             _hud = hud;
             _loadShowing = false;
             if (hud.m_loadingScreen == null) return;
             var parent = hud.m_loadingScreen.transform;
             LogLoadingScreen(parent);
+            _loadBgNext = Build(parent, "TheGodsForgotten_LoadingBackground2");
+            _loadBgNext.transform.SetAsLastSibling();
             _loadBg = Build(parent, "TheGodsForgotten_LoadingBackground");
             _loadBg.transform.SetAsLastSibling();
             Lift(hud.m_loadingTip != null ? hud.m_loadingTip.gameObject : null);
@@ -72,7 +80,52 @@ namespace TheGodsForgotten
             if (show && !_loadShowing) NextLoadingPicture();   // a new loading screen just started
             _loadShowing = show;
 
-            _loadBg.Show(show, true);   // the loading screen itself fades, so no extra fade here
+            if (!show)
+            {
+                // The loading screen itself fades, so no extra fade here. Any half-done slide change stops.
+                _loadBg.Show(false, true);
+                if (_loadBgNext != null) _loadBgNext.Show(false, true);
+                _slideFade = -1f;
+                return;
+            }
+
+            if (_slideFade >= 0f) { FadeSlide(); return; }
+            _loadBg.Show(true, true);
+
+            // Time for the next slide? (Fixed mode always shows the same picture, so no slideshow.)
+            if (!Slideshow.Value || LoadMode.Value == PickMode.Fixed || _loadBgNext == null) return;
+            _slideTimer += Time.unscaledDeltaTime;
+            if (_slideTimer >= SlideSeconds.Value) StartNextSlide();
+        }
+
+        // Loads the next picture into the hidden layer, puts it on top (still see-through) and starts the fade.
+        private static void StartNextSlide()
+        {
+            _slideTimer = 0f;
+            List<Picture> pictures = FindPictures("LoadingScreens");
+            if (pictures.Count < 2) return;   // only one picture: nothing to change to
+            int index = PickNext(pictures.Count, LoadMode.Value, LoadFixedPicture.Value, LastLoadingPicture);
+            if (index < 0) return;
+            _loadBgNext.SetPicture(pictures[index]);
+            if (!_loadBgNext.HasPicture) return;
+            _loadBgNext.transform.SetSiblingIndex(_loadBg.transform.GetSiblingIndex() + 1);
+            _loadBgNext.SetAlpha(0f);
+            _slideFade = 0f;
+        }
+
+        // One frame of the fade. When it is done the layers swap roles, so the old one is reused next time.
+        private static void FadeSlide()
+        {
+            float secs = SlideFadeSeconds.Value;
+            _slideFade = secs <= 0f ? 1f : Mathf.Min(1f, _slideFade + Time.unscaledDeltaTime / secs);
+            _loadBg.SetAlpha(1f);
+            _loadBgNext.SetAlpha(_slideFade);
+            if (_slideFade < 1f) return;
+            _loadBg.SetAlpha(0f);
+            Background old = _loadBg;
+            _loadBg = _loadBgNext;
+            _loadBgNext = old;
+            _slideFade = -1f;
         }
 
         // Once per launch: what the loading screen is made of, for tracking down problems in the log.
@@ -102,6 +155,9 @@ namespace TheGodsForgotten
                 ? LastLoadingPicture.Value
                 : PickNext(pictures.Count, LoadMode.Value, LoadFixedPicture.Value, LastLoadingPicture);
             _keepLoadingPicture = false;
+            _slideTimer = 0f;
+            _slideFade = -1f;
+            if (_loadBgNext != null) _loadBgNext.Show(false, true);
             if (index < 0) return;
             _loadBg.SetPicture(pictures[index]);
         }
@@ -114,7 +170,7 @@ namespace TheGodsForgotten
             private static void HudAwake(Hud __instance)
             {
                 try { SetupHud(__instance); }
-                catch (System.Exception ex) { Plugin.Log.LogError("StartScreens: loading screen setup failed: " + ex); _loadBg = null; }
+                catch (System.Exception ex) { Plugin.Log.LogError("StartScreens: loading screen setup failed: " + ex); _loadBg = null; _loadBgNext = null; }
             }
 
             [HarmonyPostfix]

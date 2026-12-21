@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+- Loading screen slideshow: while a loading screen stays up, the loading pictures fade from one to the next
+  every 8 seconds, so you can read every tip (`[LoadingScreens]` `Slideshow`, `SlideSeconds`,
+  `SlideFadeSeconds`).
+- New loading picture: a game tip about shipwrecks.
+
 ## 0.10.0
 - New feature: the forgotten gods' runestones (`[Runestones]`). Every runestone, Vegvisirs and boss stones
   included, glows rune blue instead of red. Lore stones carry the name of a forgotten god ("Stone of Hrafnir,
