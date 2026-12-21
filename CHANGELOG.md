@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.0
+- Runestones: lore stones no longer show the game's lore text. Reading one just gives its god's gift
+  (`HideLore`), and once the gift is yours the stone can't be read again (`ReadOnce`).
+- Two new loading pictures: game tips about creatures that hate everything and about abandoned farms.
+
 ## 0.12.0
 - New feature: creature factions (`[Factions]`). Every kind of creature keeps to its own and leaves other
   kinds alone unless hit (variants count as one family: Greydwarf_Elite and Greydwarf_Shaman are greydwarfs,

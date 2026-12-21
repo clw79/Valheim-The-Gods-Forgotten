@@ -21,10 +21,12 @@ namespace TheGodsForgotten
     //     (Axes and Run in the Meadows, Bows and Sneak in the Black Forest...). The pick comes from the
     //     world seed and the stone's position, so it is the same stone for everyone on a server. Every
     //     skill has one god, whose name is also made from the world seed.
-    //  3. Reading (RuneStone.Interact): the first time a character reads a stone, that skill goes up by
+    //  3. Reading (RuneStone.Interact): the stone no longer shows the game's lore text (HideLore); reading it
+    //     just hands out the gift. The first time a character reads a stone, that skill goes up by
     //     LevelsPerStone. Every MilestoneEvery stones you read, the god of that stone grants a lasting
     //     favour: that skill learns MilestoneXpBonus % faster, forever. After ChooseAfter stones of one
     //     god, their next stone lets you choose the skill yourself (Shift + E on the stone to change it).
+    //     Once its gift is yours the stone can't be read again (ReadOnce).
     //  4. What each character has read is saved in the character file (Player.m_customData), so every
     //     stone pays out once per character, on any world or server.
     //
@@ -44,6 +46,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> MilestoneXpBonus;
         internal static ConfigEntry<float> MaxXpBonus;
         internal static ConfigEntry<int> ChooseAfter;
+        internal static ConfigEntry<bool> HideLore;
+        internal static ConfigEntry<bool> ReadOnce;
 
         // Skills each biome's stones can teach (names as in Valheim's skill list).
         private static readonly Dictionary<Heightmap.Biome, ConfigEntry<string>> _biomeSkills =
@@ -77,6 +81,13 @@ namespace TheGodsForgotten
                 "After reading this many stones of one god, their next stone lets you choose which skill to raise " +
                 "(Shift + E on the stone changes it). Then the count starts again. 0 = off.",
                 new AcceptableValueRange<int>(0, 50)));
+
+            HideLore = config.Bind(Section, "HideLore", true,
+                "Lore stones don't show the game's lore text: reading one only gives its god's gift. Off = the lore text " +
+                "shows as well, as in the base game. Needs SkillRewards on.");
+            ReadOnce = config.Bind(Section, "ReadOnce", true,
+                "Once you have a stone's gift, that stone can't be read again (no [E] Read on it). Off = you can read it " +
+                "again, but it gives nothing.");
 
             BindBiome(config, Heightmap.Biome.Meadows, "Axes, WoodCutting, Run, Jump, Clubs, Unarmed");
             BindBiome(config, Heightmap.Biome.BlackForest, "Bows, Sneak, Knives, Pickaxes, WoodCutting, Cooking");
@@ -248,8 +259,8 @@ namespace TheGodsForgotten
         [HarmonyPatch]
         private static class StonePatches
         {
-            // Set when the prefix handled Shift + E, so the postfix doesn't count it as reading.
-            private static bool _changedChoice;
+            // Set when our prefix did the reading itself (or changed the choice), so the postfix leaves it alone.
+            private static bool _handled;
 
             // Looking at a stone: its god, its gift and how to read it.
             [HarmonyPatch(typeof(RuneStone), nameof(RuneStone.GetHoverText))]
@@ -262,25 +273,51 @@ namespace TheGodsForgotten
                 catch (Exception ex) { Plugin.Log.LogWarning("Runestones: hover text failed: " + ex.Message); }
             }
 
-            // Shift + E on a choice stone changes the skill it will raise, instead of reading it.
+            // The game's RuneStone.Interact plays the stone's sound, shows its lore text (TextViewer.ShowText) and
+            // adds it to your compendium. For lore stones we take over: no lore text, just the god's gift.
             [HarmonyPatch(typeof(RuneStone), nameof(RuneStone.Interact))]
             [HarmonyPrefix]
             private static bool BeforeRead(RuneStone __instance, Humanoid character, bool hold, bool alt, ref bool __result)
             {
-                if (hold || !alt || character != Player.m_localPlayer) return true;
+                _handled = false;
+                if (hold || character == null || character != Player.m_localPlayer) return true;
                 if (!SkillRewards.Value || !Eligible(__instance)) return true;
-                if (!Rewards.CycleChoice(__instance, (Player)character)) return true;
-                _changedChoice = true;
-                __result = true;
+                Player p = (Player)character;
+
+                // A stone whose gift you already have can't be read again: nothing happens.
+                if (ReadOnce.Value && Rewards.IsRead(__instance, p))
+                {
+                    _handled = true;
+                    __result = false;
+                    return false;
+                }
+
+                // Shift + E on a choice stone changes the skill it will raise, instead of reading it.
+                if (alt && Rewards.CycleChoice(__instance, p))
+                {
+                    _handled = true;
+                    __result = true;
+                    return false;
+                }
+
+                if (!HideLore.Value) return true;   // the game shows its lore text, then the postfix gives the gift
+
+                // Read it our way: the stone's sound and the gift, but no lore text.
+                _handled = true;
+                __result = false;
+                if (__instance.m_interactionSound != null)
+                    UnityEngine.Object.Instantiate(__instance.m_interactionSound, __instance.transform);
+                try { Rewards.Read(__instance, p); }
+                catch (Exception ex) { Plugin.Log.LogWarning("Runestones: reward failed: " + ex); }
                 return false;
             }
 
-            // Reading a stone (after the game has shown its text): hand out the god's gift.
+            // After the game's own reading (HideLore off): hand out the god's gift.
             [HarmonyPatch(typeof(RuneStone), nameof(RuneStone.Interact))]
             [HarmonyPostfix]
             private static void AfterRead(RuneStone __instance, Humanoid character, bool hold)
             {
-                if (_changedChoice) { _changedChoice = false; return; }
+                if (_handled) { _handled = false; return; }
                 if (hold || character == null || character != Player.m_localPlayer) return;
                 if (!SkillRewards.Value || !Eligible(__instance)) return;
                 try { Rewards.Read(__instance, (Player)character); }
