@@ -114,6 +114,28 @@ shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives
 
 Config sections `[Runestones]` and `[Runestones.Skills]`.
 
+### Creature factions
+Creatures keep to their own kind instead of following the game's fixed factions.
+- **Each kind keeps to its own** (`KindsKeepToOwn`): wolves stay with wolves, greydwarfs with greydwarfs, and
+  they leave other kinds alone unless one hits them. Then they fight back for 30 seconds (`FightBackSeconds`).
+- **Families** (`Families`): variants count as one kind, so elites, shamans and archers stand with their own
+  (Greydwarf_Elite and Greydwarf_Shaman are greydwarfs, GoblinBrute is a goblin). Any creature not in the list
+  belongs to its spawn name up to the first `_` (Wolf_cub is a wolf).
+- **Stray hits start fights** (`StrayHits`, `GrudgeRange`): a greydwarf swinging at you can hit a boar in the
+  way. Then every boar within 30 m goes after the greydwarfs, and the greydwarfs fight back.
+- **Hate everyone** (`HateEveryone`): trolls, bears (Bjorn, Unbjorn), bats and deathsquitos attack every other
+  creature.
+- **Your own factions:** `BepInEx/config/TheGodsForgotten.Factions.txt` (made with switched-off examples the
+  first time) lets you make factions, put creatures in them by spawn name, and set who they count as
+  friends, enemies or neutral, plus which game faction they act like. Works for creatures from other mods,
+  such as Monstrum, too.
+- Players, tamed animals, packs, angry Dverger and bosses follow the game's normal rules.
+- Console: `tgf_factions` (creatures near you, their spawn names and factions), `tgf_factions reload` (re-read
+  the factions file), `tgf_factions list` (the factions in use).
+- In multiplayer, every player should have the same settings and factions file.
+
+Config section `[Factions]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
