@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.15.0
+- New feature: quality tiers (`[QualityTiers]`). Crafted weapons, bows, shields and armour roll a random tier:
+  Cursed, Forsaken, Common, Blessed, Hallowed, God-touched or God-forged. The tier changes damage (and chopping
+  and mining speed), armour, block, parry, durability, stamina per attack and weight. It shows in colour in front
+  of the item's name and in the tooltip. Upgrading keeps the tier. Every tier's name, chance, stats and colour
+  can be changed in the config.
+
 ## 0.13.0
 - Runestones: lore stones no longer show the game's lore text. Reading one just gives its god's gift
   (`HideLore`), and once the gift is yours the stone can't be read again (`ReadOnce`).
