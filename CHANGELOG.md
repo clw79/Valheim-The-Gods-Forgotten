@@ -7,6 +7,11 @@
   of the item's name and in the tooltip. Upgrading keeps the tier. Every tier's name, chance, stats and colour
   can be changed in the config.
 
+## 0.14.0
+- New feature: leftover crops at abandoned farms (`[LeftoverCrops]`). Each place with tilled soil has a small
+  chance (`ChancePercent`, 8 %) of 1-2 ripe carrots, turnips or onions still growing there (`MinCrops`,
+  `MaxCrops`, `Crops`). One roll per farm, also for farms in worlds already explored. Console command `tgf_crops`.
+
 ## 0.13.0
 - Runestones: lore stones no longer show the game's lore text. Reading one just gives its god's gift
   (`HideLore`), and once the gift is yours the stone can't be read again (`ReadOnce`).
