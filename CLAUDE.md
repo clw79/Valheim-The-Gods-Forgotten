@@ -44,9 +44,10 @@ Read [COLLABORATION.md](COLLABORATION.md) at session start for task ownership, r
 - A version bump touches: `Plugin.ModVersion`, `package/manifest.json` version_number, `CHANGELOG.md`
   (new `## X.Y.Z` section), both READMEs if features changed. manifest description ≤ 250 characters.
 - One PR per version, from its own branch, based on main. Never stack PRs on other PR branches.
-  Chris merges with "Create a merge commit". Before he merges, merge main into the PR branch and,
-  if a later release has merged first, assign the remaining feature PR a new higher version,
-  checking existing and reserved versions. Update every version reference and changelog.
+  Chris merges with "Create a merge commit". Before he merges, merge main into the PR branch.
+  If version lines conflict, keep only one version, never both: normally this PR's own higher
+  version. If a later release has merged first, assign this PR a new higher version, checking
+  existing and reserved versions. Update every version reference and the changelog.
 - Thunderstore zip: `bash tools/package.sh [dll]` → `bin/TheGodsForgotten-<version>.zip` (manifest, README,
   icon, CHANGELOG, DLL at the top level). Chris uploads it at thunderstore.io (Valheim community).
 - `.github/workflows/tag-release.yml` tags vX.Y.Z and makes a GitHub release on every push to main.
