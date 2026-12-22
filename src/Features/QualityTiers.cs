@@ -22,7 +22,7 @@ namespace TheGodsForgotten
     // it a tier. Upgrading (adding a star) makes a brand new item in the game, so we copy the old item's tier
     // onto it: upgrading never re-rolls. The stat changes are in QualityTiers.Stats.cs, the names and tooltip
     // lines in QualityTiers.Tooltip.cs. The Reforging Station (a later version) will re-roll tiers.
-    [Feature(340)]
+    [Feature(350)]
     internal static partial class QualityTiers
     {
         private const string Section = "QualityTiers";
