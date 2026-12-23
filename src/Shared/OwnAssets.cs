@@ -1,54 +1,68 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using HarmonyLib;
 using SoftReferenceableAssets;
-using SoftReferenceableAssets.SceneManagement;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace TheGodsForgotten
 {
     // Lets the game "load" things this mod makes in memory, such as our own places in the world.
     //
     // The game doesn't keep its locations in memory. It keeps an ID for each one (a SoftReference) and asks one
-    // loader, SoftReferenceableAssets.Runtime.Loader, to fetch the real object from the game files when somebody
-    // comes near. Our objects aren't in the game files, so the loader would not know their IDs.
+    // loader, SoftReferenceableAssets.AssetBundleLoader, to fetch the real object from the game files when somebody
+    // comes near. That loader has a list with one entry per object: its ID, where it is in the game files, the object
+    // itself once loaded, and how many users it has. It unloads an object when nobody uses it any more.
     //
-    // We put ourselves in front of that loader: a request for one of our IDs is answered here, straight from
-    // memory, and every other request goes on to the game's own loader unchanged.
-    internal sealed class OwnAssets : IAssetLoader
+    // We add an entry of our own that is already loaded and always has one user (us). So the game finds our object
+    // right away, never looks for it in the game files and never unloads it.
+    //
+    // The loader itself has to stay in place: Jotunn and More World Locations stop working if it is swapped for
+    // another one. The list is private to the game, which is why this goes through reflection.
+    internal static class OwnAssets
     {
-        private static readonly Dictionary<AssetID, GameObject> Ours = new Dictionary<AssetID, GameObject>();
-        private static OwnAssets _installed;
+        private const BindingFlags Any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
-        private readonly IAssetLoader _game;
-
-        private OwnAssets(IAssetLoader game) { _game = game; }
-
-        // Makes the prefab loadable under its own name and returns the reference the game's lists want.
+        // Makes the object loadable under its own name and returns the reference the game's lists want.
         // Call it once the game's own file list is ready, for example from ZoneSystem.SetupLocations or later.
         internal static SoftReference<GameObject> Add(GameObject prefab)
         {
-            Install();
-            AssetID id = IdFor(prefab.name);
-            if (!Ours.ContainsKey(id) && _installed._game.IsAvailable(id))
-                throw new Exception("the ID made for " + prefab.name + " is already used by the game");
-            Ours[id] = prefab;
-            return new SoftReference<GameObject>(id);
+            object loader = Property(typeof(Runtime), "Loader").GetValue(null, null);
+            return new SoftReference<GameObject>(AddTo(loader, prefab.name, prefab));
         }
 
-        private static void Install()
+        internal static AssetID AddTo(object loader, string name, UnityEngine.Object asset)
         {
-            // Reading the property first makes the game create its own loader if it hasn't yet.
-            MethodInfo getter = AccessTools.PropertyGetter(typeof(Runtime), "Loader");
-            FieldInfo field = AccessTools.Field(typeof(Runtime), "s_assetLoader");
-            if (getter == null || field == null) throw new Exception("the game's asset loader has changed");
-            var current = getter.Invoke(null, null) as IAssetLoader;
-            if (current == null) throw new Exception("the game's asset loader was not found");
-            if (ReferenceEquals(current, _installed)) return;
-            _installed = new OwnAssets(current);
-            field.SetValue(null, _installed);
+            AssetID id = IdFor(name);
+            FieldInfo listField = Field(loader.GetType(), "m_assetLoaders");
+            var list = listField.GetValue(loader) as Array;
+            var places = Field(loader.GetType(), "m_assetIDToLoaderIndex").GetValue(loader) as Dictionary<AssetID, int>;
+            var files = Field(loader.GetType(), "m_bundleNameToLoaderIndex").GetValue(loader) as Dictionary<string, int>;
+            if (list == null || places == null || files == null || files.Count == 0) throw new Exception("the game's file list isn't ready");
+
+            string path = "TheGodsForgotten/" + name + ".prefab";
+            Type entryType = list.GetType().GetElementType();
+            int at;
+            if (places.TryGetValue(id, out at))
+            {
+                // Already added earlier in this session. Anything else under our ID would be a clash.
+                if ((string)Field(entryType, "m_assetPathInBundle").GetValue(list.GetValue(at)) == path) return id;
+                throw new Exception("the ID made for " + name + " is already in use");
+            }
+
+            // An entry has to name one of the game's files, but that is only used for loading and unloading, which
+            // never happens for ours. So any file will do.
+            string anyFile = null;
+            foreach (string f in files.Keys) { anyFile = f; break; }
+            object entry = Activator.CreateInstance(entryType, id, new AssetLocation(anyFile, path));
+            Field(entryType, "m_asset").SetValue(entry, asset);
+            Field(entryType, "m_referenceCounter").SetValue(entry, new ReferenceCounter(1));
+
+            Array longer = Array.CreateInstance(entryType, list.Length + 1);
+            Array.Copy(list, longer, list.Length);
+            longer.SetValue(entry, list.Length);
+            listField.SetValue(loader, longer);
+            places.Add(id, list.Length);
+            return id;
         }
 
         // The same name always gives the same ID, on every PC.
@@ -61,53 +75,18 @@ namespace TheGodsForgotten
             }
         }
 
-        private static bool Mine(AssetID id) { return Ours.ContainsKey(id); }
-
-        // ---------------------------------------------------------------- answered here for our own objects
-
-        // Ours are always in memory, so there is nothing to count, wait for or unload.
-        public void IncrementReferenceCounter(AssetID id) { if (!Mine(id)) _game.IncrementReferenceCounter(id); }
-        public LoadResult Load(AssetID id) { return Mine(id) ? LoadResult.Succeeded : _game.Load(id); }
-        public void LoadAsync(AssetID id) { if (!Mine(id)) _game.LoadAsync(id); }
-        public void WaitForLoadToComplete(AssetID id) { if (!Mine(id)) _game.WaitForLoadToComplete(id); }
-        public void Release(AssetID id) { if (!Mine(id)) _game.Release(id); }
-        public bool IsAvailable(AssetID id) { return Mine(id) || _game.IsAvailable(id); }
-        public bool IsLoading(AssetID id) { return !Mine(id) && _game.IsLoading(id); }
-        public bool IsLoaded(AssetID id) { return Mine(id) || _game.IsLoaded(id); }
-
-        public void CallbackWhenLoaded(AssetID id, LoadedHandler callback)
+        private static FieldInfo Field(Type type, string name)
         {
-            if (!Mine(id)) _game.CallbackWhenLoaded(id, callback);
-            else if (callback != null) callback(id, LoadResult.Succeeded);
+            FieldInfo f = type.GetField(name, Any);
+            if (f == null) throw new Exception("the game's loader has changed: " + type.Name + "." + name + " is gone");
+            return f;
         }
 
-        public T Get<T>(AssetID id) where T : Object
+        private static PropertyInfo Property(Type type, string name)
         {
-            GameObject prefab;
-            return Ours.TryGetValue(id, out prefab) ? prefab as T : _game.Get<T>(id);
+            PropertyInfo p = type.GetProperty(name, Any);
+            if (p == null) throw new Exception("the game's loader has changed: " + type.Name + "." + name + " is gone");
+            return p;
         }
-
-        public string GetName(AssetID id)
-        {
-            GameObject prefab;
-            return Ours.TryGetValue(id, out prefab) ? prefab.name : _game.GetName(id);
-        }
-
-        public string GetPath(AssetID id)
-        {
-            GameObject prefab;
-            return Ours.TryGetValue(id, out prefab) ? "TheGodsForgotten/" + prefab.name + ".prefab" : _game.GetPath(id);
-        }
-
-        // ---------------------------------------------------------------- only ever about the game's own files
-
-        public LoadResult SwapLoad(AssetID load, AssetID unload) { return _game.SwapLoad(load, unload); }
-        public LoadResult SwapLoad(AssetID load, AssetID[] unload) { return _game.SwapLoad(load, unload); }
-        public LoadResult SwapLoad(AssetID[] load, AssetID[] unload) { return _game.SwapLoad(load, unload); }
-        public void LoadScene(AssetID id, LoadSceneMode mode) { _game.LoadScene(id, mode); }
-        public void LoadScene(string name, LoadSceneMode mode) { _game.LoadScene(name, mode); }
-        public ILoadSceneAsyncOperation LoadSceneAsync(AssetID id, LoadSceneMode mode) { return _game.LoadSceneAsync(id, mode); }
-        public ILoadSceneAsyncOperation LoadSceneAsync(string name, LoadSceneMode mode) { return _game.LoadSceneAsync(name, mode); }
-        public Dictionary<string, AssetID> GetAllAssetPathsMappedToAssetID() { return _game.GetAllAssetPathsMappedToAssetID(); }
     }
 }
