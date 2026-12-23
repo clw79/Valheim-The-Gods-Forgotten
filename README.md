@@ -176,6 +176,10 @@ and whether it had its roll), `tgf_crops grow` (grow crops there now, needs devc
 
 Config section `[LeftoverCrops]`.
 
+### Hide the "cheated" note
+Items made while devcommands or no-cost crafting was on show a grey "made with cheats" line in their tooltip.
+This hides that line. The game still remembers the item was cheated for achievements. Config section `[CheatedNote]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

@@ -6,6 +6,7 @@
   and mining speed), armour, block, parry, durability, stamina per attack and weight. It shows in colour in front
   of the item's name and in the tooltip. Upgrading keeps the tier. Every tier's name, chance, stats and colour
   can be changed in the config.
+- New feature: hide the grey "made with cheats" line on item tooltips (`[CheatedNote]`).
 
 ## 0.14.0
 - New feature: leftover crops at abandoned farms (`[LeftoverCrops]`). Each place with tilled soil has a small
