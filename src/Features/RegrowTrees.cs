@@ -270,12 +270,17 @@ namespace TheGodsForgotten
         {
             private static bool Prefix(Plant __instance, ZNetView ___m_nview, Plant.Status ___m_status, ref GameObject __result)
             {
-                if (!Enabled.Value || ___m_status != Plant.Status.Healthy) return true;
+                if (!Enabled.Value) return true;
                 string name = NotedTree(___m_nview);
-                GameObject prefab = name != null ? ZNetScene.instance.GetPrefab(name) : null;
-                if (prefab == null) return true;
+                if (name == null) return true;
 
+                // Blocked: just wait. The game itself would destroy a sapling that has no room.
                 __result = null;
+                if (___m_status != Plant.Status.Healthy) return false;
+
+                GameObject prefab = ZNetScene.instance.GetPrefab(name);
+                if (prefab == null) return true;   // a tree from a mod that is gone
+
                 Vector3 pos = __instance.transform.position;
                 if (PlayerInTheWay(pos)) return false;   // tried again in 10 seconds
 
