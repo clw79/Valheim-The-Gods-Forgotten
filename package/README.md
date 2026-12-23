@@ -176,6 +176,10 @@ and whether it had its roll), `tgf_crops grow` (grow crops there now, needs devc
 
 Config section `[LeftoverCrops]`.
 
+### Hide the "cheated" note
+Items made while devcommands or no-cost crafting was on show a grey "made with cheats" line in their tooltip.
+This hides that line. The game still remembers the item was cheated for achievements. Config section `[CheatedNote]`.
+
 ### Shipwreck treasure
 Shipwrecks are rare, so their chests are now worth finding. Every unopened shipwreck chest holds 150 to 300
 coins (`CoinsMin`, `CoinsMax`) plus 3 to 5 treasures (`PicksMin`, `PicksMax`), and the treasure list grows as
@@ -186,9 +190,6 @@ black metal and linen thread after Yagluth. Every list is one config line (`Star
 Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
-### Hide the "cheated" note
-Items made while devcommands or no-cost crafting was on show a grey "made with cheats" line in their tooltip.
-This hides that line. The game still remembers the item was cheated for achievements. Config section `[CheatedNote]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into

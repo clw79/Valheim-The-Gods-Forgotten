@@ -7,6 +7,7 @@
   iron nails, chain and iron (`ElderItems`); after Moder silver, serpent scales, chitin and a rare serpent trophy
   (`ModerItems`); after Yagluth black metal and linen thread (`YagluthItems`). Lists are written
   `Prefab:min-max:weight`. The chest grows if the loot needs more room. Opened chests keep their old loot.
+
 ## 0.15.0
 - New feature: quality tiers (`[QualityTiers]`). Crafted weapons, bows, shields and armour roll a random tier:
   Cursed, Forsaken, Common, Blessed, Hallowed, God-touched or God-forged. The tier changes damage (and chopping

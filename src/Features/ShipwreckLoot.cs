@@ -27,7 +27,7 @@ namespace TheGodsForgotten
     //    load, before the chest's inventory is made, so the loot also fits when the chest is loaded again later.
     //  - Bosses beaten are the world's global keys (defeated_gdking for The Elder, defeated_dragon for Moder,
     //    defeated_goblinking for Yagluth). They are shared by everyone on a server.
-    [Feature(350)]
+    [Feature(370)]
     internal static class ShipwreckLoot
     {
         private const string Section = "ShipwreckLoot";
