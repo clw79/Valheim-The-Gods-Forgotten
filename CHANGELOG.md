@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.18.0
+Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
+- **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
+- **NoRoofStations**: crafting stations, fermenters and smelters work without a roof. Fires are still needed.
+- **DeepDigging**: dig down to 32 m instead of 8 m. In multiplayer, everyone needs the mod to see deep holes.
+- **AreaRepair**: one hammer repair fixes every damaged piece within 10 m.
+- **StationRepair**: opening a crafting station repairs everything it can repair.
+- **FreeToolStamina**: building, repairing, hoeing and planting cost no stamina.
+- **FreeSneak**: sneaking costs no stamina when nothing hostile is within 30 m.
+- **FloatingItems**: dropped items float, except stone and metal ones. Unlike in Realms Reforged, names are matched
+  by whole words, so chitin, surtling cores and leather scraps float too, and fish are left alone.
+- **EternalFlames**: fires and torches you build never run out of fuel.
+
 ## 0.17.2
 - Fixed: switching `[QualityTiers]` off while playing now also turns off what the tiers do to damage, armour,
   durability, stamina and weight. Items keep their tier for when it's switched back on.

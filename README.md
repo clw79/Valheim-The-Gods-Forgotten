@@ -204,6 +204,29 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### Building and repairing
+- **Build anywhere** (`[BuildAnywhere]`): build in dungeons, caves and crypts (`AllowInDungeons`), and in the no-build
+  zones around villages, traders and dungeon entrances (`AllowInNoBuildZones`).
+- **Stations without a roof** (`[NoRoofStations]`): crafting stations, fermenters and smelters work out in the open.
+  Stations that need a fire still need one. `IgnoreExtensionSpacing` (off) also lets station upgrades stand close together.
+- **Deep digging** (`[DeepDigging]`): dig down to 32 m below the original ground instead of 8 m (`MaxDigDepth`), and
+  choose how high ground can be raised (`MaxRaiseHeight`, 8 m as normal). In multiplayer, every player needs the mod to
+  see deep holes.
+- **Area repair** (`[AreaRepair]`): one hammer repair fixes every damaged piece within 10 m (`Radius`). Wards and the
+  needed crafting station still count (`RequireStation`), and the hammer wears once per swing (`DurabilityPerPiece`).
+- **Station repair** (`[StationRepair]`): opening a crafting station repairs everything it can repair, worn or in your
+  bags (`OnlyEquipped`), with the normal Crafting skill gain.
+- **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
+  to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
+
+### Stamina and floating items
+- **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
+  own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
+- **Free sneaking** (`[FreeSneak]`): sneaking costs no stamina when nothing hostile is within 30 m (`Radius`). Wild
+  animals count too, so stalking prey still costs stamina (`AnimalsCount`).
+- **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
+  them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
