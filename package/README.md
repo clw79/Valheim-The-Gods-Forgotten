@@ -166,6 +166,18 @@ Config section `[QualityTiers]` (`Weapons`, `Bows`, `Shields`, `Armour`, `CraftM
 section per tier, such as `[QualityTiers.Blessed]`, with `Name`, `Chance`, `Power`, `Durability`, `Stamina`,
 `Weight` and `Colour`.
 
+### Marks on item slots
+See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):
+
+- **Tier edge** (`TierEdges`): an edge in the colour of the item's quality tier. Common gear and gear with no tier
+  stay plain. `EdgeWidth` and `EdgeOpacity` set the look, and each tier's `Colour` sets the colour.
+- **Stars** (`Stars`): stars replace the level number. Level 1 has none, level 2 has one, level 3 has two. Above
+  `MaxStars` the number comes back. `StarSize` and `StarColor` set the look.
+- **Durability colours** (`DurabilityColors`): the bar is green above 75%, yellow above 50%, orange above 25% and red
+  below that. Each colour can be changed. As in the normal game, the bar shows once an item is damaged.
+
+Config section `[SlotMarks]`.
+
 ### Leftover crops at abandoned farms
 The people who lived at the abandoned farms and villages harvested their fields, but now and then something
 survived. Each abandoned farm or village (`FarmPlaces`, whose fields are bare dirt), and any other place with

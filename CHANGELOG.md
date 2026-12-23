@@ -4,6 +4,12 @@
 - Leftover crops now grow at the abandoned farms. Their fields are bare dirt, not tilled soil, so the farm check
   found nothing there. In farm places (`FarmPlaces`, default WoodFarm and WoodVillage) dirt now counts as field
   soil, and crops never grow under a roof or floor. `tgf_crops` shows what the ground is made of.
+## 0.17.0
+- New feature: marks on item slots (`[SlotMarks]`), in the inventory, in chests and on the hotbar.
+  - Items with a quality tier get an edge in the tier's colour (`TierEdges`). Common stays plain.
+  - Stars replace the level number (`Stars`): level 1 has none, level 2 has one star, and so on.
+  - The durability bar turns from green to yellow, orange and red as an item wears out (`DurabilityColors`).
+- Fixed: the knotwork bar in the crafting window covered the "Crafting" title and stuck out of the panel.
 
 ## 0.16.0
 - New feature: shipwreck treasure (`[ShipwreckLoot]`). Every unopened shipwreck chest holds 150-300 coins plus
