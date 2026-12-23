@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.1
+- Leftover crops now grow at the abandoned farms. Their fields are bare dirt, not tilled soil, so the farm check
+  found nothing there. In farm places (`FarmPlaces`, default WoodFarm and WoodVillage) dirt now counts as field
+  soil, and crops never grow under a roof or floor. `tgf_crops` shows what the ground is made of.
+
 ## 0.16.0
 - New feature: shipwreck treasure (`[ShipwreckLoot]`). Every unopened shipwreck chest holds 150-300 coins plus
   3-5 treasures (`CoinsMin`, `CoinsMax`, `PicksMin`, `PicksMax`). The treasure list grows as bosses are beaten:
