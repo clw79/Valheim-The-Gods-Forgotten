@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.22.0
+The window look is finished (`[InGameColors]`).
+- **Tooltips** (`Tooltips`): pointing at an item, skill or button shows a steel frame over dark stone, with blue
+  instead of orange and yellow text. Quality tier names keep their colours. `TooltipFrameScale` and `TooltipPadding`
+  set the size of the frame and the room around the text.
+- **Title wings** (`TitleWings`, `TitleWingSize`): red wings on both sides of window titles: your name, Crafting,
+  chests, skills, trophies and Settings. They replace the game's thin copper lines.
+- **Tab icons** (`TabIcons`, `TabIconColor`): the raven, valknut, shield, trophy and swords are carved steel, and turn
+  blue when you point at them.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
