@@ -253,10 +253,16 @@ namespace TheGodsForgotten
                 AddSectionOutline(panel, "TheGodsForgotten_SectionCraft", req);
 
             // A divider under the window's title (the crafting station's name, e.g. "CRAFTING"): an accent
-            // line fading out at both ends, with a small diamond in the middle.
+            // line fading out at both ends, with a small diamond in the middle. The title's text box is far wider
+            // than the word in it, so the size comes from the panel: about half its width, which also keeps the
+            // Ornate knot small enough to fit between the title and the Craft tab.
             Rect title;
             if (gui.m_craftingStationName != null && BoundsIn(panel, out title, 0f, gui.m_craftingStationName))
-                AddTitleDivider(panel, title.center.x, title.yMin - 4f, Mathf.Max(220f, title.width * 2.2f));
+            {
+                float width = Mathf.Min(panel.rect.width * 0.52f, title.width * 0.9f);
+                float drop = IsOrnate ? width * 37f / 463f / 2f - 2f : 4f;   // Ornate: the knot's top just under the title
+                AddTitleDivider(panel, title.center.x, title.yMin - drop, width);
+            }
         }
 
         // The recipe list's visible area: the first parent with a scroll mask (the list itself is taller).
