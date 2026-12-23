@@ -1,9 +1,16 @@
 # Changelog
 
+## 0.17.2
+- Fixed: switching `[QualityTiers]` off while playing now also turns off what the tiers do to damage, armour,
+  durability, stamina and weight. Items keep their tier for when it's switched back on.
+- Fixed: on the hotbar, an item with more stars than `MaxStars` showed no level at all. It now shows its number.
+- Fixed: a leftover crop could still end up just under the edge of a roof or floor.
+
 ## 0.17.1
 - Leftover crops now grow at the abandoned farms. Their fields are bare dirt, not tilled soil, so the farm check
   found nothing there. In farm places (`FarmPlaces`, default WoodFarm and WoodVillage) dirt now counts as field
   soil, and crops never grow under a roof or floor. `tgf_crops` shows what the ground is made of.
+
 ## 0.17.0
 - New feature: marks on item slots (`[SlotMarks]`), in the inventory, in chests and on the hotbar.
   - Items with a quality tier get an edge in the tier's colour (`TierEdges`). Common stays plain.

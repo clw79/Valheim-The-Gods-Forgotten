@@ -21,6 +21,13 @@ namespace TheGodsForgotten
     //    moment this block is worked out and put it back straight after.
     internal static partial class QualityTiers
     {
+        // The tier whose changes count right now: none while the feature is switched off, also when that happens
+        // in the middle of a game. TierOf itself ignores the switch, so upgrading an item still keeps its tier.
+        private static Tier ActiveTier(ItemDrop.ItemData item)
+        {
+            return Enabled.Value ? TierOf(item) : null;
+        }
+
         [HarmonyPatch]
         private static class StatPatches
         {
@@ -34,7 +41,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Damage(ItemDrop.ItemData __instance, ref HitData.DamageTypes __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result.Modify(t.PowerMul);
             }
 
@@ -42,7 +49,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Armor(ItemDrop.ItemData __instance, ref float __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result *= t.PowerMul;
             }
 
@@ -50,7 +57,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Block(ItemDrop.ItemData __instance, ref float __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result *= t.PowerMul;
             }
 
@@ -58,7 +65,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Durability(ItemDrop.ItemData __instance, ref float __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result *= t.DurabilityMul;
             }
 
@@ -66,7 +73,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Weight(ItemDrop.ItemData __instance, ref float __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result *= t.WeightMul;
             }
 
@@ -74,7 +81,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void WeightOne(ItemDrop.ItemData __instance, ref float __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result *= t.WeightMul;
             }
 
@@ -82,7 +89,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void DrawStamina(ItemDrop.ItemData __instance, ref float __result)
             {
-                Tier t = TierOf(__instance);
+                Tier t = ActiveTier(__instance);
                 if (t != null) __result *= t.StaminaMul;
             }
 
@@ -91,7 +98,7 @@ namespace TheGodsForgotten
             private static void AttackStamina(Attack __instance, ref float __result)
             {
                 if (__result <= 0f) return;
-                Tier t = TierOf(AttackWeapon(__instance));
+                Tier t = ActiveTier(AttackWeapon(__instance));
                 if (t != null) __result *= t.StaminaMul;
             }
 
@@ -102,7 +109,7 @@ namespace TheGodsForgotten
             {
                 __state = null;
                 ItemDrop.ItemData blocker = CurrentBlocker.Invoke(__instance, null) as ItemDrop.ItemData;
-                Tier t = TierOf(blocker);
+                Tier t = ActiveTier(blocker);
                 if (t == null || t.PowerMul == 1f || blocker.m_shared.m_timedBlockBonus <= 1f) return;
                 _savedParry = blocker.m_shared.m_timedBlockBonus;
                 // Never let a bad tier drop the parry multiplier to 1 or lower: the game would then treat the

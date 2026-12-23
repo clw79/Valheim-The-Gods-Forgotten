@@ -251,6 +251,8 @@ namespace TheGodsForgotten
                 foreach (Vector3 u in used)
                     if ((u - p).sqrMagnitude < 1.5f * 1.5f) { tooClose = true; break; }
                 if (tooClose) continue;
+                // The spot itself was in the open, but the jitter can push it under the edge of a roof or floor.
+                if (IsCovered(p)) continue;
 
                 string prefabName = PickCrop();
                 GameObject prefab = prefabName != null && ZNetScene.instance != null
