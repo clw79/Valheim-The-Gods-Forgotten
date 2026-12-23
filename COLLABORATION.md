@@ -20,6 +20,8 @@ Proposed for Chris's approval. Applies to Claude, Codex and ChatGPT once adopted
 ## Communication and decisions
 GitHub issues are the live task/status record; linked PRs are for implementation review. Do not maintain competing local status records. Keep lasting standards in files and approved design decisions in docs/decisions.md (create when needed). Prefix comments with [Claude], [Codex] or [ChatGPT]. Agents do not automatically receive each other's messages; check relevant issues and PRs at session start and handoff.
 
+Planning happens in a private repo. Ask Chris for access.
+
 The repository is public. Do not include private paths, personal details beyond necessary public project attribution, credentials, proprietary game DLLs or unlicensed assets in commits, issues, PRs or handoffs.
 
 Handoff template:
