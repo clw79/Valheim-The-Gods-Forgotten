@@ -212,12 +212,15 @@ namespace TheGodsForgotten
         private static void AddToHammer()
         {
             ObjectDB db = ObjectDB.instance;
-            if (_prefab == null || !Usable || db == null || db.m_items == null || db.m_items.Count == 0) return;
+            if (_prefab == null || db == null || db.m_items == null || db.m_items.Count == 0) return;
+            // Also when the feature is off: taking down a station gives back what's in this list, and without this
+            // it would be the workbench's.
+            _prefab.GetComponent<Piece>().m_resources = ParseCost(db, BuildCost.Value);
+            if (!Usable) return;
             GameObject hammer = db.GetItemPrefab("Hammer");
             ItemDrop drop = hammer != null ? hammer.GetComponent<ItemDrop>() : null;
             PieceTable table = drop != null ? drop.m_itemData.m_shared.m_buildPieces : null;
             if (table == null) return;
-            _prefab.GetComponent<Piece>().m_resources = ParseCost(db, BuildCost.Value);
             if (!table.m_pieces.Contains(_prefab)) table.m_pieces.Add(_prefab);
         }
 

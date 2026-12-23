@@ -570,6 +570,12 @@ namespace TheGodsForgotten
                 return false;
             }
 
+            // Closing the window stops a running reforge right away. IsVisible stays true for a moment after closing,
+            // so without this a reforge that was nearly done could still finish and take the materials.
+            [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Hide))]
+            [HarmonyPostfix]
+            private static void Closed() { _doneAt = -1f; }
+
             // The game's own Craft button is hidden behind our window; a controller could still press it.
             [HarmonyPatch(typeof(InventoryGui), "OnCraftPressed")]
             [HarmonyPrefix]
