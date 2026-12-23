@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -58,7 +59,7 @@ namespace TheGodsForgotten
             StarSize = config.Bind(Section, "StarSize", 12f, new ConfigDescription(
                 "How big each star is.", new AcceptableValueRange<float>(6f, 24f)));
             MaxStars = config.Bind(Section, "MaxStars", 4, new ConfigDescription(
-                "Items with more stars than this show the game's level number instead, so the slot doesn't fill up.",
+                "Items with more stars than this show their level number instead, so the slot doesn't fill up.",
                 new AcceptableValueRange<int>(1, 8)));
             StarColor = config.Bind(Section, "StarColor", new Color(1f, 0.82f, 0.25f, 1f), "Colour of the stars.");
             DurabilityColors = config.Bind(Section, "DurabilityColors", true,
@@ -81,6 +82,8 @@ namespace TheGodsForgotten
             internal readonly List<Image> StarImages = new List<Image>();
             internal GuiBar Bar;
             internal Image BarImage;
+            internal TMP_Text Number;       // our own level number, only on the hotbar (see ShowNumber)
+            internal int NumberLevel;
         }
 
         // Sets one slot's marks for the item in it (null = empty slot).
@@ -127,6 +130,7 @@ namespace TheGodsForgotten
             }
             // The number is made see-through rather than switched off: the game switches it on every frame.
             if (number != null) number.canvasRenderer.SetAlpha(useStars ? 0f : 1f);
+            else ShowNumber(m, slot.transform, useStars ? 0 : level);
 
             // Durability bar. A broken item keeps the game's red blinking.
             if (bar == null) return;
@@ -138,6 +142,31 @@ namespace TheGodsForgotten
             if (m.BarImage == null || item == null || !item.m_shared.m_useDurability) return;
             m.BarImage.canvasRenderer.SetColor(
                 DurabilityColors.Value && item.m_durability > 0f ? BarColour(item.GetDurabilityPercentage()) : Color.white);
+        }
+
+        // The game shows no level number on the hotbar, so an item with too many stars needs one from us. It is a
+        // copy of the slot's key number ("binding", top left) so the lettering matches, moved to the top right.
+        private static void ShowNumber(Marks m, Transform slot, int level)
+        {
+            if (level == m.NumberLevel) return;
+            m.NumberLevel = level;
+            if (m.Number == null)
+            {
+                Transform key = slot.Find("binding");
+                if (level == 0 || key == null) return;
+                GameObject go = UnityEngine.Object.Instantiate(key.gameObject, slot);
+                go.name = Prefix + "Number";
+                m.Number = go.GetComponent<TMP_Text>();
+                if (m.Number == null) return;
+                m.Number.alignment = TextAlignmentOptions.TopRight;
+                m.Number.raycastTarget = false;
+                RectTransform rt = m.Number.rectTransform;
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
+                rt.anchoredPosition = new Vector2(-4f, -2f);
+                rt.sizeDelta = new Vector2(30f, 24f);
+            }
+            m.Number.enabled = level > 0;
+            if (level > 0) m.Number.text = level.ToString();
         }
 
         private static Color BarColour(float share)
