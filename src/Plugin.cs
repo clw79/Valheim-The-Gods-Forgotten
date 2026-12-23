@@ -17,7 +17,6 @@ namespace TheGodsForgotten
         public const string ModGuid = "clw79.TheGodsForgotten";
         public const string ModName = "The Gods Forgotten";
         public const string ModVersion = "0.16.0";   // keep in step with package/manifest.json
-        public const string ModVersion = "0.15.0";   // keep in step with package/manifest.json
 
         internal static ManualLogSource Log;
         internal static Harmony Harmony;
