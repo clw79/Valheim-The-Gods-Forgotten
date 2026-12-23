@@ -15,11 +15,14 @@ namespace TheGodsForgotten
     //
     // How the game does it: a place in the world (a "location", like the farm WoodFarm1) is saved as a small
     // LocationProxy object. When you come close, LocationProxy.SpawnLocation builds the place's buildings, fences
-    // and ground changes. Tilled soil is a paint on the ground (Heightmap.IsCultivated tells if a point is tilled).
+    // and ground changes. The ground carries a paint mask (Heightmap.GetPaintMask): red = dirt, green = tilled by
+    // a cultivator, blue = paved, and alpha 0 = grass cleared. The abandoned farms' fields are NOT tilled: in game
+    // (0.14.0 test) WoodFarm1 had 0 tilled spots, its fenced fields are bare dirt. So in the farm places named in
+    // FarmPlaces, dirt counts as field soil too (and grass-cleared ground if a farm has no dirt at all).
     //
     // What we do:
     //  - LocationProxy.SpawnLocation (postfix): put a small helper on the proxy. A few seconds later (once the
-    //    ground paint is on) the helper looks for tilled soil inside the place, on a 1.5 m grid.
+    //    ground paint is on) the helper looks for field soil inside the place, on a 1.5 m grid.
     //  - Only the player or server that owns the proxy does this, and it writes "rolled" into the proxy's save
     //    data, so every farm gets exactly one roll, ever, even in multiplayer. Farms in worlds you already
     //    explored get their roll the next time you visit them.
@@ -39,6 +42,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<string> Crops;
         internal static ConfigEntry<string> OnlyPlaces;
         internal static ConfigEntry<int> MinTilledSpots;
+        internal static ConfigEntry<string> FarmPlaces;
 
         private static readonly AccessTools.FieldRef<LocationProxy, GameObject> ProxyInstance =
             AccessTools.FieldRefAccess<LocationProxy, GameObject>("m_instance");
@@ -57,7 +61,7 @@ namespace TheGodsForgotten
         internal static void Init(ConfigFile config)
         {
             Enabled = config.Bind(Section, "Enabled", true,
-                "Abandoned farms (any place in the world with tilled soil) may have a few crops still growing. " +
+                "Abandoned farms (the FarmPlaces below, and any place with tilled soil) may have a few crops still growing. " +
                 "Only the world's host needs this.");
             ChancePercent = config.Bind(Section, "ChancePercent", 8f, new ConfigDescription(
                 "Chance, in %, that a farm has anything growing. Each farm rolls once, the first time it loads.",
@@ -73,10 +77,15 @@ namespace TheGodsForgotten
                 "Leave empty for every place with tilled soil. Or list parts of place names, separated by commas " +
                 "(for example: WoodFarm, WoodVillage), and only those places get crops. tgf_crops shows a place's name.");
             MinTilledSpots = config.Bind(Section, "MinTilledSpots", 4, new ConfigDescription(
-                "How many tilled spots (1.5 m apart) a place needs to count as a farm, so a stray patch of soil doesn't.",
+                "How many field spots (tilled soil, or dirt in FarmPlaces; 1.5 m apart) a place needs to count as a farm, so a stray patch of soil doesn't.",
                 new AcceptableValueRange<int>(1, 100)));
 
+            FarmPlaces = config.Bind(Section, "FarmPlaces", "WoodFarm, WoodVillage",
+                "Parts of place names that are farms. Their fields are bare dirt, not tilled soil, so in these places " +
+                "dirt counts as field soil too. Tilled soil counts in every place.");
+
             ParseConfig();
+            FarmPlaces.SettingChanged += (s, e) => ParseConfig();
             Crops.SettingChanged += (s, e) => ParseConfig();
             OnlyPlaces.SettingChanged += (s, e) => ParseConfig();
 
@@ -108,6 +117,21 @@ namespace TheGodsForgotten
             foreach (string part in OnlyPlaces.Value.Split(','))
                 if (part.Trim().Length > 0) places.Add(part.Trim());
             s_onlyPlaces = places.ToArray();
+
+            var farms = new List<string>();
+            foreach (string part in FarmPlaces.Value.Split(','))
+                if (part.Trim().Length > 0) farms.Add(part.Trim());
+            s_farmPlaces = farms.ToArray();
+        }
+
+        private static string[] s_farmPlaces;
+
+        private static bool IsFarmPlace(string name)
+        {
+            if (s_farmPlaces == null) return false;
+            foreach (string part in s_farmPlaces)
+                if (name.IndexOf(part, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
         }
 
         // The place's prefab name, like "WoodFarm1" (the built copy is called "WoodFarm1(Clone)").
@@ -126,10 +150,30 @@ namespace TheGodsForgotten
             return false;
         }
 
-        // Every tilled point inside the place, on a 1.5 m grid.
-        private static List<Vector3> FindTilledSoil(Vector3 centre, float radius)
+        // What the ground inside a place looks like, sampled on a 1.5 m grid. Points under a roof, floor or
+        // anything else solid (like inside a house) are left out, crops grow in the open.
+        private class SoilSurvey
         {
-            var found = new List<Vector3>();
+            public readonly List<Vector3> Tilled = new List<Vector3>();
+            public readonly List<Vector3> Dirt = new List<Vector3>();
+            public readonly List<Vector3> Cleared = new List<Vector3>();
+            public int Paved;
+            public int Covered;
+
+            // The spots crops may grow on in this place.
+            public List<Vector3> FieldSoil(bool farmPlace)
+            {
+                if (!farmPlace) return Tilled;
+                var all = new List<Vector3>(Tilled);
+                all.AddRange(Dirt);
+                if (all.Count == 0) all.AddRange(Cleared);
+                return all;
+            }
+        }
+
+        private static SoilSurvey SurveySoil(Vector3 centre, float radius)
+        {
+            var survey = new SoilSurvey();
             int steps = Mathf.CeilToInt(radius / GridStep);
             for (int x = -steps; x <= steps; x++)
             {
@@ -140,17 +184,39 @@ namespace TheGodsForgotten
                         continue;
                     Heightmap hm = Heightmap.FindHeightmap(p);
                     if (hm == null) continue;
+                    Color paint;
                     try
                     {
-                        if (hm.IsCultivated(p)) found.Add(p);
+                        paint = hm.GetPaintMask(p);
                     }
                     catch (Exception)
                     {
-                        // ground not built yet: treat as not tilled
+                        continue;   // ground not built yet
                     }
+                    if (paint.b > 0.5f) { survey.Paved++; continue; }
+                    bool tilled = paint.g > 0.5f;
+                    bool dirt = !tilled && paint.r > 0.5f;
+                    bool cleared = !tilled && !dirt && paint.a < 0.5f;
+                    if (!tilled && !dirt && !cleared) continue;
+                    if (IsCovered(p)) { survey.Covered++; continue; }
+                    if (tilled) survey.Tilled.Add(p);
+                    else if (dirt) survey.Dirt.Add(p);
+                    else survey.Cleared.Add(p);
                 }
             }
-            return found;
+            return survey;
+        }
+
+        // True when something solid (a floor, roof, rock) is above the ground at this point.
+        private static bool IsCovered(Vector3 p)
+        {
+            ZoneSystem zs = ZoneSystem.instance;
+            if (zs == null) return false;
+            float ground;
+            if (!zs.GetGroundHeight(p, out ground)) return false;
+            float solid;
+            if (!zs.GetSolidHeight(p, out solid)) return false;
+            return solid > ground + 0.3f;
         }
 
         private static string PickCrop()
@@ -242,8 +308,8 @@ namespace TheGodsForgotten
             Location location = instance.GetComponent<Location>();
             float radius = location != null ? location.m_exteriorRadius : 20f;
 
-            List<Vector3> soil = FindTilledSoil(instance.transform.position, radius);
-            // No tilled soil yet: either not a farm, or the ground paint isn't on yet. Try again a bit later,
+            List<Vector3> soil = SurveySoil(instance.transform.position, radius).FieldSoil(IsFarmPlace(name));
+            // No field soil yet: either not a farm, or the ground paint isn't on yet. Try again a bit later,
             // and don't save anything, so a later visit can still check.
             if (soil.Count < MinTilledSpots.Value) return false;
 
@@ -251,7 +317,7 @@ namespace TheGodsForgotten
             float roll = UnityEngine.Random.value * 100f;
             if (roll >= ChancePercent.Value)
             {
-                Plugin.Log.LogInfo("LeftoverCrops: " + name + " has " + soil.Count + " tilled spots, nothing survived.");
+                Plugin.Log.LogInfo("LeftoverCrops: " + name + " has " + soil.Count + " field spots, nothing survived.");
                 return true;
             }
             GrowCrops(soil, name);
@@ -297,11 +363,17 @@ namespace TheGodsForgotten
             if (location == null) { t.AddString("LeftoverCrops: you're not inside a place (location)."); return; }
             LocationProxy proxy = location.GetComponentInParent<LocationProxy>();
             string name = PlaceName(location.gameObject);
-            List<Vector3> soil = FindTilledSoil(location.transform.position, location.m_exteriorRadius);
+            SoilSurvey survey = SurveySoil(location.transform.position, location.m_exteriorRadius);
+            bool farm = IsFarmPlace(name);
+            List<Vector3> soil = survey.FieldSoil(farm);
 
             var sb = new StringBuilder();
             sb.Append("LeftoverCrops: ").Append(name).Append(", radius ").Append(location.m_exteriorRadius.ToString("F0"))
-              .Append(" m, tilled spots: ").Append(soil.Count);
+              .Append(" m, ").Append(farm ? "farm place" : "not a farm place")
+              .Append(", field spots: ").Append(soil.Count).Append(" (need ").Append(MinTilledSpots.Value).Append(")")
+              .Append("\n  Ground: tilled ").Append(survey.Tilled.Count).Append(", dirt ").Append(survey.Dirt.Count)
+              .Append(", grass cleared ").Append(survey.Cleared.Count).Append(", paved ").Append(survey.Paved)
+              .Append(", under a roof ").Append(survey.Covered);
             if (!PlaceAllowed(name)) sb.Append(" (not in OnlyPlaces)");
             ZNetView nview = proxy != null ? ProxyView(proxy) : null;
             if (nview != null && nview.IsValid())
@@ -310,7 +382,7 @@ namespace TheGodsForgotten
             if (args.Length > 1 && args[1].Equals("grow", StringComparison.OrdinalIgnoreCase))
             {
                 if (!global::Console.m_cheat) { t.AddString("tgf_crops grow needs devcommands."); return; }
-                if (soil.Count == 0) sb.Append("\n  No tilled soil here to grow on.");
+                if (soil.Count == 0) sb.Append("\n  No field soil here to grow on.");
                 else sb.Append("\n  Grew ").Append(GrowCrops(soil, name)).Append(" crop(s).");
             }
             t.AddString(sb.ToString());

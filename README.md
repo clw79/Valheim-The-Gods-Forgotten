@@ -180,11 +180,12 @@ Config section `[SlotMarks]`.
 
 ### Leftover crops at abandoned farms
 The people who lived at the abandoned farms and villages harvested their fields, but now and then something
-survived. Each place with tilled soil has a small chance (`ChancePercent`, default 8 %) of 1 to 2 ripe
+survived. Each abandoned farm or village (`FarmPlaces`, whose fields are bare dirt), and any other place with
+tilled soil, has a small chance (`ChancePercent`, default 8 %) of 1 to 2 ripe
 carrots, turnips or onions still growing on its soil (`MinCrops`, `MaxCrops`, `Crops`, any pickable works).
 Each farm rolls once, the first time it loads, also in worlds you already explored. A picked crop is gone.
-`OnlyPlaces` limits it to some places by name. Console: `tgf_crops` (the place you stand in, its tilled soil
-and whether it had its roll), `tgf_crops grow` (grow crops there now, needs devcommands).
+`OnlyPlaces` limits it to some places by name. Console: `tgf_crops` (the place you stand in, its ground
+(tilled, dirt, cleared, paved) and whether it had its roll), `tgf_crops grow` (grow crops there now, needs devcommands).
 
 Config section `[LeftoverCrops]`.
 
