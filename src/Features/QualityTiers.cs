@@ -39,6 +39,8 @@ namespace TheGodsForgotten
             public ConfigEntry<float> Stamina;     // % stamina per attack (and bow draw)
             public ConfigEntry<float> Weight;      // % weight
             public ConfigEntry<string> Colour;     // tier name colour, hex like FF8A3D
+            public string ParsedFrom;              // the Colour text that Parsed was made from
+            public Color Parsed;
 
             public float PowerMul { get { return 1f + Power.Value / 100f; } }
             public float DurabilityMul { get { return Mathf.Max(0.05f, 1f + Durability.Value / 100f); } }
@@ -106,7 +108,7 @@ namespace TheGodsForgotten
                     "% more (or less) stamina used per attack and while drawing a bow.", new AcceptableValueRange<float>(-100f, 500f))),
                 Weight = config.Bind(s, "Weight", weight, new ConfigDescription(
                     "% more (or less) weight.", new AcceptableValueRange<float>(-100f, 500f))),
-                Colour = config.Bind(s, "Colour", colour, "Colour of the tier's name, as hex (RRGGBB)."),
+                Colour = config.Bind(s, "Colour", colour, "Colour of the tier's name and slot edge, as hex (RRGGBB)."),
             };
             Tiers.Add(t);
             ById[id] = t;
@@ -177,6 +179,25 @@ namespace TheGodsForgotten
             string hex = (t.Colour.Value ?? "").Trim().TrimStart('#');
             if (hex.Length != 6 && hex.Length != 8) hex = "C8C8C8";
             return "<color=#" + hex + ">" + t.Name.Value + "</color>";
+        }
+
+        // For the coloured slot edge ([SlotMarks]): the item's tier colour. False when the slot should stay plain
+        // (no tier, or Common).
+        internal static bool EdgeColour(ItemDrop.ItemData item, out Color colour)
+        {
+            colour = Color.clear;
+            if (!Enabled.Value) return false;
+            Tier t = TierOf(item);
+            if (t == null || t.Id == "Common") return false;
+            // Turn the config's text into a colour only when the text changes: slots ask every frame.
+            if (!ReferenceEquals(t.ParsedFrom, t.Colour.Value))
+            {
+                t.ParsedFrom = t.Colour.Value;
+                if (!ColorUtility.TryParseHtmlString("#" + (t.ParsedFrom ?? "").Trim().TrimStart('#'), out t.Parsed))
+                    t.Parsed = new Color(0.78f, 0.78f, 0.78f, 1f);
+            }
+            colour = t.Parsed;
+            return true;
         }
 
         // ---------------------------------------------------------------- rolling when you craft
