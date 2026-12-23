@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0
+- New feature: shipwreck treasure (`[ShipwreckLoot]`). Every unopened shipwreck chest holds 150-300 coins plus
+  3-5 treasures (`CoinsMin`, `CoinsMax`, `PicksMin`, `PicksMax`). The treasure list grows as bosses are beaten:
+  from the start amber, amber pearls, rubies, a silver necklace and bronze nails (`StartItems`); after The Elder
+  iron nails, chain and iron (`ElderItems`); after Moder silver, serpent scales, chitin and a rare serpent trophy
+  (`ModerItems`); after Yagluth black metal and linen thread (`YagluthItems`). Lists are written
+  `Prefab:min-max:weight`. The chest grows if the loot needs more room. Opened chests keep their old loot.
+
 ## 0.14.0
 - New feature: leftover crops at abandoned farms (`[LeftoverCrops]`). Each place with tilled soil has a small
   chance (`ChancePercent`, 8 %) of 1-2 ripe carrots, turnips or onions still growing there (`MinCrops`,
