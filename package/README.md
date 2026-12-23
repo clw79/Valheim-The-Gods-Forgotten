@@ -144,15 +144,65 @@ The world setting that resets all skills on death still works as set.
 
 Config section `[SkillDrain]`.
 
+### Quality tiers
+Every weapon, bow, shield and armour piece you craft comes out with a random quality tier. Bad rolls happen:
+
+| Tier | Damage / armour / block / parry | Durability | Stamina per attack | Weight | Chance |
+|---|---|---|---|---|---|
+| Cursed | -15% | -25% | +15% | +10% | 10% |
+| Forsaken | -7% | -10% | +7% | +5% | 15% |
+| Common | 0 | 0 | 0 | 0 | 35% |
+| Blessed | +5% | +10% | -5% | -3% | 20% |
+| Hallowed | +10% | +20% | -10% | -6% | 12% |
+| God-touched | +15% | +30% | -15% | -10% | 6% |
+| God-forged | +20% | +40% | -20% | -15% | 2% |
+
+On axes and pickaxes, more damage also means faster chopping and mining. The tier shows in colour in front of
+the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier. Gear you
+already own or find as loot has no tier and works as normal (Common). The tier is saved on the item, so it
+stays when you store, drop or trade it.
+
+Config section `[QualityTiers]` (`Weapons`, `Bows`, `Shields`, `Armour`, `CraftMessage`, `ShowCommon`), plus one
+section per tier, such as `[QualityTiers.Blessed]`, with `Name`, `Chance`, `Power`, `Durability`, `Stamina`,
+`Weight` and `Colour`.
+
+### Marks on item slots
+See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):
+
+- **Tier edge** (`TierEdges`): an edge in the colour of the item's quality tier. Common gear and gear with no tier
+  stay plain. `EdgeWidth` and `EdgeOpacity` set the look, and each tier's `Colour` sets the colour.
+- **Stars** (`Stars`): stars replace the level number. Level 1 has none, level 2 has one, level 3 has two. Above
+  `MaxStars` the number comes back. `StarSize` and `StarColor` set the look.
+- **Durability colours** (`DurabilityColors`): the bar is green above 75%, yellow above 50%, orange above 25% and red
+  below that. Each colour can be changed. As in the normal game, the bar shows once an item is damaged.
+
+Config section `[SlotMarks]`.
+
 ### Leftover crops at abandoned farms
 The people who lived at the abandoned farms and villages harvested their fields, but now and then something
-survived. Each place with tilled soil has a small chance (`ChancePercent`, default 8 %) of 1 to 2 ripe
+survived. Each abandoned farm or village (`FarmPlaces`, whose fields are bare dirt), and any other place with
+tilled soil, has a small chance (`ChancePercent`, default 8 %) of 1 to 2 ripe
 carrots, turnips or onions still growing on its soil (`MinCrops`, `MaxCrops`, `Crops`, any pickable works).
 Each farm rolls once, the first time it loads, also in worlds you already explored. A picked crop is gone.
-`OnlyPlaces` limits it to some places by name. Console: `tgf_crops` (the place you stand in, its tilled soil
-and whether it had its roll), `tgf_crops grow` (grow crops there now, needs devcommands).
+`OnlyPlaces` limits it to some places by name. Console: `tgf_crops` (the place you stand in, its ground
+(tilled, dirt, cleared, paved) and whether it had its roll), `tgf_crops grow` (grow crops there now, needs devcommands).
 
 Config section `[LeftoverCrops]`.
+
+### Hide the "cheated" note
+Items made while devcommands or no-cost crafting was on show a grey "made with cheats" line in their tooltip.
+This hides that line. The game still remembers the item was cheated for achievements. Config section `[CheatedNote]`.
+
+### Shipwreck treasure
+Shipwrecks are rare, so their chests are now worth finding. Every unopened shipwreck chest holds 150 to 300
+coins (`CoinsMin`, `CoinsMax`) plus 3 to 5 treasures (`PicksMin`, `PicksMax`), and the treasure list grows as
+the world's bosses fall: amber, amber pearls, rubies, a silver necklace and bronze nails from the start; iron
+nails, chain and iron after The Elder; silver, serpent scales, chitin and a rare serpent trophy after Moder;
+black metal and linen thread after Yagluth. Every list is one config line (`StartItems`, `ElderItems`,
+`ModerItems`, `YagluthItems`, written `Prefab:min-max:weight`), so items can be changed without a new build.
+Chests you already opened keep their old loot.
+
+Config section `[ShipwreckLoot]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into

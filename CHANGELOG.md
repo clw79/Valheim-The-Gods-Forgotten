@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.17.2
+- Fixed: switching `[QualityTiers]` off while playing now also turns off what the tiers do to damage, armour,
+  durability, stamina and weight. Items keep their tier for when it's switched back on.
+- Fixed: on the hotbar, an item with more stars than `MaxStars` showed no level at all. It now shows its number.
+- Fixed: a leftover crop could still end up just under the edge of a roof or floor.
+
+## 0.17.1
+- Leftover crops now grow at the abandoned farms. Their fields are bare dirt, not tilled soil, so the farm check
+  found nothing there. In farm places (`FarmPlaces`, default WoodFarm and WoodVillage) dirt now counts as field
+  soil, and crops never grow under a roof or floor. `tgf_crops` shows what the ground is made of.
+
+## 0.17.0
+- New feature: marks on item slots (`[SlotMarks]`), in the inventory, in chests and on the hotbar.
+  - Items with a quality tier get an edge in the tier's colour (`TierEdges`). Common stays plain.
+  - Stars replace the level number (`Stars`): level 1 has none, level 2 has one star, and so on.
+  - The durability bar turns from green to yellow, orange and red as an item wears out (`DurabilityColors`).
+- Fixed: the knotwork bar in the crafting window covered the "Crafting" title and stuck out of the panel.
+
+## 0.16.0
+- New feature: shipwreck treasure (`[ShipwreckLoot]`). Every unopened shipwreck chest holds 150-300 coins plus
+  3-5 treasures (`CoinsMin`, `CoinsMax`, `PicksMin`, `PicksMax`). The treasure list grows as bosses are beaten:
+  from the start amber, amber pearls, rubies, a silver necklace and bronze nails (`StartItems`); after The Elder
+  iron nails, chain and iron (`ElderItems`); after Moder silver, serpent scales, chitin and a rare serpent trophy
+  (`ModerItems`); after Yagluth black metal and linen thread (`YagluthItems`). Lists are written
+  `Prefab:min-max:weight`. The chest grows if the loot needs more room. Opened chests keep their old loot.
+
+## 0.15.0
+- New feature: quality tiers (`[QualityTiers]`). Crafted weapons, bows, shields and armour roll a random tier:
+  Cursed, Forsaken, Common, Blessed, Hallowed, God-touched or God-forged. The tier changes damage (and chopping
+  and mining speed), armour, block, parry, durability, stamina per attack and weight. It shows in colour in front
+  of the item's name and in the tooltip. Upgrading keeps the tier. Every tier's name, chance, stats and colour
+  can be changed in the config.
+- New feature: hide the grey "made with cheats" line on item tooltips (`[CheatedNote]`).
+
 ## 0.14.0
 - New feature: leftover crops at abandoned farms (`[LeftoverCrops]`). Each place with tilled soil has a small
   chance (`ChancePercent`, 8 %) of 1-2 ripe carrots, turnips or onions still growing there (`MinCrops`,
