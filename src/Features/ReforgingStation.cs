@@ -178,12 +178,21 @@ namespace TheGodsForgotten
         // ---------------------------------------------------------------- the reforge
 
         // Why this item can't be reforged at all, or null when it can (materials are checked apart from this).
-        internal static string Refusal(Recipe recipe)
+        internal static string Refusal(ItemDrop.ItemData item, Recipe recipe)
         {
             if (recipe == null) return "This can't be crafted, so it can't be reforged.";
             Age age = AgeOf(recipe);
             if (age > HighestAge.Value) return AgeLabel(age) + " gear needs a station upgrade.";
+            // Don't charge for a roll that can't change anything: every chance is 0, or AlwaysChange is on and the
+            // item already has the only tier that can come up.
+            if (QualityTiers.TotalChance(ExceptFor(item)) <= 0f) return "No other quality can come up with these settings.";
             return null;
+        }
+
+        // The tier that can't come up for this item: its own with AlwaysChange, otherwise none (null).
+        private static QualityTiers.Tier ExceptFor(ItemDrop.ItemData item)
+        {
+            return AlwaysChange.Value ? QualityTiers.TierOf(item) ?? QualityTiers.Common : null;
         }
 
         internal static bool HasMaterials(Player player, List<Cost> cost)
@@ -204,9 +213,8 @@ namespace TheGodsForgotten
             if (!IsFree(player))
                 foreach (Cost c in cost) bag.RemoveItem(c.Name, c.Amount);
 
-            QualityTiers.Tier old = QualityTiers.TierOf(item) ?? QualityTiers.Common;
             float worn = item.GetDurabilityPercentage();
-            QualityTiers.Tier tier = QualityTiers.Roll(AlwaysChange.Value ? old : null);
+            QualityTiers.Tier tier = QualityTiers.Roll(ExceptFor(item));
             QualityTiers.SetTier(item, tier);
             // The tier changes the maximum, so keep the same share of it.
             if (item.m_shared.m_useDurability) item.m_durability = worn * item.GetMaxDurability();

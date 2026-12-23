@@ -137,13 +137,16 @@ namespace TheGodsForgotten
             _doneAt = -1f;
             _result = null;
             _recipe = RecipeOf(item);
-            _refusal = item != null ? Refusal(_recipe) : null;
+            _refusal = item != null ? Refusal(item, _recipe) : null;
             _preview = -1;
             _nextPreview = 0f;   // shows the first possible result at once
         }
 
+        // Asked when you press Reforge and again when it finishes, just before paying. The refusal is worked out
+        // again each time, because the item's tier or the settings may have changed since you chose it.
         private static bool Ready(Player player)
         {
+            _refusal = _item != null ? Refusal(_item, _recipe) : null;
             return _item != null && _refusal == null && _doneAt < 0f && player != null && HasMaterials(player, _cost);
         }
 
@@ -185,7 +188,7 @@ namespace TheGodsForgotten
         // The chance of a tier in %, for the chosen item.
         private static float ChanceOf(QualityTiers.Tier tier)
         {
-            QualityTiers.Tier except = AlwaysChange.Value && _item != null ? CurrentTier() : null;
+            QualityTiers.Tier except = _item != null ? ExceptFor(_item) : null;
             float total = QualityTiers.TotalChance(except);
             return tier == except || total <= 0f ? 0f : Mathf.Max(0f, tier.Chance.Value) / total * 100f;
         }
@@ -197,6 +200,7 @@ namespace TheGodsForgotten
         private static void Refresh(Player player)
         {
             bool has = _item != null;
+            _refusal = has ? Refusal(_item, _recipe) : null;
             _cost = has && _refusal == null ? CostOf(_recipe, player.GetInventory()) : new List<Cost>();
 
             // The chosen item.
@@ -233,7 +237,7 @@ namespace TheGodsForgotten
 
             // What it could become, or what it just became.
             QualityTiers.Tier shown = _result ?? (_preview >= 0 ? QualityTiers.Tiers[_preview] : null);
-            bool preview = has && _refusal == null && shown != null;
+            bool preview = has && shown != null && (_result != null || _refusal == null);
             _resultIcon.enabled = _resultRing.enabled = preview;
             _resultTitle.text = _result != null ? "Your new quality" : "One possible result";
             _resultText.text = "";
