@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.21.0
+- New feature: ancient mines (`[AncientMines]`), starting with an empty test version of the copper mine. New worlds get
+  15 of them in the Black Forest (`CopperMines`, `MinSpacing`). The door is sealed until Eikthyr is beaten in the world
+  (`CopperBossKey`), then leads to a tunnel, a main hall and a deep chamber underground. No ore, creatures or loot yet.
+  Console: `tgf_mines info` and `tgf_mines goto`.
+- Ancient paths branch off to the mines.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

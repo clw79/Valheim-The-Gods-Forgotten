@@ -93,6 +93,21 @@ the edges (`WornEdges`), the ground is only partly levelled (`Flatten`), and tre
 
 Config section `[Paths]`.
 
+### Ancient mines (test version)
+Long ago the gods sealed their mines. This version adds the first copper mine as an **empty test mine**: the entrance,
+the sealed door and the rooms are there, made of plain stone blocks. Ore, creatures, treasure and the finished model
+come later.
+- **Where:** 15 mines per world (`CopperMines`) in the Black Forest, at least 800 m apart (`MinSpacing`). Old paths lead
+  to those near other paths.
+- **The door:** sealed with blue marks until Eikthyr has been beaten in the world (`CopperBossKey`). Then every copper
+  mine opens for everyone. The way out always works.
+- **New worlds only:** the game picks the spots when a world is made, so worlds you already have get no mines.
+- Console (with `devcommands`): `tgf_mines info` (how many there are and where the nearest is), `tgf_mines goto`
+  (teleport to the nearest).
+- Everyone on a server needs the mod with this feature on.
+
+Config section `[AncientMines]`.
+
 ### Forgotten gods' runestones
 Every runestone glows rune blue instead of red, and every lore stone belongs to a forgotten god: looking at it
 shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives.

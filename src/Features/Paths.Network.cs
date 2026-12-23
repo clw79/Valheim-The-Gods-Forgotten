@@ -503,6 +503,9 @@ namespace TheGodsForgotten
                 _settle = GlobList(Settlements.Value);
                 _side = GlobList(SideLocations.Value);
                 _branch = GlobList(BranchLocations.Value);
+                // Our own mines always get a branch. Added here and not to the setting's default, because a changed
+                // default doesn't reach config files that already exist.
+                _branch.Add(Glob("TGF_*Mine"));
             }
 
             // "Name=80, Other*=0" -> exact names and * patterns with their priorities.
