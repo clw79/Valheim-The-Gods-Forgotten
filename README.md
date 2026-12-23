@@ -144,6 +144,28 @@ The world setting that resets all skills on death still works as set.
 
 Config section `[SkillDrain]`.
 
+### Quality tiers
+Every weapon, bow, shield and armour piece you craft comes out with a random quality tier. Bad rolls happen:
+
+| Tier | Damage / armour / block / parry | Durability | Stamina per attack | Weight | Chance |
+|---|---|---|---|---|---|
+| Cursed | -15% | -25% | +15% | +10% | 10% |
+| Forsaken | -7% | -10% | +7% | +5% | 15% |
+| Common | 0 | 0 | 0 | 0 | 35% |
+| Blessed | +5% | +10% | -5% | -3% | 20% |
+| Hallowed | +10% | +20% | -10% | -6% | 12% |
+| God-touched | +15% | +30% | -15% | -10% | 6% |
+| God-forged | +20% | +40% | -20% | -15% | 2% |
+
+On axes and pickaxes, more damage also means faster chopping and mining. The tier shows in colour in front of
+the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier. Gear you
+already own or find as loot has no tier and works as normal (Common). The tier is saved on the item, so it
+stays when you store, drop or trade it.
+
+Config section `[QualityTiers]` (`Weapons`, `Bows`, `Shields`, `Armour`, `CraftMessage`, `ShowCommon`), plus one
+section per tier, such as `[QualityTiers.Blessed]`, with `Name`, `Chance`, `Power`, `Durability`, `Stamina`,
+`Weight` and `Colour`.
+
 ### Leftover crops at abandoned farms
 The people who lived at the abandoned farms and villages harvested their fields, but now and then something
 survived. Each place with tilled soil has a small chance (`ChancePercent`, default 8 %) of 1 to 2 ripe
@@ -164,6 +186,9 @@ black metal and linen thread after Yagluth. Every list is one config line (`Star
 Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
+### Hide the "cheated" note
+Items made while devcommands or no-cost crafting was on show a grey "made with cheats" line in their tooltip.
+This hides that line. The game still remembers the item was cheated for achievements. Config section `[CheatedNote]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into

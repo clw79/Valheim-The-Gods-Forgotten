@@ -7,6 +7,13 @@
   iron nails, chain and iron (`ElderItems`); after Moder silver, serpent scales, chitin and a rare serpent trophy
   (`ModerItems`); after Yagluth black metal and linen thread (`YagluthItems`). Lists are written
   `Prefab:min-max:weight`. The chest grows if the loot needs more room. Opened chests keep their old loot.
+## 0.15.0
+- New feature: quality tiers (`[QualityTiers]`). Crafted weapons, bows, shields and armour roll a random tier:
+  Cursed, Forsaken, Common, Blessed, Hallowed, God-touched or God-forged. The tier changes damage (and chopping
+  and mining speed), armour, block, parry, durability, stamina per attack and weight. It shows in colour in front
+  of the item's name and in the tooltip. Upgrading keeps the tier. Every tier's name, chance, stats and colour
+  can be changed in the config.
+- New feature: hide the grey "made with cheats" line on item tooltips (`[CheatedNote]`).
 
 ## 0.14.0
 - New feature: leftover crops at abandoned farms (`[LeftoverCrops]`). Each place with tilled soil has a small
