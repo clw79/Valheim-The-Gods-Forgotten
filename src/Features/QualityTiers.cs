@@ -21,7 +21,7 @@ namespace TheGodsForgotten
     // DoCrafting runs we remember that a craft is happening, and when AddItem hands back the new item we give
     // it a tier. Upgrading (adding a star) makes a brand new item in the game, so we copy the old item's tier
     // onto it: upgrading never re-rolls. The stat changes are in QualityTiers.Stats.cs, the names and tooltip
-    // lines in QualityTiers.Tooltip.cs. The Reforging Station (a later version) will re-roll tiers.
+    // lines in QualityTiers.Tooltip.cs. The Reforging Station (ReforgingStation.cs) re-rolls tiers.
     [Feature(350)]
     internal static partial class QualityTiers
     {
@@ -158,19 +158,32 @@ namespace TheGodsForgotten
             item.m_customData[Key] = tier.Id;
         }
 
-        // Pick a random tier, weighted by each tier's Chance.
-        internal static Tier Roll()
+        internal static Tier Common { get { return ById["Common"]; } }
+
+        // The weights of all tiers added up, leaving one out if asked.
+        internal static float TotalChance(Tier except)
         {
             float total = 0f;
-            foreach (Tier t in Tiers) total += Mathf.Max(0f, t.Chance.Value);
-            if (total <= 0f) return ById["Common"];
+            foreach (Tier t in Tiers) if (t != except) total += Mathf.Max(0f, t.Chance.Value);
+            return total;
+        }
+
+        // Pick a random tier, weighted by each tier's Chance. except (may be null) is a tier that can't come up.
+        internal static Tier Roll(Tier except = null)
+        {
+            float total = TotalChance(except);
+            if (total <= 0f) return except ?? Common;
             float r = UnityEngine.Random.value * total;
+            Tier last = null;
             foreach (Tier t in Tiers)
             {
-                r -= Mathf.Max(0f, t.Chance.Value);
+                float chance = Mathf.Max(0f, t.Chance.Value);
+                if (t == except || chance <= 0f) continue;
+                last = t;
+                r -= chance;
                 if (r < 0f) return t;
             }
-            return Tiers[Tiers.Count - 1];
+            return last;
         }
 
         // The tier's name in its colour, for tooltips and messages.
@@ -189,6 +202,12 @@ namespace TheGodsForgotten
             if (!Enabled.Value) return false;
             Tier t = TierOf(item);
             if (t == null || t.Id == "Common") return false;
+            colour = ColourOf(t);
+            return true;
+        }
+
+        internal static Color ColourOf(Tier t)
+        {
             // Turn the config's text into a colour only when the text changes: slots ask every frame.
             if (!ReferenceEquals(t.ParsedFrom, t.Colour.Value))
             {
@@ -196,8 +215,7 @@ namespace TheGodsForgotten
                 if (!ColorUtility.TryParseHtmlString("#" + (t.ParsedFrom ?? "").Trim().TrimStart('#'), out t.Parsed))
                     t.Parsed = new Color(0.78f, 0.78f, 0.78f, 1f);
             }
-            colour = t.Parsed;
-            return true;
+            return t.Parsed;
         }
 
         // ---------------------------------------------------------------- rolling when you craft
