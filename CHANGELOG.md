@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0
+- New feature: the Coal Bin (`[StoragePieces]`, `[StoragePieces.Coal]`, `[StoragePieces.Pickup]`), from Realms Reforged.
+  Build it from the Furniture tab for 25 wood and 4 bronze nails. It catches the coal of up to 4 kilns within 8 m and feeds
+  up to 4 smelters or blast furnaces, which also hold 10 more coal and work 10% faster. It only takes coal, picks up coal
+  from the ground, and shows how full it is. Unlike in Realms Reforged, dragging another item onto coal in the bin can't
+  destroy that item, and bins you built stay when the feature is off or the bin is made smaller in the config.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
