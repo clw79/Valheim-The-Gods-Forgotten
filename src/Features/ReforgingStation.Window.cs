@@ -385,7 +385,8 @@ namespace TheGodsForgotten
                 var box = new TierBox { Tier = QualityTiers.Tiers[QualityTiers.Tiers.Count - 1 - i] };
                 float y = 344f + i * 29f;
                 box.Mark = NewUi("Mark", _window).gameObject.AddComponent<Image>();
-                Put(box.Mark.rectTransform, 846f, y + 9f, 10f, 10f);
+                // It turns around its top left corner, so this lands the diamond in the middle of the line.
+                Put(box.Mark.rectTransform, 844f, y + 14f, 10f, 10f);
                 box.Mark.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 45f);
                 box.Mark.raycastTarget = false;
                 box.ChanceName = Label("ChanceName", _window, 870f, y, 180f, 28f, 19f, _font, Text, TextAlignmentOptions.Left);
