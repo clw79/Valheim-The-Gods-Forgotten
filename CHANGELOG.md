@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.27.0
+- New feature: portal list (`[PortalHub]`). Walk into any portal and pick where to go from a list of every named
+  portal, with distances. Portals no longer need matching names, names can be 32 characters long (`NameLength`), and
+  the game's ore rule still counts unless you turn `AllowAllItems` on. In multiplayer the server needs the mod too, or
+  far-away portals may be missing from the list.
+- Portals can be built overlapping walls, floors and rock (`PlaceInsideWalls`).
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
