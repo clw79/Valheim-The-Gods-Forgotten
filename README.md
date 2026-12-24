@@ -227,6 +227,19 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Time left on hover
+Look at anything with a countdown and the time left shows under its name, such as "Grows in 12m 30s".
+- **Crafting:** fermenters, cooking stations and ovens (ready, then burns), and smelters, kilns, blast furnaces,
+  windmills, spinning wheels and eitr refineries (the current item, the whole queue, and when the fuel runs out first).
+  A station that has stopped says why, such as "Waiting for wind".
+- **Farm:** crops and saplings, beehives, sap extractors, warm eggs, and picked berry bushes that regrow.
+- **Animals:** roughly how long until one is tame, how long a tame stays fed, when a baby is due and when it grows up.
+- **Fires:** how long the fuel lasts. Hidden while `[EternalFlames]` is on.
+- Each kind has its own switch. Choose "12m 30s" or "12:30" (`TimeFormat`), real or in-game time (`TimeBase`), a
+  percentage (`ShowPercent`) and the colour (`TextColor`). Only your own screen changes, so other players don't need it.
+
+Config section `[Timers]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
