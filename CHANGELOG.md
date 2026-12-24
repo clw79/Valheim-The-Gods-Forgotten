@@ -7,7 +7,7 @@
   - The item keeps its upgrade level and how worn it is.
   - For now it takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later version.
     `HighestAge` opens later gear already.
-  - The station's look is a stand-in until its final model is ready.
+  - It has its own detailed model with glowing runes and a lit lantern. `DetailedModel` switches to a simpler one.
 
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.

@@ -17,7 +17,8 @@ namespace TheGodsForgotten
     // version; until then HighestAge in the config sets how far it goes.
     //
     // This file: the settings and the rules (what an item costs, which age it belongs to, the reforge itself).
-    // ReforgingStation.Piece.cs makes the thing you build, ReforgingStation.Window.cs the window.
+    // ReforgingStation.Piece.cs makes the thing you build, ReforgingStation.Model.cs loads its model, and
+    // ReforgingStation.Window.cs is the window.
     // The tiers themselves are in QualityTiers.cs.
     [Feature(500)]
     internal static partial class ReforgingStation
@@ -36,6 +37,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> AlwaysChange;
         internal static ConfigEntry<Age> HighestAge;
         internal static ConfigEntry<float> WindowScale;
+        internal static ConfigEntry<bool> DetailedModel;
         private static readonly Dictionary<Age, ConfigEntry<string>> AgeNames = new Dictionary<Age, ConfigEntry<string>>();
 
         internal static void Init(ConfigFile config)
@@ -63,6 +65,10 @@ namespace TheGodsForgotten
             WindowScale = config.Bind(Section, "WindowScale", 1f,
                 new ConfigDescription("Size of the window. 1 = as big as fits beside your inventory.",
                     new AcceptableValueRange<float>(0.5f, 1f)));
+
+            DetailedModel = config.Bind(Section, "DetailedModel", true,
+                "On: the finished, detailed station model. Off: a simpler one that is lighter to draw. Restart the game after " +
+                "changing this.");
 
             // Which age an item belongs to: the newest one that lists any of its ingredients, or the station it's made at.
             BindAge(config, Age.Bronze, "forge,FineWood,Copper,CopperScrap,Tin,Bronze,BronzeNails,TrollHide");

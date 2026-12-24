@@ -180,7 +180,7 @@ or armour piece in your inventory and press Reforge.
   version. Until then, `HighestAge` sets the newest gear it takes.
 
 Config section `[ReforgingStation]` (`BuildCost`, `NeedsRoof`, `CostPercent`, `ReforgeTime`, `AlwaysChange`,
-`HighestAge`, `WindowScale`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
+`HighestAge`, `WindowScale`, `DetailedModel`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
 everyone needs the mod to see the station.
 
 ### Marks on item slots

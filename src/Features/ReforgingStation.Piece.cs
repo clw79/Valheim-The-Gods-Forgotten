@@ -11,9 +11,10 @@ namespace TheGodsForgotten
     // station needs: saving in the world, health and repairs, build sounds, and CraftingStation (the script behind
     // "press E to use"). We throw away the workbench's look and put our own model in.
     //
-    // STAND-IN LOOK: the model is the simple one from the first station kit, until the finished station is packed
-    // for the game. Only MakeModel has to change then; stations already built will get the new look by themselves,
-    // since a world saves the name TGF_ReforgingStation and not the model.
+    // The look: Codex's finished model, packed in Unity as an asset bundle (a file with meshes, pictures and lights
+    // that the game can read directly; see ReforgingStation.Model.cs). If that can't be loaded, or DetailedModel is
+    // off, we use the simple model from the first station kit instead (MakeSimpleModel). A world saves the name
+    // TGF_ReforgingStation and not the model, so stations already built change their look by themselves.
     //
     // How it gets into the game: ZNetScene holds every object that can exist in a world, by name, and the hammer
     // has a list of pieces (PieceTable). We add ours to both.
@@ -59,9 +60,9 @@ namespace TheGodsForgotten
                     if (!(c is Transform) && !(c is ZNetView) && !(c is Piece) && !(c is WearNTear) && !(c is CraftingStation))
                         UnityEngine.Object.DestroyImmediate(c);
 
-                GameObject model = MakeModel(go.transform, wood);
-                SetUpWear(go.GetComponent<WearNTear>(), model);
-                SetUpStation(go, bench.GetComponent<CraftingStation>());
+                Look look = MakeLook(go, wood);
+                SetUpWear(go.GetComponent<WearNTear>(), look.Model);
+                SetUpStation(go, bench.GetComponent<CraftingStation>(), look);
                 _prefab = go;
             }
             catch (Exception ex)
@@ -83,7 +84,7 @@ namespace TheGodsForgotten
             return new Material(shader);
         }
 
-        private static GameObject MakeModel(Transform parent, Material baseMaterial)
+        private static GameObject MakeSimpleModel(Transform parent, Material baseMaterial)
         {
             List<string> names;
             Mesh mesh = ObjMesh.Load("reforgingstation", out names);
@@ -157,7 +158,7 @@ namespace TheGodsForgotten
             wear.m_nonSolidRenderers = new List<Renderer>();
         }
 
-        private static void SetUpStation(GameObject go, CraftingStation workbench)
+        private static void SetUpStation(GameObject go, CraftingStation workbench, Look look)
         {
             Sprite icon = Util.LoadSprite("Reforge_icon.png");
 
@@ -183,19 +184,11 @@ namespace TheGodsForgotten
             station.m_areaMarker = null;
             station.m_effectAreaCollider = null;
             station.m_haveFireObject = null;
-            station.m_roofCheckPoint = AddPoint(go, "RoofCheck", new Vector3(0f, 1.5f, 0.2f));
-            station.m_connectionPoint = AddPoint(go, "ConnectionPoint", new Vector3(0f, 1.25f, 0f));
-
+            station.m_roofCheckPoint = look.RoofCheck;
+            station.m_connectionPoint = look.Connection;
             // The game switches this object on while you use the station: a blue light over the runes.
-            Transform glow = AddPoint(go, "RuneLight", new Vector3(0f, 1.6f, 0.15f));
-            var light = glow.gameObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = new Color(0.47f, 0.86f, 1f);
-            light.range = 3f;
-            light.intensity = 1.5f;
-            light.shadows = LightShadows.None;
-            glow.gameObject.SetActive(false);
-            station.m_inUseObject = glow.gameObject;
+            look.RuneLight.SetActive(false);
+            station.m_inUseObject = look.RuneLight;
         }
 
         private static Transform AddPoint(GameObject go, string name, Vector3 pos)
