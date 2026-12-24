@@ -163,8 +163,7 @@ namespace TheGodsForgotten
             _before = _item.Clone();
             _result = Reforge(player, _item, _cost);
             station.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
-            player.Message(MessageHud.MessageType.Center,
-                QualityTiers.ColouredName(_result) + " " + Localization.instance.Localize(_item.m_shared.m_name));
+            // No message on screen: the window shows the result, and the game's big text would shine through it.
         }
 
         // The chance of a tier in %, for the chosen item.
