@@ -234,9 +234,10 @@ Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
   recharges. A power from another mod shows its own icon.
 - **Bars:** health and stamina always, eitr and adrenaline only while your food or gear gives you some (`ShowNumbers`,
   `EmptyFlash`).
-- **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), then up to three kinds of mead you
-  carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
-- `Position`, `Scale`, `BarNumberSize`, `SlotNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
+- **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), and in a second row above them up
+  to three kinds of mead you carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
+  `SmallDiamondSize` sets their size, and `TwoRows` off puts all six in one long row.
+- `Position`, `Scale`, `BarNumberSize`, `SmallNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
   the panel. `HideGameBars` off shows the game's own displays as well.
 
 ### Map frame, clock, status rows, compass and pickup notices

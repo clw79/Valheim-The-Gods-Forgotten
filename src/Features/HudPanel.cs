@@ -12,7 +12,7 @@ namespace TheGodsForgotten
     //  - Bars run right from the diamond: health and stamina always, eitr and adrenaline only while your food
     //    or gear gives you some. A hidden bar takes its whole row away and the one below moves up.
     //  - Six small diamonds sit above the health bar, right of the big one: the three foods you have eaten
-    //    with their time left, then up to three kinds of mead you carry with how many.
+    //    with their time left, and in the notches above them up to three kinds of mead you carry with how many.
     //
     // The code is split up:
     //  - this file: settings, and hiding or moving the game's own pieces
@@ -26,9 +26,9 @@ namespace TheGodsForgotten
     {
         private const string Section = "HudPanel";
 
-        internal static ConfigEntry<bool> Enabled, HideGameBars, ShowFood, ShowMeads, ShowNumbers, MoveChat, EmptyFlash;
+        internal static ConfigEntry<bool> Enabled, HideGameBars, ShowFood, ShowMeads, TwoRows, ShowNumbers, MoveChat, EmptyFlash;
         internal static ConfigEntry<Vector2> Position;
-        internal static ConfigEntry<float> Scale, SlotNumberSize, BarNumberSize, NumberShade;
+        internal static ConfigEntry<float> Scale, SmallDiamondSize, SmallNumberSize, BarNumberSize, NumberShade;
         internal static ConfigEntry<Color> NumberColor;
 
         internal static void Init(ConfigFile config)
@@ -46,7 +46,7 @@ namespace TheGodsForgotten
                 "Show the three foods you have eaten, with the time left, in the first three small diamonds. " +
                 "When this is off, the game's own food icons are shown above the panel instead.");
             ShowMeads = config.Bind(Section, "ShowMeads", true,
-                "Show up to three kinds of mead you carry in the last three small diamonds, hotbar first: how many you have, " +
+                "Show up to three kinds of mead you carry in three more small diamonds, hotbar first: how many you have, " +
                 "or the time until you can drink that kind again.");
             ShowNumbers = config.Bind(Section, "ShowNumbers", true,
                 "Show the numbers on the bars, for example 85/120.");
@@ -56,8 +56,13 @@ namespace TheGodsForgotten
                 new ConfigDescription("How dark the soft shade behind the numbers is. 0 is no shade, 1 is black.", new AcceptableValueRange<float>(0f, 1f)));
             BarNumberSize = config.Bind(Section, "BarNumberSize", 40f,
                 new ConfigDescription("Size of the numbers on the bars, before Scale.", new AcceptableValueRange<float>(16f, 60f)));
-            SlotNumberSize = config.Bind(Section, "SlotNumberSize", 30f,
-                new ConfigDescription("Size of the timers and counts on the small diamonds.", new AcceptableValueRange<float>(12f, 44f)));
+            SmallDiamondSize = config.Bind(Section, "SmallDiamondSize", 84f,
+                new ConfigDescription("Size of the food and mead diamonds, before Scale. A hotbar slot is about 64.",
+                    new AcceptableValueRange<float>(30f, 130f)));
+            TwoRows = config.Bind(Section, "TwoRows", true,
+                "Put the mead diamonds in a second row, in the notches between the food diamonds. Off puts all six in one long row.");
+            SmallNumberSize = config.Bind(Section, "SmallNumberSize", 44f,
+                new ConfigDescription("Size of the timers and counts on the small diamonds, before Scale.", new AcceptableValueRange<float>(12f, 80f)));
             MoveChat = config.Bind(Section, "MoveChat", true,
                 "Lift the chat window so it sits above the panel instead of behind it.");
             EmptyFlash = config.Bind(Section, "EmptyFlash", true,

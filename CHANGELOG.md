@@ -6,6 +6,7 @@
   - The big diamond shows the boss whose power you have, with a sweep and timer while it recharges.
   - Health and stamina always show. The eitr and adrenaline bars only show while your food or gear gives you some.
   - Six small diamonds: the three foods you have eaten with their time left, and up to three kinds of mead you carry.
+    `SmallDiamondSize` sets their size, and `TwoRows` off puts them in one long row.
   - Position, size, text and each part can be changed in the config while playing. If anything goes wrong with the panel,
     the game's own bars come back.
 - More of the HUD in the same steel art. Each piece has its own config section with an `Enabled` switch, and off gives

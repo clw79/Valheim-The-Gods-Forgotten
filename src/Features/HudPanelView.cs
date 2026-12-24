@@ -25,9 +25,10 @@ namespace TheGodsForgotten
         private const float BigFillEnd = 708f;       // where the colour ends in the fill pictures; the rest is the tip
         private const float SmallFillEnd = 437f;
 
-        private const float SlotSize = 73f;
-        private const float SlotMiddle = 202.5f;     // their lower points end 7 px above the health bar
-        private static readonly float[] SlotX = { 236.5f, 316.5f, 396.5f, 483.5f, 563.5f, 643.5f };
+        // The small diamonds. Their size is a setting, so their places are worked out in PlaceSlots.
+        private const float SlotBottom = 166f;       // their lower points end 7 px above the health bar
+        private const float SlotRight = 680f;        // the last one ends above the health bar's upper right point
+        private const float SlotGap = 8f;
 
         private static HudPanelView _instance;
 
@@ -50,8 +51,9 @@ namespace TheGodsForgotten
         private class Slot
         {
             public RectTransform Rt;
-            public Image Icon, Sweep;
+            public Image Back, Icon, Sweep, Frame;
             public Number Text;
+            public float Size = -1f;
         }
 
         private RectTransform _panel;
@@ -64,6 +66,8 @@ namespace TheGodsForgotten
         private Bar _health, _stamina, _eitr, _adrenaline;
         private Bar[] _rows;
         private readonly Slot[] _slots = new Slot[6];
+        private float _slotTop;            // upper edge of the small diamonds
+        private float _slotLeft;           // middle of the first one
         private bool _built, _failed, _on;
 
         // ---------------------------------------------------------------- called by HudPanel
@@ -93,7 +97,7 @@ namespace TheGodsForgotten
         {
             var v = _instance;
             float t = DiamondSize / 2f;
-            if (HudPanel.ShowFood.Value || HudPanel.ShowMeads.Value) t = SlotMiddle + SlotSize / 2f;
+            if (HudPanel.ShowFood.Value || HudPanel.ShowMeads.Value) t = v._slotTop;
             if (!HudPanel.ShowFood.Value && HudPanel.HideGameBars.Value) t += 90f;   // the game's food icons sit there
             Vector3 p = v._panel.TransformPoint(new Vector3(BarLeft + BigBar.x, t, 0f));
             top = p.y;
@@ -103,7 +107,7 @@ namespace TheGodsForgotten
         // Where the game's own food icons go when ShowFood is off.
         internal static Vector3 FoodSpot()
         {
-            return _instance._panel.TransformPoint(new Vector3(SlotX[0], SlotMiddle + SlotSize / 2f + 45f, 0f));
+            return _instance._panel.TransformPoint(new Vector3(_instance._slotLeft, _instance._slotTop + 45f, 0f));
         }
 
         // ---------------------------------------------------------------- building
@@ -274,19 +278,52 @@ namespace TheGodsForgotten
 
         private Slot MakeSlot(int i)
         {
-            var size = new Vector2(SlotSize, SlotSize);
-            var inner = size * (NoBossSize / DiamondSize);
             var s = new Slot();
-            s.Rt = HudKit.Child(i < 3 ? "Food" + i : "Mead" + (i - 3), _holder, size, new Vector2(SlotX[i], SlotMiddle));
-            HudKit.Picture("Back", s.Rt, inner, Vector2.zero, HudPanel.Art("boss_none"));
-            s.Icon = HudKit.Picture("Icon", s.Rt, size * 0.5f, new Vector2(0f, 8f), null);
+            s.Rt = HudKit.Child(i < 3 ? "Food" + i : "Mead" + (i - 3), _holder, Vector2.zero, Vector2.zero);
+            s.Back = HudKit.Picture("Back", s.Rt, Vector2.zero, Vector2.zero, HudPanel.Art("boss_none"));
+            s.Icon = HudKit.Picture("Icon", s.Rt, Vector2.zero, Vector2.zero, null);
             s.Icon.preserveAspect = true;
             s.Icon.enabled = false;
-            s.Sweep = Sweep(s.Rt, inner);
-            HudKit.Picture("Frame", s.Rt, size, Vector2.zero, HudPanel.Art("diamond_frame"));
-            // The timer or count sits over the lower point, clear of most of the icon.
-            s.Text = new Number(s.Rt, new Vector2(0f, -22.5f));
+            s.Sweep = Sweep(s.Rt, Vector2.zero);
+            s.Frame = HudKit.Picture("Frame", s.Rt, Vector2.zero, Vector2.zero, HudPanel.Art("diamond_frame"));
+            s.Text = new Number(s.Rt, Vector2.zero);
             return s;
+        }
+
+        // Puts the small diamonds in their places. With TwoRows the meads sit in the notches between the foods,
+        // so they can be a lot bigger in the same width. Otherwise all six stand side by side.
+        private void PlaceSlots()
+        {
+            bool food = HudPanel.ShowFood.Value, mead = HudPanel.ShowMeads.Value;
+            float size = HudPanel.SmallDiamondSize.Value / ArtScale;   // the setting is in screen units
+            float step = size + SlotGap;
+            bool nested = food && mead && HudPanel.TwoRows.Value;
+            float length = size + step * (nested ? 2.5f : food && mead ? 5f : 2f);
+            // Ends above the end of the health bar. Too long for that, it starts at the boss diamond instead.
+            _slotLeft = Mathf.Max(SlotRight - length, 0f) + size / 2f;
+            float middle = SlotBottom + size / 2f;
+            _slotTop = middle + size / 2f + (nested ? step / 2f : 0f);
+
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                Slot s = _slots[i];
+                bool isMead = i >= 3;
+                SetActive(s.Rt, isMead ? mead : food);
+                var pos = new Vector2(_slotLeft + step * (i % 3), middle);
+                if (isMead && nested) pos += new Vector2(step / 2f, step / 2f);
+                else if (isMead && food) pos.x += step * 3f;
+                if (s.Rt.anchoredPosition != pos) s.Rt.anchoredPosition = pos;
+                s.Text.Style(HudPanel.SmallNumberSize.Value);
+                if (s.Size == size) continue;
+                s.Size = size;
+                var full = new Vector2(size, size);
+                s.Rt.sizeDelta = s.Frame.rectTransform.sizeDelta = full;
+                s.Back.rectTransform.sizeDelta = s.Sweep.rectTransform.sizeDelta = full * (NoBossSize / DiamondSize);
+                s.Icon.rectTransform.sizeDelta = full * 0.52f;
+                s.Icon.rectTransform.anchoredPosition = new Vector2(0f, size * 0.08f);
+                // The timer or count sits over the lower point, clear of most of the icon.
+                s.Text.Rt.anchoredPosition = new Vector2(0f, size * -0.27f);
+            }
         }
 
         // ---------------------------------------------------------------- every frame
@@ -342,11 +379,7 @@ namespace TheGodsForgotten
                 b.Text.Style(HudPanel.BarNumberSize.Value * (b == _adrenaline ? 0.85f : 1f));
             }
 
-            for (int i = 0; i < _slots.Length; i++)
-            {
-                SetActive(_slots[i].Rt, i < 3 ? HudPanel.ShowFood.Value : HudPanel.ShowMeads.Value);
-                _slots[i].Text.Style(HudPanel.SlotNumberSize.Value);
-            }
+            PlaceSlots();
             _powerTime.Style(60f);
         }
 
