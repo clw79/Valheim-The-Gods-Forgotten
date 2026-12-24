@@ -30,6 +30,10 @@ namespace TheGodsForgotten
                     "Small tooltips shrink it further on their own.", new AcceptableValueRange<float>(1f, 6f)));
             TooltipPadding = config.Bind(InGameSection, "TooltipPadding", 14,
                 new ConfigDescription("Room between a tooltip's edge and its text, in UI pixels.", new AcceptableValueRange<int>(0, 40)));
+            // Close an open tooltip when a setting changes: the next one is made fresh, with or without our look.
+            TooltipsEnabled.SettingChanged += (s, e) => UITooltip.HideTooltip();
+            TooltipFrameScale.SettingChanged += (s, e) => UITooltip.HideTooltip();
+            TooltipPadding.SettingChanged += (s, e) => UITooltip.HideTooltip();
             Plugin.Harmony.PatchAll(typeof(TooltipLookPatch));
         }
 

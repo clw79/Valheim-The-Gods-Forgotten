@@ -116,6 +116,8 @@ namespace TheGodsForgotten
             private TMP_Text _text;
             private Image _left, _right;
             private float _next;
+            private bool _shown;
+            private readonly List<Image> _hidden = new List<Image>();   // the game's lines we switched off
 
             private void Awake()
             {
@@ -145,7 +147,11 @@ namespace TheGodsForgotten
                 _next = Time.unscaledTime + 0.25f;
                 bool show = Place();
                 _left.enabled = _right.enabled = show;
-                if (show && HideOrnaments) HideOldOrnaments();
+                if (show == _shown) return;
+                _shown = show;
+                if (!HideOrnaments) return;
+                if (show) HideOldOrnaments();
+                else ShowOldOrnaments();
             }
 
             private bool Place()
@@ -190,10 +196,9 @@ namespace TheGodsForgotten
             }
 
             // The game draws its own thin copper lines beside these titles, right where the wings go. Any flat, wide
-            // picture there that isn't ours, a button or an icon is switched off, once.
+            // picture there that isn't ours, a button or an icon is switched off, for as long as the wings show.
             private void HideOldOrnaments()
             {
-                HideOrnaments = false;
                 Rect l = InTitle(_left.rectTransform), r = InTitle(_right.rectTransform);
                 foreach (Image img in Panel.GetComponentsInChildren<Image>(false))
                 {
@@ -202,8 +207,17 @@ namespace TheGodsForgotten
                     Rect o = InTitle(img.rectTransform);
                     if (o.height > 50f || o.width < 60f || o.width < o.height * 3f || !(o.Overlaps(l) || o.Overlaps(r))) continue;
                     img.enabled = false;
+                    _hidden.Add(img);
                     Plugin.Log.LogInfo("TitleWings: hid the game's line '" + img.name + "' (picture " + img.sprite.name + ") beside '" + _text.text + "'.");
                 }
+            }
+
+            // The wings went away (switched off, or no room beside a long name): the game's own lines come back.
+            private void ShowOldOrnaments()
+            {
+                foreach (Image img in _hidden)
+                    if (img != null) img.enabled = true;
+                _hidden.Clear();
             }
         }
 
