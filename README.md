@@ -239,6 +239,19 @@ Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
 - `Position`, `Scale`, `BarNumberSize`, `SlotNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
   the panel. `HideGameBars` off shows the game's own displays as well.
 
+### Map frame, clock, status rows, compass and pickup notices
+The rest of the HUD in the same steel art. Every piece has its own config section with an `Enabled` switch, and changes
+apply right away.
+- **Map frame** (`[HudMinimap]`): a carved edge around the small map.
+- **Clock** (`[HudClock]`): the day and time under the small map. The sun rises at 6:00 and sets at 18:00. `TwelveHour`
+  shows 1:25 PM instead of 13:25, and `ShowDay` hides the day number.
+- **Status rows** (`[HudStatus]`): Rested, Wet, Cold and other effects under the clock, with their name and time left.
+  After `RowsPerColumn` rows, or when it reaches the pickup notices, the list goes on in a second column.
+- **Compass** (`[HudCompass]`): turns with the camera, north in blue. `Degrees` sets how much of the horizon it shows.
+  It hides while a boss's health bar or a raid's name is at the top (`HideForBars`).
+- **Pickup notices** (`[HudPickups]`): what you pick up, in the lower right corner. More of the same item adds to its
+  plate. `Seconds` and `MaxPlates` set how long and how many.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

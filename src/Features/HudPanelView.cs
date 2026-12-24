@@ -122,27 +122,10 @@ namespace TheGodsForgotten
             if (_instance == this) _instance = null;
         }
 
-        private static RectTransform Child(string name, Transform parent, Vector2 size, Vector2 pos)
-        {
-            var rt = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
-            rt.SetParent(parent, false);
-            rt.sizeDelta = size;
-            rt.anchoredPosition = pos;
-            return rt;
-        }
-
-        private static Image Picture(string name, Transform parent, Vector2 size, Vector2 pos, Sprite sprite)
-        {
-            var img = Child(name, parent, size, pos).gameObject.AddComponent<Image>();
-            img.sprite = sprite;
-            img.raycastTarget = false;   // never catch mouse clicks
-            return img;
-        }
-
         // A dark cover that shrinks like a clock hand while something recharges.
         private static Image Sweep(Transform parent, Vector2 size)
         {
-            var img = Picture("Sweep", parent, size, Vector2.zero, HudPanel.Art("boss_none"));
+            var img = HudKit.Picture("Sweep", parent, size, Vector2.zero, HudPanel.Art("boss_none"));
             img.color = new Color(0f, 0f, 0f, 0.7f);
             img.type = Image.Type.Filled;
             img.fillMethod = Image.FillMethod.Radial360;
@@ -167,11 +150,11 @@ namespace TheGodsForgotten
 
             public Number(Transform parent, Vector2 pos)
             {
-                Rt = Child("Number", parent, Vector2.zero, pos);
-                _shade = Picture("Shade", Rt, Vector2.zero, Vector2.zero, ShadeSprite());
+                Rt = HudKit.Child("Number", parent, Vector2.zero, pos);
+                _shade = HudKit.Picture("Shade", Rt, Vector2.zero, Vector2.zero, ShadeSprite());
                 _shade.enabled = false;
 
-                _text = Child("Text", Rt, new Vector2(320f, 80f), Vector2.zero).gameObject.AddComponent<TextMeshProUGUI>();
+                _text = HudKit.Child("Text", Rt, new Vector2(320f, 80f), Vector2.zero).gameObject.AddComponent<TextMeshProUGUI>();
                 TMP_Text game = Hud.instance != null ? Hud.instance.m_healthText : null;   // the game's own font
                 if (game != null && game.font != null) _text.font = game.font;
                 _text.fontStyle = FontStyles.Bold;
@@ -245,14 +228,14 @@ namespace TheGodsForgotten
         private Bar MakeBar(string name, Vector2 size, string empty, string fill, string frame, float end)
         {
             var b = new Bar { Length = size.x, Height = size.y, End = end / size.x };
-            b.Rt = Child(name, _holder, size, Vector2.zero);
+            b.Rt = HudKit.Child(name, _holder, size, Vector2.zero);
             b.Rt.pivot = new Vector2(0f, 1f);   // placed by its upper left corner
-            Picture("Empty", b.Rt, size, Vector2.zero, HudPanel.Art(empty));
-            b.Fill = Picture("Fill", b.Rt, size, Vector2.zero, HudPanel.Art(fill));
+            HudKit.Picture("Empty", b.Rt, size, Vector2.zero, HudPanel.Art(empty));
+            b.Fill = HudKit.Picture("Fill", b.Rt, size, Vector2.zero, HudPanel.Art(fill));
             b.Fill.type = Image.Type.Filled;
             b.Fill.fillMethod = Image.FillMethod.Horizontal;
             b.Fill.fillOrigin = (int)Image.OriginHorizontal.Left;
-            b.Frame = Picture("Frame", b.Rt, size, Vector2.zero, HudPanel.Art(frame));
+            b.Frame = HudKit.Picture("Frame", b.Rt, size, Vector2.zero, HudPanel.Art(frame));
             b.Text = new Number(b.Rt, Vector2.zero);
             return b;
         }
@@ -265,7 +248,7 @@ namespace TheGodsForgotten
                 Plugin.Log.LogError("HudPanel: pictures are missing, so the game's own HUD stays.");
                 return;
             }
-            _holder = Child("Holder", _panel, Vector2.zero, Vector2.zero);
+            _holder = HudKit.Child("Holder", _panel, Vector2.zero, Vector2.zero);
 
             // Drawing order: lowest bar first, so each frame overlaps the one under it, and the diamond on top.
             _adrenaline = MakeBar("Adrenaline", SmallBar, "blue_empty", "fill_blue", "blue_frame", SmallFillEnd);
@@ -277,14 +260,14 @@ namespace TheGodsForgotten
             for (int i = 0; i < _slots.Length; i++) _slots[i] = MakeSlot(i);
 
             var big = new Vector2(DiamondSize, DiamondSize);
-            _diamond = Child("Diamond", _holder, big, Vector2.zero);
-            _boss = Picture("Boss", _diamond, new Vector2(NoBossSize, NoBossSize), Vector2.zero, HudPanel.Art("boss_none"));
+            _diamond = HudKit.Child("Diamond", _holder, big, Vector2.zero);
+            _boss = HudKit.Picture("Boss", _diamond, new Vector2(NoBossSize, NoBossSize), Vector2.zero, HudPanel.Art("boss_none"));
             _bossRect = _boss.rectTransform;
-            _powerIcon = Picture("PowerIcon", _diamond, new Vector2(130f, 130f), Vector2.zero, null);
+            _powerIcon = HudKit.Picture("PowerIcon", _diamond, new Vector2(130f, 130f), Vector2.zero, null);
             _powerIcon.preserveAspect = true;
             _powerIcon.enabled = false;
             _bossSweep = Sweep(_diamond, new Vector2(NoBossSize, NoBossSize));
-            Picture("Frame", _diamond, big, Vector2.zero, HudPanel.Art("diamond_frame"));
+            HudKit.Picture("Frame", _diamond, big, Vector2.zero, HudPanel.Art("diamond_frame"));
             _powerTime = new Number(_diamond, Vector2.zero);
             _built = true;
         }
@@ -294,13 +277,13 @@ namespace TheGodsForgotten
             var size = new Vector2(SlotSize, SlotSize);
             var inner = size * (NoBossSize / DiamondSize);
             var s = new Slot();
-            s.Rt = Child(i < 3 ? "Food" + i : "Mead" + (i - 3), _holder, size, new Vector2(SlotX[i], SlotMiddle));
-            Picture("Back", s.Rt, inner, Vector2.zero, HudPanel.Art("boss_none"));
-            s.Icon = Picture("Icon", s.Rt, size * 0.5f, new Vector2(0f, 8f), null);
+            s.Rt = HudKit.Child(i < 3 ? "Food" + i : "Mead" + (i - 3), _holder, size, new Vector2(SlotX[i], SlotMiddle));
+            HudKit.Picture("Back", s.Rt, inner, Vector2.zero, HudPanel.Art("boss_none"));
+            s.Icon = HudKit.Picture("Icon", s.Rt, size * 0.5f, new Vector2(0f, 8f), null);
             s.Icon.preserveAspect = true;
             s.Icon.enabled = false;
             s.Sweep = Sweep(s.Rt, inner);
-            Picture("Frame", s.Rt, size, Vector2.zero, HudPanel.Art("diamond_frame"));
+            HudKit.Picture("Frame", s.Rt, size, Vector2.zero, HudPanel.Art("diamond_frame"));
             // The timer or count sits over the lower point, clear of most of the icon.
             s.Text = new Number(s.Rt, new Vector2(0f, -22.5f));
             return s;

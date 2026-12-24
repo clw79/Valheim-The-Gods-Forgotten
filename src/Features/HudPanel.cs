@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using BepInEx.Configuration;
 using HarmonyLib;
 using UnityEngine;
@@ -69,46 +68,6 @@ namespace TheGodsForgotten
 
         // ---------------------------------------------------------------- hiding the game's pieces
 
-        // What a hidden piece looked like before, so it can be put back exactly.
-        private class Hidden
-        {
-            public CanvasGroup Group;
-            public float Alpha;
-            public bool Raycasts, Interactable;
-        }
-
-        private static readonly Dictionary<RectTransform, Hidden> _hidden = new Dictionary<RectTransform, Hidden>();
-
-        // Hides a piece by making it see-through rather than switching it off: the game keeps switching these on
-        // and off itself, and would undo that.
-        private static void SetHidden(RectTransform rt, bool hide)
-        {
-            if (rt == null) return;
-            Hidden h;
-            bool known = _hidden.TryGetValue(rt, out h);
-            if (!hide)
-            {
-                if (!known) return;
-                _hidden.Remove(rt);
-                if (h.Group == null) return;
-                h.Group.alpha = h.Alpha;
-                h.Group.blocksRaycasts = h.Raycasts;
-                h.Group.interactable = h.Interactable;
-                return;
-            }
-            if (!known || h.Group == null)
-            {
-                var g = rt.GetComponent<CanvasGroup>();
-                if (g == null) g = rt.gameObject.AddComponent<CanvasGroup>();
-                h = new Hidden { Group = g, Alpha = g.alpha, Raycasts = g.blocksRaycasts, Interactable = g.interactable };
-                _hidden[rt] = h;
-            }
-            // Every frame, because the game's fade animation can write to the same value.
-            if (h.Group.alpha != 0f) h.Group.alpha = 0f;
-            if (h.Group.blocksRaycasts) h.Group.blocksRaycasts = false;
-            if (h.Group.interactable) h.Group.interactable = false;
-        }
-
         private static void UpdateGamePieces(Hud hud)
         {
             bool on = HudPanelView.Showing;
@@ -117,12 +76,12 @@ namespace TheGodsForgotten
             // The food icons can live inside the health panel, so they need a say of their own.
             UpdateGameFood(hud, on, hide);
 
-            SetHidden(hud.m_healthPanel, hide);
-            SetHidden(hud.m_healthBarRoot, hide);
-            SetHidden(hud.m_staminaBar2Root, hide);
-            SetHidden(hud.m_eitrBarRoot, hide);
-            SetHidden(hud.m_adrenalineBarRoot, hide);
-            SetHidden(hud.m_gpRoot, hide);
+            HudKit.SetHidden(hud.m_healthPanel, hide);
+            HudKit.SetHidden(hud.m_healthBarRoot, hide);
+            HudKit.SetHidden(hud.m_staminaBar2Root, hide);
+            HudKit.SetHidden(hud.m_eitrBarRoot, hide);
+            HudKit.SetHidden(hud.m_adrenalineBarRoot, hide);
+            HudKit.SetHidden(hud.m_gpRoot, hide);
 
             MoveChatWindow(on && MoveChat.Value);
         }
@@ -139,7 +98,7 @@ namespace TheGodsForgotten
         {
             var food = hud.m_foodBarRoot;
             if (food == null) return;
-            SetHidden(food, hide && ShowFood.Value);
+            HudKit.SetHidden(food, hide && ShowFood.Value);
 
             bool move = hide && !ShowFood.Value;
             if (move)
@@ -215,7 +174,6 @@ namespace TheGodsForgotten
             private static void AwakePostfix(Hud __instance)
             {
                 _broken = false;
-                _hidden.Clear();
                 _foodMoved = false;
                 _chatMoved = false;
                 if (__instance.m_rootObject == null) return;
