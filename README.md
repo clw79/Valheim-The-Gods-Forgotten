@@ -227,6 +227,16 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Death markers
+The game puts a marker on your map where you died and never takes it away. Now it goes once your gravestone is gone.
+- **Loot your grave** and its marker clears a few seconds later, with a short message (`ShowMessage`).
+- **Old markers** with no gravestone left, or that never had one, clear when you come within 40 m (`CheckRange`). That
+  includes graves a friend emptied for you.
+- A gravestone of yours within 10 m of the marker (`MatchRadius`) keeps it on the map. `CheckInterval` sets how often
+  the mod looks. Only your own map changes, so other players don't need it.
+
+Config section `[Map - Death Pins]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
