@@ -227,6 +227,19 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Coal Bin
+Config sections `[StoragePieces]`, `[StoragePieces.Coal]` and `[StoragePieces.Pickup]`.
+- An open bin that links charcoal kilns to smelters. Build it near a workbench: Furniture tab, 25 wood and 4 bronze nails
+  (`CoalBinRecipe`). It opens like a chest with 18 slots (`CoalBinWidth`, `CoalBinHeight`) and only takes coal (`CoalOnly`).
+- Coal from the 4 closest kilns within 8 m goes straight into it (`CatchKilnCoal`, `MaxKilns`, `LinkRange`). When it's full,
+  coal drops from the kiln as usual.
+- The 4 closest smelters or blast furnaces within 8 m take their coal from it (`FeedSmelters`, `FeedBlastFurnace`,
+  `MaxSmelters`). They hold 10 more coal (`CoalBinExtraFuel`) and work 10% faster (`CoalBinSpeedPercent`). A second bin
+  doesn't add to that.
+- The coal shows as a heap: empty, 1/3, 2/3 or full (`ShowCoal`, `FillSteps`). Glowing lines show what a bin is linked to.
+- Coal that lies within 4 m for 5 seconds is picked up (`PickUpFromGround`, `Range`, `Delay`, `ScanInterval`).
+- `CoalBinEnabled` turns it off. Bins you built then stay as plain chests. In multiplayer, everyone needs the mod.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
