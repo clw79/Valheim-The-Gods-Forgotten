@@ -227,6 +227,15 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Dual axe combo
+Dual axes swing right, left, right instead of repeating the first right-hand swing. Normally the combo starts over if
+you wait more than 0.2 seconds after a swing, or if a swing hits a tree. Now you can wait up to 0.8 seconds
+(`ComboWindow`), and hitting a tree doesn't break the combo (`KeepComboOnHit`). It covers the Berserkir axes and modded
+dual axes that use the same swing (`Animations`), and can be switched on for every melee weapon with a combo
+(`AllMeleeWeapons`, off). It only affects your own character, so other players don't need it.
+
+Config section `[DualAxeCombo]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
