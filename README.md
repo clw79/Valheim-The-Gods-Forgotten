@@ -227,6 +227,32 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### HUD panel
+One carved steel panel in the lower left instead of the game's separate health, stamina, eitr, adrenaline, food and
+Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
+- **Boss diamond:** a portrait of the boss whose power you have selected. A dark sweep and a timer cover it while the power
+  recharges. A power from another mod shows its own icon.
+- **Bars:** health and stamina always, eitr and adrenaline only while your food or gear gives you some (`ShowNumbers`,
+  `EmptyFlash`).
+- **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), and in a second row above them up
+  to three kinds of mead you carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
+  `SmallDiamondSize` sets their size, and `TwoRows` off puts all six in one long row.
+- `Position`, `Scale`, `BarNumberSize`, `SmallNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
+  the panel. `HideGameBars` off shows the game's own displays as well.
+
+### Map frame, clock, status rows, compass and pickup notices
+The rest of the HUD in the same steel art. Every piece has its own config section with an `Enabled` switch, and changes
+apply right away.
+- **Map frame** (`[HudMinimap]`): a carved edge around the small map.
+- **Clock** (`[HudClock]`): the day and time under the small map. The sun rises at 6:00 and sets at 18:00. `TwelveHour`
+  shows 1:25 PM instead of 13:25, and `ShowDay` hides the day number.
+- **Status rows** (`[HudStatus]`): Rested, Wet, Cold and other effects under the clock, with their name and time left.
+  After `RowsPerColumn` rows, or when it reaches the pickup notices, the list goes on in a second column.
+- **Compass** (`[HudCompass]`): turns with the camera, north in blue. `Degrees` sets how much of the horizon it shows.
+  It hides while a boss's health bar or a raid's name is at the top (`HideForBars`).
+- **Pickup notices** (`[HudPickups]`): what you pick up, in the lower right corner. More of the same item adds to its
+  plate. `Seconds` and `MaxPlates` set how long and how many.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
