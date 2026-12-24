@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.0
+- New feature: death markers clear themselves (`[Map - Death Pins]`). Once your gravestone is gone, its marker leaves
+  the map a few seconds later. Old markers with no grave clear when you come within 40 m (`CheckRange`).
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
