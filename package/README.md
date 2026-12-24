@@ -227,6 +227,15 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Weapons and tools in water
+Weapons, shields and tools stay in your hands while you swim, and you can equip them, fight, chop and build there.
+Works with gear from other mods too. The normal game puts everything away as soon as you swim.
+- **Attacking in water** (`AllowAttacks`): turn it off to keep your gear in hand without being able to attack until you
+  can stand. Building works either way.
+- Attacks use stamina as always, and the game gives none back while you swim. At 0 stamina you start to drown.
+
+Config section `[SwimGear]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
