@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.28.0
+- New feature: weapons and tools in water (`[SwimGear]`). Weapons, shields and tools stay in your hands while you
+  swim, can be equipped in water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
