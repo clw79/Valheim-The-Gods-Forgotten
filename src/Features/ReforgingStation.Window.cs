@@ -24,8 +24,6 @@ namespace TheGodsForgotten
         private const float W = 1190f, H = 800f;      // the window's size in UI pixels
         private const float BagWidth = 700f;          // room kept free on the left for the inventory
         private const float Edge = 30f;               // gap to the right side of the screen
-        private const float PreviewTime = 1.6f;       // seconds each possible result is shown
-        private const float ResultTime = 5f;          // seconds the new result stays before the preview goes on
 
         private static readonly Color Text = new Color(0.93f, 0.91f, 0.86f);
         private static readonly Color Dim = new Color(0.66f, 0.7f, 0.75f);
@@ -50,9 +48,9 @@ namespace TheGodsForgotten
         private static string _refusal;
         private static List<Cost> _cost = new List<Cost>();
         private static float _doneAt = -1f;           // when the running reforge finishes, -1 when none is running
-        private static float _nextRefresh, _nextPreview, _openedAt;
-        private static int _preview;
-        private static QualityTiers.Tier _result;     // what the last reforge gave, while it is being shown
+        private static float _nextRefresh, _openedAt;
+        private static QualityTiers.Tier _result;     // what the last reforge gave; null until you reforge
+        private static ItemDrop.ItemData _before;     // a copy of the item as it was before that reforge
 
         // ---------------------------------------------------------------- every frame
 
@@ -83,13 +81,6 @@ namespace TheGodsForgotten
                 ZInput.GetButtonDown("JoyButtonA")) StartReforge();
 
             float now = Time.unscaledTime;
-            if (now >= _nextPreview)
-            {
-                _nextPreview = now + PreviewTime;
-                _result = null;
-                NextPreview();
-                _nextRefresh = 0f;
-            }
             if (now >= _nextRefresh)
             {
                 _nextRefresh = now + 0.25f;
@@ -138,8 +129,8 @@ namespace TheGodsForgotten
             _result = null;
             _recipe = RecipeOf(item);
             _refusal = item != null ? Refusal(item, _recipe) : null;
-            _preview = -1;
-            _nextPreview = 0f;   // shows the first possible result at once
+            _before = null;
+            _nextRefresh = 0f;
         }
 
         // Asked when you press Reforge and again when it finishes, just before paying. The refusal is worked out
@@ -158,6 +149,7 @@ namespace TheGodsForgotten
             if (!Ready(player)) return;
             CraftingStation station = player.GetCurrentCraftingStation();
             if (station != null) station.m_craftItemEffects.Create(player.transform.position, Quaternion.identity);
+            _result = null;   // the last result makes way for the new one
             _doneAt = Time.time + ReforgeTime.Value;
             _nextRefresh = 0f;
         }
@@ -168,21 +160,11 @@ namespace TheGodsForgotten
             _nextRefresh = 0f;
             _cost = CostOf(_recipe, player.GetInventory());
             if (!Ready(player)) return;   // the materials went somewhere else in the meantime
+            _before = _item.Clone();
             _result = Reforge(player, _item, _cost);
-            _nextPreview = Time.unscaledTime + ResultTime;
             station.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
             player.Message(MessageHud.MessageType.Center,
                 QualityTiers.ColouredName(_result) + " " + Localization.instance.Localize(_item.m_shared.m_name));
-        }
-
-        // The next tier that can come up, for the preview on the right.
-        private static void NextPreview()
-        {
-            for (int i = 0; i < QualityTiers.Tiers.Count; i++)
-            {
-                _preview = (_preview + 1) % QualityTiers.Tiers.Count;
-                if (ChanceOf(QualityTiers.Tiers[_preview]) > 0f) return;
-            }
         }
 
         // The chance of a tier in %, for the chosen item.
@@ -235,17 +217,16 @@ namespace TheGodsForgotten
             // With no materials to show, the line moves up into their place.
             ((RectTransform)_costHint.transform).anchoredPosition = new Vector2(48f, _cost.Count > 0 ? -516f : -440f);
 
-            // What it could become, or what it just became.
-            QualityTiers.Tier shown = _result ?? (_preview >= 0 ? QualityTiers.Tiers[_preview] : null);
-            bool preview = has && shown != null && (_result != null || _refusal == null);
-            _resultIcon.enabled = _resultRing.enabled = preview;
-            _resultTitle.text = _result != null ? "Your new quality" : "One possible result";
+            // What it just became, with the change behind each number. Before that it stays a surprise.
+            bool done = has && _result != null;
+            _resultIcon.enabled = _resultRing.enabled = done;
+            _resultTitle.text = done ? "Your new quality" : has && _refusal == null ? "Unknown until you reforge" : "";
             _resultText.text = "";
-            if (preview)
+            if (done)
             {
                 _resultIcon.sprite = _item.GetIcon();
-                MenuColors.StyleRing(_resultRing, QualityTiers.ColourOf(shown));
-                _resultText.text = Describe(_item, shown, _result == null ? _item : null, "");
+                MenuColors.StyleRing(_resultRing, QualityTiers.ColourOf(_result));
+                _resultText.text = Describe(_item, _result, _before, "");
             }
 
             string power = PowerWord(_item);
@@ -305,7 +286,7 @@ namespace TheGodsForgotten
             if (item.m_shared.m_useDurability)
                 Stat(sb, "Durability", copy.GetMaxDurability(), compare != null ? compare.GetMaxDurability() : (float?)null, true);
             if (StaminaOf(item, tier) > 0f)
-                Stat(sb, "Stamina use", StaminaOf(copy, tier), compare != null ? StaminaOf(compare, CurrentTier()) : (float?)null, false);
+                Stat(sb, "Stamina use", StaminaOf(copy, tier), compare != null ? StaminaOf(compare, QualityTiers.TierOf(compare) ?? QualityTiers.Common) : (float?)null, false);
             else
                 Stat(sb, "Weight", copy.GetNonStackedWeight(), compare != null ? compare.GetNonStackedWeight() : (float?)null, false);
             return sb.ToString();

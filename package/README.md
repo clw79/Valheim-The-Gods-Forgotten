@@ -174,7 +174,8 @@ or armour piece in your inventory and press Reforge.
 - The new tier is random, with the same chances as crafting. It can be better or worse, and you keep what you get.
 - It costs 25% of what the item takes to make (`CostPercent`), each ingredient rounded up, at least 1.
 - The item keeps its upgrade level and how worn it is.
-- The window shows the item, the cost and what you own, the possible results and the chance of each tier.
+- The window shows the item, the cost and what you own and the chance of each tier. The result stays a surprise until
+  the reforge is done.
 - For now the station takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later
   version. Until then, `HighestAge` sets the newest gear it takes.
 
