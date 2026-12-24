@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.29.0
+- New feature: faster swimming (`[Swimming]`). Swim speed grows with the Swim skill, up to twice as fast at skill 100.
+  Hold the run key to swim faster for more stamina. Treading water gives stamina back, and the skill levels 1.5x faster.
+- New: diving (`[Diving]`). Hold Left Ctrl to go down and Space to go up. Being under water uses stamina, and at 0 you
+  start to drown.
+- New: the view under water is tinted and foggy (`[UnderwaterView]`).
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

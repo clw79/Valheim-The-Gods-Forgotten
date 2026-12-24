@@ -227,6 +227,16 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Swimming and diving
+- **Swimming** (`[Swimming]`): you swim faster as your Swim skill grows, up to twice as fast at skill 100
+  (`MaxSpeedMultiplier`), and use less stamina. Hold the run key to swim 1.6x faster for twice the stamina (`FastSwim`).
+  Stop and tread water to get stamina back (`TreadWaterNormalRegen`). The skill levels 1.5x faster (`SkillXpMultiplier`).
+- **Diving** (`[Diving]`): hold Left Ctrl (`DiveKey`, or the crouch button on a controller) to go down and Space to go
+  up. Let go and you stay at that depth. Being under water uses 3 stamina a second (`StaminaDrainPerSecond`), on the sea
+  floor too, and at 0 you start to drown. `MaxDiveDepth` sets a limit.
+- **Under water** (`[UnderwaterView]`): the view gets a water-coloured fog. `FogColor`, `FogDensity` and `Brightness`
+  change how it looks.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
