@@ -64,6 +64,7 @@ namespace TheGodsForgotten
             string name = power.name.ToLowerInvariant();
             foreach (string b in Bosses)
                 if (name.Contains(b)) return Art("boss_" + b);
+            if (name.Contains("ashlands")) return Art("boss_fader");   // the game's code calls Fader's power this
             return null;
         }
     }
