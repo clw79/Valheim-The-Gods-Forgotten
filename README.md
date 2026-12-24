@@ -236,7 +236,7 @@ Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
   `EmptyFlash`).
 - **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), then up to three kinds of mead you
   carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
-- `Position`, `Scale`, `BarTextSize`, `SlotTextSize` and `TextColor` change the look. `MoveChat` keeps the chat window above
+- `Position`, `Scale`, `BarNumberSize`, `SlotNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
   the panel. `HideGameBars` off shows the game's own displays as well.
 
 ## Install

@@ -38,7 +38,7 @@ namespace TheGodsForgotten
         {
             public RectTransform Rt;
             public Image Fill, Frame;
-            public TextMeshProUGUI Text;
+            public Number Text;
             public float Length, Height;
             public float End;            // where the colour ends in the fill picture (share of its width)
             public float Start;          // where the bar comes out from under the diamond
@@ -51,16 +51,14 @@ namespace TheGodsForgotten
         {
             public RectTransform Rt;
             public Image Icon, Sweep;
-            public TextMeshProUGUI Text;
-            public string Shown;
+            public Number Text;
         }
 
         private RectTransform _panel;
         private RectTransform _holder;     // everything visible; switched off as one
         private RectTransform _diamond, _bossRect;
         private Image _boss, _bossSweep, _powerIcon;
-        private TextMeshProUGUI _powerTime;
-        private string _powerShown;
+        private Number _powerTime;
         private StatusEffect _power;
         private bool _powerKnown;
         private Bar _health, _stamina, _eitr, _adrenaline;
@@ -154,20 +152,94 @@ namespace TheGodsForgotten
             return img;
         }
 
-        private static TextMeshProUGUI Label(Transform parent, Vector2 box, Vector2 pos)
+        // White numbers with a dark edge, on a soft dark shade that fades out all around. The shade is what
+        // keeps them readable: the yellow bar is nearly as bright as the numbers.
+        private class Number
         {
-            var t = Child("Text", parent, box, pos).gameObject.AddComponent<TextMeshProUGUI>();
-            TMP_Text game = Hud.instance != null ? Hud.instance.m_healthText : null;   // the game's own font
-            if (game != null && game.font != null) t.font = game.font;
-            t.fontStyle = FontStyles.Bold;
-            t.alignment = TextAlignmentOptions.Center;
-            t.textWrappingMode = TextWrappingModes.NoWrap;
-            t.overflowMode = TextOverflowModes.Overflow;
-            t.raycastTarget = false;
-            t.outlineWidth = 0.2f;
-            t.outlineColor = new Color32(6, 10, 16, 255);
-            t.text = "";
-            return t;
+            private const float Edge = 0.2f;
+
+            private readonly TextMeshProUGUI _text;
+            private readonly Image _shade;
+            private string _shown = "";
+            private float _size = -1f;
+
+            public RectTransform Rt { get; private set; }
+
+            public Number(Transform parent, Vector2 pos)
+            {
+                Rt = Child("Number", parent, Vector2.zero, pos);
+                _shade = Picture("Shade", Rt, Vector2.zero, Vector2.zero, ShadeSprite());
+                _shade.enabled = false;
+
+                _text = Child("Text", Rt, new Vector2(320f, 80f), Vector2.zero).gameObject.AddComponent<TextMeshProUGUI>();
+                TMP_Text game = Hud.instance != null ? Hud.instance.m_healthText : null;   // the game's own font
+                if (game != null && game.font != null) _text.font = game.font;
+                _text.fontStyle = FontStyles.Bold;
+                _text.alignment = TextAlignmentOptions.Center;
+                _text.textWrappingMode = TextWrappingModes.NoWrap;
+                _text.overflowMode = TextOverflowModes.Overflow;
+                _text.raycastTarget = false;
+                _text.text = "";
+                // Half of the outline is drawn inside the letters, which leaves thin grey ones at this size.
+                // Growing the letters by as much as the outline keeps them full and white.
+                _text.outlineWidth = Edge;
+                _text.outlineColor = new Color32(4, 7, 12, 255);
+                Material mat = _text.fontMaterial;   // this text's own copy, not the game's
+                if (mat.HasProperty(ShaderUtilities.ID_FaceDilate)) mat.SetFloat(ShaderUtilities.ID_FaceDilate, Edge);
+                _text.extraPadding = true;           // room for the bigger letters
+                _text.UpdateMeshPadding();
+            }
+
+            public void Set(string text)
+            {
+                if (text == _shown) return;
+                _shown = text;
+                _text.text = text;
+                FitShade();
+            }
+
+            public void Style(float size)
+            {
+                Color ink = HudPanel.NumberColor.Value;
+                if (_text.color != ink) _text.color = ink;
+                float dark = HudPanel.NumberShade.Value;
+                if (_shade.color.a != dark) _shade.color = new Color(0.01f, 0.02f, 0.04f, dark);
+                if (_size == size) return;
+                _size = size;
+                _text.fontSize = size;
+                FitShade();
+            }
+
+            private void FitShade()
+            {
+                bool any = _shown.Length > 0;
+                if (_shade.enabled != any) _shade.enabled = any;
+                if (!any) return;
+                float width = _text.GetPreferredValues(_shown).x;
+                // The outer quarters fade out, so the solid middle covers the text.
+                _shade.rectTransform.sizeDelta = new Vector2((width + _size * 0.3f) * 1.5f, _size * 1.6f);
+            }
+        }
+
+        private static Sprite _shadeSprite;
+
+        // A patch that is solid in the middle and fades out over the outer quarter on every side.
+        private static Sprite ShadeSprite()
+        {
+            if (_shadeSprite != null) return _shadeSprite;
+            const int w = 64, h = 32;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float side = Mathf.SmoothStep(0f, 1f, Mathf.Min(x + 0.5f, w - x - 0.5f) / (w * 0.25f));
+                    float end = Mathf.SmoothStep(0f, 1f, Mathf.Min(y + 0.5f, h - y - 0.5f) / (h * 0.25f));
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, side * end));
+                }
+            tex.Apply();
+            _shadeSprite = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
+            return _shadeSprite;
         }
 
         private Bar MakeBar(string name, Vector2 size, string empty, string fill, string frame, float end)
@@ -181,7 +253,7 @@ namespace TheGodsForgotten
             b.Fill.fillMethod = Image.FillMethod.Horizontal;
             b.Fill.fillOrigin = (int)Image.OriginHorizontal.Left;
             b.Frame = Picture("Frame", b.Rt, size, Vector2.zero, HudPanel.Art(frame));
-            b.Text = Label(b.Rt, new Vector2(320f, 60f), Vector2.zero);
+            b.Text = new Number(b.Rt, Vector2.zero);
             return b;
         }
 
@@ -213,8 +285,7 @@ namespace TheGodsForgotten
             _powerIcon.enabled = false;
             _bossSweep = Sweep(_diamond, new Vector2(NoBossSize, NoBossSize));
             Picture("Frame", _diamond, big, Vector2.zero, HudPanel.Art("diamond_frame"));
-            _powerTime = Label(_diamond, new Vector2(260f, 80f), Vector2.zero);
-            _powerTime.fontSize = 54f;
+            _powerTime = new Number(_diamond, Vector2.zero);
             _built = true;
         }
 
@@ -231,7 +302,7 @@ namespace TheGodsForgotten
             s.Sweep = Sweep(s.Rt, inner);
             Picture("Frame", s.Rt, size, Vector2.zero, HudPanel.Art("diamond_frame"));
             // The timer or count sits over the lower point, clear of most of the icon.
-            s.Text = Label(s.Rt, new Vector2(SlotSize + 6f, 34f), new Vector2(0f, -22.5f));
+            s.Text = new Number(s.Rt, new Vector2(0f, -22.5f));
             return s;
         }
 
@@ -284,22 +355,16 @@ namespace TheGodsForgotten
                 b.Start = Mathf.Clamp01((PaintedHalf - middle - BarLeft) / b.Length);
                 // The number sits in the middle of the part you can see.
                 var mid = new Vector2(((b.Start + b.End) / 2f - 0.5f) * b.Length, 0f);
-                if (b.Text.rectTransform.anchoredPosition != mid) b.Text.rectTransform.anchoredPosition = mid;
-                SetText(b.Text, HudPanel.BarTextSize.Value * (b == _adrenaline ? 0.95f : 1f));
+                if (b.Text.Rt.anchoredPosition != mid) b.Text.Rt.anchoredPosition = mid;
+                b.Text.Style(HudPanel.BarNumberSize.Value * (b == _adrenaline ? 0.85f : 1f));
             }
 
             for (int i = 0; i < _slots.Length; i++)
             {
                 SetActive(_slots[i].Rt, i < 3 ? HudPanel.ShowFood.Value : HudPanel.ShowMeads.Value);
-                SetText(_slots[i].Text, HudPanel.SlotTextSize.Value);
+                _slots[i].Text.Style(HudPanel.SlotNumberSize.Value);
             }
-            SetText(_powerTime, 54f);
-        }
-
-        private static void SetText(TextMeshProUGUI t, float size)
-        {
-            if (t.fontSize != size) t.fontSize = size;
-            if (t.color != HudPanel.TextColor.Value) t.color = HudPanel.TextColor.Value;
+            _powerTime.Style(60f);
         }
 
         private static void SetBar(Bar b, float now, float max, bool roundUp)
@@ -321,7 +386,7 @@ namespace TheGodsForgotten
             if (n == b.Now && m == b.Max) return;
             b.Now = n;
             b.Max = m;
-            b.Text.text = m < 0 ? "" : n + " / " + m;
+            b.Text.Set(m < 0 ? "" : n + " / " + m);
         }
 
         // ---------------------------------------------------------------- boss power
@@ -347,8 +412,7 @@ namespace TheGodsForgotten
             bool waiting = power != null && left > 0f;
             float share = waiting ? (power.m_cooldown > 0f ? Mathf.Clamp01(left / power.m_cooldown) : 1f) : 0f;
             if (_bossSweep.fillAmount != share) _bossSweep.fillAmount = share;
-            string text = waiting ? Clock(left) : "";
-            if (text != _powerShown) { _powerShown = text; _powerTime.text = text; }
+            _powerTime.Set(waiting ? Clock(left) : "");
         }
 
         private static string Clock(float seconds)
@@ -368,7 +432,7 @@ namespace TheGodsForgotten
                 if (s.Icon.sprite != icon) s.Icon.sprite = icon;
                 if (s.Icon.color.a != iconAlpha) s.Icon.color = new Color(1f, 1f, 1f, iconAlpha);
             }
-            if (s.Shown != text) { s.Shown = text; s.Text.text = text; }
+            s.Text.Set(text);
             if (s.Sweep.fillAmount != sweep) s.Sweep.fillAmount = sweep;
         }
 

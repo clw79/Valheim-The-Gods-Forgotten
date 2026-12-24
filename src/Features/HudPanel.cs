@@ -29,8 +29,8 @@ namespace TheGodsForgotten
 
         internal static ConfigEntry<bool> Enabled, HideGameBars, ShowFood, ShowMeads, ShowNumbers, MoveChat, EmptyFlash;
         internal static ConfigEntry<Vector2> Position;
-        internal static ConfigEntry<float> Scale, SlotTextSize, BarTextSize;
-        internal static ConfigEntry<Color> TextColor;
+        internal static ConfigEntry<float> Scale, SlotNumberSize, BarNumberSize, NumberShade;
+        internal static ConfigEntry<Color> NumberColor;
 
         internal static void Init(ConfigFile config)
         {
@@ -51,11 +51,13 @@ namespace TheGodsForgotten
                 "or the time until you can drink that kind again.");
             ShowNumbers = config.Bind(Section, "ShowNumbers", true,
                 "Show the numbers on the bars, for example 85/120.");
-            TextColor = config.Bind(Section, "TextColor", new Color(0.95f, 0.96f, 0.97f, 1f),
+            NumberColor = config.Bind(Section, "NumberColor", Color.white,
                 "Colour of the numbers and timers.");
-            BarTextSize = config.Bind(Section, "BarTextSize", 29f,
+            NumberShade = config.Bind(Section, "NumberShade", 0.6f,
+                new ConfigDescription("How dark the soft shade behind the numbers is. 0 is no shade, 1 is black.", new AcceptableValueRange<float>(0f, 1f)));
+            BarNumberSize = config.Bind(Section, "BarNumberSize", 40f,
                 new ConfigDescription("Size of the numbers on the bars, before Scale.", new AcceptableValueRange<float>(16f, 60f)));
-            SlotTextSize = config.Bind(Section, "SlotTextSize", 26f,
+            SlotNumberSize = config.Bind(Section, "SlotNumberSize", 30f,
                 new ConfigDescription("Size of the timers and counts on the small diamonds.", new AcceptableValueRange<float>(12f, 44f)));
             MoveChat = config.Bind(Section, "MoveChat", true,
                 "Lift the chat window so it sits above the panel instead of behind it.");
