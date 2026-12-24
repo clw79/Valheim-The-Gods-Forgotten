@@ -232,7 +232,8 @@ Look at anything with a countdown and the time left shows under its name, such a
 - **Crafting:** fermenters, cooking stations and ovens (ready, then burns), and smelters, kilns, blast furnaces,
   windmills, spinning wheels and eitr refineries (the current item, the whole queue, and when the fuel runs out first).
   A station that has stopped says why, such as "Waiting for wind".
-- **Farm:** crops and saplings, beehives, sap extractors, warm eggs, and picked berry bushes that regrow.
+- **Farm:** crops and saplings, beehives, sap extractors, warm eggs, picked berry bushes that regrow, and tree
+  stumps that grow back.
 - **Animals:** roughly how long until one is tame, how long a tame stays fed, when a baby is due and when it grows up.
 - **Fires:** how long the fuel lasts. Hidden while `[EternalFlames]` is on.
 - Each kind has its own switch. Choose "12m 30s" or "12:30" (`TimeFormat`), real or in-game time (`TimeBase`), a

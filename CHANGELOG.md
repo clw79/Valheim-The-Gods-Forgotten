@@ -2,8 +2,8 @@
 
 ## 0.26.0
 - New feature: time left on hover (`[Timers]`). Look at crops, fermenters, smelters, cooking stations, beehives, sap
-  extractors, eggs, animals, fires or picked berry bushes to see how long is left. Each kind has its own switch, and
-  `TimeFormat`, `TimeBase`, `ShowPercent` and `TextColor` change how the time looks.
+  extractors, eggs, animals, fires, picked berry bushes or tree stumps to see how long is left. Each kind has its own
+  switch, and `TimeFormat`, `TimeBase`, `ShowPercent` and `TextColor` change how the time looks.
 
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.

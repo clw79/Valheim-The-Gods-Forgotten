@@ -26,6 +26,7 @@ namespace TheGodsForgotten
     //  - Pregnancy: ZDO "pregnant" start time plus m_pregnancyDuration. Offspring grow up after
     //    Growup.m_growTime since they spawned.
     //  - Fires: ZDO "fuel" times m_secPerFuel.
+    //  - Tree stumps: the game never touches them again, but RegrowTrees counts down on them.
     //  - Berry bushes and other regrowing pickables: ZDO "pickedTime" plus m_respawnTimeMinutes.
     //
     // What this feature does: postfixes on each object's hover text read those same values and add a
@@ -52,6 +53,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> Breeding;
         internal static ConfigEntry<bool> Fires;
         internal static ConfigEntry<bool> Pickables;
+        internal static ConfigEntry<bool> TreeStumps;
         internal static ConfigEntry<TimeFormat> Format;
         internal static ConfigEntry<TimeBase> Base;
         internal static ConfigEntry<bool> ShowPercent;
@@ -117,6 +119,9 @@ namespace TheGodsForgotten
                 "Hidden while EternalFlames is on, since fires never run out then.");
             Pickables = config.Bind(Section, "Pickables", true,
                 "Picked berry bushes and other things that regrow: time until they regrow.");
+            TreeStumps = config.Bind(Section, "TreeStumps", true,
+                "Tree stumps that grow back (RegrowTrees): time until the sapling comes up, or until the tree is " +
+                "back if it has no sapling. The sapling then shows its own time, like any other plant.");
             Format = config.Bind(Section, "TimeFormat", TimeFormat.Short,
                 "Short shows '1h 05m' or '12m 30s'. Clock shows '1:05:00' or '12:30'.");
             Base = config.Bind(Section, "TimeBase", TimeBase.RealTime,
@@ -139,6 +144,8 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(CharacterPatch));
             Plugin.Harmony.PatchAll(typeof(FireplacePatch));
             Plugin.Harmony.PatchAll(typeof(PickablePatch));
+
+            if (FindRegrowTrees(config)) Plugin.Harmony.PatchAll(typeof(StumpPatch));
         }
 
         // ---------- helpers ----------
@@ -596,6 +603,89 @@ namespace TheGodsForgotten
                 if (string.IsNullOrEmpty(__result))
                     __result = Localization.instance.Localize(__instance.GetHoverName());
                 __result = Insert(__result, Countdown("Regrows", since, total));
+            }
+        }
+
+        // ---------- tree stumps ----------
+
+        // The countdown belongs to the RegrowTrees feature. It is looked up by name, so this feature
+        // also builds and runs without it; then stumps simply show no time.
+        private static ConfigEntry<bool> regrowEnabled;
+        private static ConfigEntry<float> stumpDays;
+        private static ConfigEntry<float> saplingDays;
+        private static Func<string, GameObject> regrowSaplingFor;
+        private static Func<string, bool> regrowTreeAllowed;
+        private static Func<GameObject, bool> regrowIsBlocked;
+        private static Func<Vector3, bool> regrowPlayerInTheWay;
+        private static Func<double> regrowDaySeconds;
+
+        private static bool FindRegrowTrees(ConfigFile config)
+        {
+            Type regrow = typeof(Timers).Assembly.GetType("TheGodsForgotten.RegrowTrees");
+            if (regrow == null) return false;
+            const string section = "RegrowTrees";
+            if (!config.TryGetEntry(section, "Enabled", out regrowEnabled) ||
+                !config.TryGetEntry(section, "StumpDays", out stumpDays) ||
+                !config.TryGetEntry(section, "SaplingDays", out saplingDays))
+            {
+                Plugin.Log.LogWarning("Timers: RegrowTrees did not start, so tree stumps show no time.");
+                return false;
+            }
+            regrowSaplingFor = AccessTools.MethodDelegate<Func<string, GameObject>>(AccessTools.Method(regrow, "SaplingFor"));
+            regrowTreeAllowed = AccessTools.MethodDelegate<Func<string, bool>>(AccessTools.Method(regrow, "TreeAllowed"));
+            regrowIsBlocked = AccessTools.MethodDelegate<Func<GameObject, bool>>(AccessTools.Method(regrow, "IsBlocked"));
+            regrowPlayerInTheWay = AccessTools.MethodDelegate<Func<Vector3, bool>>(AccessTools.Method(regrow, "PlayerInTheWay"));
+            regrowDaySeconds = AccessTools.MethodDelegate<Func<double>>(AccessTools.Method(regrow, "DaySeconds"));
+            return true;
+        }
+
+        // Looking for building pieces around a stump goes through all of them, so the answer is kept
+        // for two seconds, like the beehive's.
+        private static int stumpChecked;
+        private static float stumpNextCheck;
+        private static bool stumpBlocked;
+
+        private static bool StumpBlocked(GameObject stump, bool hasSapling)
+        {
+            int id = stump.GetInstanceID();
+            if (id != stumpChecked || Time.time >= stumpNextCheck)
+            {
+                stumpChecked = id;
+                stumpNextCheck = Time.time + 2f;
+                stumpBlocked = regrowIsBlocked(stump) || (!hasSapling && regrowPlayerInTheWay(stump.transform.position));
+            }
+            return stumpBlocked;
+        }
+
+        // A stump's name comes from the game's plain HoverText component, which many other objects
+        // have too. Only stumps carry RegrowTrees' notes, so the rest are left alone.
+        [HarmonyPatch(typeof(HoverText), nameof(HoverText.GetHoverText))]
+        private static class StumpPatch
+        {
+            private static void Postfix(HoverText __instance, ref string __result)
+            {
+                if (!On(TreeStumps) || !regrowEnabled.Value || ZNetScene.instance == null) return;
+                ZDO zdo = Zdo(__instance);
+                if (zdo == null) return;
+                string tree = zdo.GetString("TGF_RegrowTree", "");
+                long cut = zdo.GetLong("TGF_RegrowCut", 0L);
+                if (tree.Length == 0 || cut == 0L) return;
+                if (!regrowTreeAllowed(tree) || ZNetScene.instance.GetPrefab(tree) == null) return;
+
+                bool hasSapling = regrowSaplingFor(tree) != null;
+                float days = hasSapling ? stumpDays.Value : stumpDays.Value + saplingDays.Value;
+                // Each stump gets its own random speed a few seconds after the tree falls. Until then
+                // the time is a rough one.
+                float factor = zdo.GetFloat("TGF_RegrowFactor", 0f);
+                double total = days * regrowDaySeconds() * (factor > 0f ? factor : 1f);
+                double since = ZNet.instance.GetTimeSeconds() - cut;
+
+                string what = hasSapling ? "Sapling" : "Grows back";
+                string line;
+                if (since >= total && StumpBlocked(__instance.gameObject, hasSapling)) line = "Waiting for free space";
+                else if (since < total && factor <= 0f) line = what + " in ~" + FormatTime(total - since);
+                else line = Countdown(what, since, total);
+                __result = Insert(__result, line);
             }
         }
     }
