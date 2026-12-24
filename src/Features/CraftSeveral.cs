@@ -14,14 +14,15 @@ namespace TheGodsForgotten
     // how many your materials and bag space allow. Shift+click changes it by 10, Ctrl+click goes to the most or back
     // to 1. On a controller, while the crafting panel has the focus: D-pad left/right, with LT for 10 and RT for all.
     //
-    // How it works: the game can already craft five at once (hold Shift, "Craft x 5"). That number is a plain field,
-    // InventoryGui.m_multiCraftAmount, and the game multiplies the materials, the bag space check, the skill gain and
-    // the result by it. So we don't craft anything ourselves. We put your number in that field and tell the game you
-    // asked for several (m_touchMultiCrafting, the switch a long press on a touch screen sets).
+    // The items are made one at a time: the bar runs once per item, each run takes one item's materials and gives one
+    // item. So Cancel keeps what is already made and leaves the rest of your materials alone.
     //
-    //  - UpdateRecipe (every frame): draws the recipe, so the material list shows the cost of all of them.
-    //  - OnCraftPressed: the craft starts. We remember the amount, because you can pick another recipe meanwhile.
-    //  - DoCrafting: the bar is full. The materials are only taken here, so cancelling costs nothing.
+    // How it works: the game can already show and check the cost of several (hold Shift, "Craft x 5"). That number is
+    // a plain field, InventoryGui.m_multiCraftAmount. We put your amount in it, so the material list shows the cost
+    // of all of them. The crafting itself is the game's own craft of one item, started again and again:
+    //  - OnCraftPressed: you pressed Craft. The game starts the bar; we make it a craft of one and remember how many.
+    //  - DoCrafting: the bar is full and the game makes the item. We check that it worked and count down.
+    //  - UpdateRecipe (every frame) runs the bar. After it, if there are more to make, we start the bar again.
     [Feature(600)]
     internal static class CraftSeveral
     {
@@ -32,7 +33,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> CapToAffordable;
         internal static ConfigEntry<int> MaxAmount;
         internal static ConfigEntry<int> BigStep;
-        internal static ConfigEntry<bool> TimePerItem;
+        internal static ConfigEntry<float> SecondsPerItem;
         internal static ConfigEntry<bool> Controller;
         internal static ConfigEntry<float> Width;
 
@@ -65,9 +66,9 @@ namespace TheGodsForgotten
             BigStep = config.Bind(Section, "ShiftStep", 10,
                 new ConfigDescription("How much Shift+click on - or + changes the amount (LT with the D-pad on a controller).",
                     new AcceptableValueRange<int>(2, 100)));
-            TimePerItem = config.Bind(Section, "CraftTimePerItem", false,
-                "Off: crafting several never takes longer than the game's own Craft x 5 (6 seconds). " +
-                "On: every item takes its full crafting time (2 seconds each). Crafting skill makes both faster.");
+            SecondsPerItem = config.Bind(Section, "SecondsPerItem", 2f,
+                new ConfigDescription("How long each item takes when you craft several, in seconds. 2 is the game's own time " +
+                    "for one item. Crafting skill makes it faster, as usual.", new AcceptableValueRange<float>(0.1f, 10f)));
             Controller = config.Bind(Section, "ControllerButtons", true,
                 "D-pad left and right change the amount while the crafting panel has the focus. LT: bigger steps. RT: most, or back to 1.");
             Width = config.Bind(Section, "ControlsWidth", 180f,
@@ -84,12 +85,13 @@ namespace TheGodsForgotten
         // ---------------------------------------------------------------- the amount
 
         private static int _amount = 1;       // what the buttons show
-        private static int _running;          // the amount being crafted right now, 0 when that isn't a craft of ours
+        private static int _left;             // items still to make in the running batch, 0 when no batch is running
+        private static int _total;            // how many that batch started with
         private static int _possible;         // how many you could make
         private static Recipe _shown;         // the recipe the amount belongs to
         private static float _nextCount;
-        private static int _gameAmount = -1;  // the game's own 5 and 6 seconds
-        private static float _gameDuration;
+        private static int _gameAmount = -1;  // the game's own numbers: 5 at once, 2 seconds for one
+        private static float _gameSeconds;
 
         // The recipe picked in the list, or null for nothing or an upgrade (those are always one at a time).
         private static Recipe Selected(InventoryGui gui)
@@ -149,13 +151,14 @@ namespace TheGodsForgotten
         // Puts the chosen amount into the game's own "craft several" fields.
         private static void TellGame(InventoryGui gui, Recipe recipe)
         {
-            if (_gameAmount < 0) { _gameAmount = gui.m_multiCraftAmount; _gameDuration = gui.m_multiCraftDuration; }
-            bool several = recipe != null && recipe == _shown && _amount > 1;
+            if (_gameAmount < 0) { _gameAmount = gui.m_multiCraftAmount; _gameSeconds = gui.m_craftDuration; }
+            bool several = _left == 0 && recipe != null && recipe == _shown && _amount > 1;
             if (several) TouchMulti(gui) = true;
             else if (_told) TouchMulti(gui) = false;
             _told = several;
             // With an amount of 1 this makes the game's Shift+Craft craft one as well.
             gui.m_multiCraftAmount = several ? _amount : ReplaceCraftX5.Value ? 1 : _gameAmount;
+            gui.m_craftDuration = _left > 0 ? SecondsPerItem.Value : _gameSeconds;
         }
         private static bool _told;
 
@@ -300,27 +303,58 @@ namespace TheGodsForgotten
             return t;
         }
 
-        // ---------------------------------------------------------------- bonus items
+        // ---------------------------------------------------------------- one after another
 
-        // With a crafting skill the game sometimes gives a bonus item. For "Craft x 5" it adds the running total each
-        // time (1, then 2 more, then 3 more...), which is harmless for 5 but would give hundreds for 100. And if the
-        // bonus doesn't fit in your bag, the game crafts nothing at all. So for several items we switch its roll off
-        // and do our own: one fair roll per craft, and only as many as fit.
-        private static bool _rollBonus;
-        private static int _bonus;
-        private static float _gameBonusChance;
+        private static bool _made;        // the game just finished one item of the batch
+        private static bool _finished;    // the bar just ran full
+        private static int _failed;       // times in a row the game made nothing
 
-        private static int RollBonus(InventoryGui gui, Player player, Recipe recipe, int result)
+        // Called right after the bar ran full: start the next item, or stop.
+        private static void Next(InventoryGui gui, Player player)
         {
+            Recipe recipe = CraftRecipe(gui);
+            if (_made) { _left--; _failed = 0; }
+            // A bonus item from your crafting skill that doesn't fit in the bag makes the game craft nothing (and take
+            // nothing). Trying again usually works, but don't keep at it forever.
+            else _failed++;
+            if (_left <= 0) return;
+            if (recipe == null || _failed >= 3 || !CanMake(player, recipe, 1))
+            {
+                player.Message(MessageHud.MessageType.Center, "Crafted " + (_total - _left) + " of " + _total);
+                _left = 0;
+                return;
+            }
+            CraftTimer(gui) = 0f;
             CraftingStation station = player.GetCurrentCraftingStation();
-            if (station == null || station.m_craftingSkill == Skills.SkillType.None ||
-                recipe.m_item.m_itemData.m_shared.m_maxStackSize <= 1) return 0;
-            float chance = player.GetSkillFactor(station.m_craftingSkill) * _gameBonusChance;
-            int bonus = 0;
-            for (int i = 0; i < _running; i++)
-                if (UnityEngine.Random.value < chance) bonus += gui.m_craftBonusAmount;
-            while (bonus > 0 && !player.GetInventory().CanAddItem(recipe.m_item.gameObject, result + bonus)) bonus--;
-            return bonus;
+            EffectList start = recipe.m_craftingStation == null ? gui.m_craftItemEffects : station != null ? station.m_craftItemEffects : null;
+            if (start != null) start.Create(player.transform.position, Quaternion.identity);
+        }
+
+        // While a craft runs the game ignores Esc and Tab, which is fine for two seconds but not for a long batch. So
+        // here they stop the batch, like Cancel. Pressing again closes the window.
+        private static void StopKeys(InventoryGui gui)
+        {
+            if (_left <= 0 || Util.Typing()) return;
+            if (!ZInput.GetKeyDown(KeyCode.Escape) && !ZInput.GetButtonDown("Inventory") && !ZInput.GetButtonDown("JoyButtonB")) return;
+            _left = 0;
+            CraftTimer(gui) = -1f;
+        }
+
+        // "2 / 5" on the progress bar.
+        private static TMP_Text _progress;
+
+        private static void ShowProgress(InventoryGui gui)
+        {
+            bool show = _left > 0;
+            if (_progress == null)
+            {
+                if (!show) return;
+                _progress = MakeText(gui, (RectTransform)gui.m_craftProgressBar.transform, 18f);
+                _progress.name = "TheGodsForgotten_CraftProgress";
+            }
+            if (_progress.gameObject.activeSelf != show) _progress.gameObject.SetActive(show);
+            string text = show ? (_total - _left + 1) + " / " + _total : "";
+            if (show && _progress.text != text) _progress.text = text;
         }
 
         // ---------------------------------------------------------------- hooks
@@ -344,7 +378,10 @@ namespace TheGodsForgotten
                 try
                 {
                     Player player = Player.m_localPlayer;
-                    if (player != null && InventoryGui.IsVisible()) Tick(__instance, player);
+                    if (player == null || !InventoryGui.IsVisible()) return;
+                    StopKeys(__instance);
+                    Tick(__instance, player);
+                    ShowProgress(__instance);
                 }
                 catch (Exception ex) { Log(ex); }
             }
@@ -357,13 +394,19 @@ namespace TheGodsForgotten
                 catch (Exception ex) { Log(ex); }
             }
 
-            // Holding Shift with an amount of 1 would write "Craft x 1" on the button.
+            // Starts the next item of a batch. (UpdateRecipe stops the bar right after DoCrafting, so this can't be
+            // done any earlier.) And holding Shift with an amount of 1 would write "Craft x 1" on the button.
             [HarmonyPatch(typeof(InventoryGui), "UpdateRecipe")]
             [HarmonyPostfix]
-            private static void AfterDraw(InventoryGui __instance)
+            private static void AfterDraw(InventoryGui __instance, Player player)
             {
                 try
                 {
+                    if (_finished)
+                    {
+                        _finished = false;
+                        if (_left > 0) Next(__instance, player);
+                    }
                     if (__instance.m_multiCraftAmount != 1 || !(ZInput.GetButton("AltPlace") || ZInput.GetButton("JoyLStick"))) return;
                     if (Selected(__instance) == null) return;
                     TMP_Text label = __instance.m_craftButton.GetComponentInChildren<TMP_Text>();
@@ -388,68 +431,44 @@ namespace TheGodsForgotten
                 {
                     // The timer is exactly 0 only when the game really started a craft just now.
                     if (!__runOriginal || CraftTimer(__instance) != 0f) return;
-                    _running = 0;
+                    _left = 0;
                     if (!MultiCrafting(__instance) || CraftUpgradeItem(__instance) != null) return;
-                    int n = __instance.m_multiCraftAmount;
-                    if (n <= 1) { MultiCrafting(__instance) = false; return; }
-                    _running = n;
-                    float each = __instance.m_craftDuration * n;
-                    __instance.m_multiCraftDuration = TimePerItem.Value ? each : Mathf.Min(each, _gameDuration);
+                    // The game's own Craft x 5, for those who kept it.
+                    if (!_told && __instance.m_multiCraftAmount > 1) return;
+                    MultiCrafting(__instance) = false;   // the bar makes one item
+                    if (!_told) return;
+                    _left = _total = _amount;
+                    _failed = 0;
                 }
                 catch (Exception ex) { Log(ex); }
             }
 
+            // The game doesn't say whether it made something, so count that item in the bag before and after.
             [HarmonyPatch(typeof(InventoryGui), "DoCrafting")]
             [HarmonyPrefix]
             private static void BeforeFinish(InventoryGui __instance, Player player, out int __state)
             {
-                __state = -1;
-                if (_running <= 1 || CraftRecipe(__instance) == null) return;
-                // The amount this craft was started with; the buttons may show another recipe's by now.
-                __instance.m_multiCraftAmount = _running;
-                _gameBonusChance = __instance.m_craftBonusChance;
-                __instance.m_craftBonusChance = 0f;
-                _rollBonus = true;
-                _bonus = 0;
-                __state = player.GetInventory().CountItems(CraftRecipe(__instance).m_item.m_itemData.m_shared.m_name);
+                __state = _left > 0 && CraftRecipe(__instance) != null ? Count(__instance, player) : -1;
+                _made = false;
             }
 
-            // DoCrafting asks the recipe how many items come out, before anything else. Our bonus is added there.
-            [HarmonyPatch(typeof(Recipe), nameof(Recipe.GetAmount))]
-            [HarmonyPostfix]
-            private static void AddBonus(Recipe __instance, ref int __result)
-            {
-                if (!_rollBonus) return;
-                _rollBonus = false;
-                try
-                {
-                    _bonus = RollBonus(InventoryGui.instance, Player.m_localPlayer, __instance, __result);
-                    __result += _bonus;
-                }
-                catch (Exception ex) { Log(ex); }
-            }
-
-            // Runs even if DoCrafting fails, so the game always gets its own numbers back.
             [HarmonyPatch(typeof(InventoryGui), "DoCrafting")]
-            [HarmonyFinalizer]
+            [HarmonyPostfix]
             private static void AfterFinish(InventoryGui __instance, Player player, int __state)
             {
-                _rollBonus = false;
-                _running = 0;
                 _nextCount = 0f;
-                if (__state < 0) return;
-                __instance.m_craftBonusChance = _gameBonusChance;
-                try
-                {
-                    if (_bonus <= 0 || player.GetInventory().CountItems(CraftRecipe(__instance).m_item.m_itemData.m_shared.m_name) <= __state) return;
-                    // The same floating "+2" and sparkle the game shows for a bonus.
-                    CraftingStation station = player.GetCurrentCraftingStation();
-                    Vector3 at = (station != null ? station.transform.position : player.transform.position) + Vector3.up;
-                    DamageText.instance.ShowText(DamageText.TextType.Bonus, at, "+" + _bonus, true);
-                    __instance.m_craftBonusEffect.Create(at, Quaternion.identity);
-                }
-                catch (Exception ex) { Log(ex); }
+                _finished = true;
+                _made = __state >= 0 && Count(__instance, player) > __state;
             }
+
+            private static int Count(InventoryGui gui, Player player)
+            {
+                return player.GetInventory().CountItems(CraftRecipe(gui).m_item.m_itemData.m_shared.m_name);
+            }
+
+            [HarmonyPatch(typeof(InventoryGui), "OnCraftCancelPressed")]
+            [HarmonyPostfix]
+            private static void Cancelled() { _left = 0; }
 
             // Closing the window: back to 1 for next time.
             [HarmonyPatch(typeof(InventoryGui), nameof(InventoryGui.Hide))]
@@ -457,7 +476,7 @@ namespace TheGodsForgotten
             private static void Closed()
             {
                 _amount = 1;
-                _running = 0;
+                _left = 0;
             }
         }
     }

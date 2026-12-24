@@ -2,8 +2,8 @@
 
 ## 0.30.0
 - New feature: craft several at once (`[CraftSeveral]`). Choose the amount beside the Craft button with -, + and Max, and
-  see how many you can make. Shift+click changes it by 10, Ctrl+click goes to the most or back to 1. It replaces the
-  game's own "Craft x 5" (`ReplaceCraftX5`).
+  see how many you can make. Shift+click changes it by 10, Ctrl+click goes to the most or back to 1. The items are made
+  one at a time, so Cancel keeps what is already made. It replaces the game's own "Craft x 5" (`ReplaceCraftX5`).
 - Fixed: crafting several weapons or armour pieces at once gave only the last one a quality tier. Each now gets its own.
 
 ## 0.18.0

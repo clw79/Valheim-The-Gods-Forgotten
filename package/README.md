@@ -230,11 +230,12 @@ Config section `[ShipwreckLoot]`.
 ### Craft several at once
 Config section `[CraftSeveral]`.
 - Beside the Craft button you choose how many to make: `-`, `+` and `Max`, with the most you can make right now shown
-  behind the amount. The material list shows the cost of all of them, and materials are only taken when the bar is full.
+  behind the amount. The material list shows the cost of all of them.
+- The items are made one at a time: each run of the bar takes one item's materials and gives one item. Cancel, Esc or
+  Tab stops, and you keep what is already made. `SecondsPerItem` (2) sets how long each takes.
 - Shift+click changes the amount by 10 (`ShiftStep`), Ctrl+click goes to the most or back to 1. On a controller: D-pad
   left and right, with LT for bigger steps and RT for the most (`ControllerButtons`).
 - It replaces the game's own "Craft x 5" on Shift (`ReplaceCraftX5`). Several weapons each get their own quality tier.
-- Crafting several takes at most as long as the game's Craft x 5, or full time per item with `CraftTimePerItem`.
 - `MaxAmount`, `CapToAffordable` and `ControlsWidth` set the limits and the room for the buttons.
 
 ## Install
