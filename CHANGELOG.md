@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.23.0
+- New feature: dual axe combo (`[DualAxeCombo]`). Dual axes swing right, left, right instead of repeating the first
+  right-hand swing. You can wait up to 0.8 seconds between swings (`ComboWindow`, normally 0.2), and hitting a tree no
+  longer starts the combo over (`KeepComboOnHit`). `Animations` picks which weapons count, and `AllMeleeWeapons` (off)
+  does the same for every melee weapon with a combo.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
