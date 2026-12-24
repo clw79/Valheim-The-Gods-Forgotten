@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.33.0
+- New feature: the HUD panel (`[HudPanel]`), a carved steel panel in the lower left with new art. It replaces the game's
+  health, stamina, eitr, adrenaline, food and Forsaken power displays (`HideGameBars`).
+  - The big diamond shows the boss whose power you have, with a sweep and timer while it recharges.
+  - Health and stamina always show. The eitr and adrenaline bars only show while your food or gear gives you some.
+  - Six small diamonds: the three foods you have eaten with their time left, and up to three kinds of mead you carry.
+  - Position, size, text and each part can be changed in the config while playing. If anything goes wrong with the panel,
+    the game's own bars come back.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

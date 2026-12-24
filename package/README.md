@@ -227,6 +227,18 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### HUD panel
+One carved steel panel in the lower left instead of the game's separate health, stamina, eitr, adrenaline, food and
+Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
+- **Boss diamond:** a portrait of the boss whose power you have selected. A dark sweep and a timer cover it while the power
+  recharges. A power from another mod shows its own icon.
+- **Bars:** health and stamina always, eitr and adrenaline only while your food or gear gives you some (`ShowNumbers`,
+  `EmptyFlash`).
+- **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), then up to three kinds of mead you
+  carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
+- `Position`, `Scale`, `BarTextSize`, `SlotTextSize` and `TextColor` change the look. `MoveChat` keeps the chat window above
+  the panel. `HideGameBars` off shows the game's own displays as well.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
