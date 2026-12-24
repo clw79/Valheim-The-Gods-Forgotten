@@ -227,6 +227,16 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Craft several at once
+Config section `[CraftSeveral]`.
+- Beside the Craft button you choose how many to make: `-`, `+` and `Max`, with the most you can make right now shown
+  behind the amount. The material list shows the cost of all of them, and materials are only taken when the bar is full.
+- Shift+click changes the amount by 10 (`ShiftStep`), Ctrl+click goes to the most or back to 1. On a controller: D-pad
+  left and right, with LT for bigger steps and RT for the most (`ControllerButtons`).
+- It replaces the game's own "Craft x 5" on Shift (`ReplaceCraftX5`). Several weapons each get their own quality tier.
+- Crafting several takes at most as long as the game's Craft x 5, or full time per item with `CraftTimePerItem`.
+- `MaxAmount`, `CapToAffordable` and `ControlsWidth` set the limits and the room for the buttons.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

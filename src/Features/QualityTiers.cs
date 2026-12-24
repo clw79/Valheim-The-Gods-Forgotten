@@ -232,36 +232,62 @@ namespace TheGodsForgotten
                 _carry = null;
             }
 
-            // The game makes the crafted item here. Give it its tier, then fill its durability to the new maximum
-            // (the game filled it before the tier existed).
+            // The game makes the crafted items here. When you craft several weapons at once it makes several separate
+            // items but hands back only the last one, so we remember what was in the bag before and give every new
+            // item its own roll.
+            [HarmonyPatch(typeof(Inventory), nameof(Inventory.AddItem),
+                new[] { typeof(string), typeof(int), typeof(int), typeof(int), typeof(long), typeof(string),
+                        typeof(Vector2i), typeof(bool), typeof(bool), typeof(bool) })]
+            [HarmonyPrefix]
+            private static void Before(Inventory __instance, int stack, out HashSet<ItemDrop.ItemData> __state)
+            {
+                __state = _crafting && !_upgrading && stack > 1 && Enabled.Value
+                    ? new HashSet<ItemDrop.ItemData>(__instance.GetAllItems()) : null;
+            }
+
             [HarmonyPatch(typeof(Inventory), nameof(Inventory.AddItem),
                 new[] { typeof(string), typeof(int), typeof(int), typeof(int), typeof(long), typeof(string),
                         typeof(Vector2i), typeof(bool), typeof(bool), typeof(bool) })]
             [HarmonyPostfix]
-            private static void GiveTier(ItemDrop.ItemData __result)
+            private static void GiveTier(Inventory __instance, ItemDrop.ItemData __result, HashSet<ItemDrop.ItemData> __state)
             {
                 if (!_crafting || __result == null || !Enabled.Value || !CanHaveTier(__result)) return;
-                if (TierOf(__result) != null) return;
 
-                Tier tier;
-                if (_upgrading)
-                {
-                    // An upgrade keeps the old tier. Old gear with no tier stays without one (Common).
-                    if (_carry == null) return;
-                    tier = _carry;
-                }
+                var rolled = new List<Tier>();
+                if (__state == null) Give(__result, rolled);
                 else
-                {
-                    tier = Roll();
-                }
-                SetTier(__result, tier);
-                __result.m_durability = __result.GetMaxDurability();
+                    foreach (ItemDrop.ItemData item in __instance.GetAllItems())
+                        if (!__state.Contains(item) && CanHaveTier(item)) Give(item, rolled);
 
-                if (!_upgrading && CraftMessage.Value && Player.m_localPlayer != null)
+                if (rolled.Count > 0 && !_upgrading && CraftMessage.Value && Player.m_localPlayer != null)
+                    Player.m_localPlayer.Message(MessageHud.MessageType.Center,
+                        Rolled(rolled) + " " + Localization.instance.Localize(__result.m_shared.m_name));
+            }
+
+            // Give one item its tier, then fill its durability to the new maximum (the game filled it before the
+            // tier existed).
+            private static void Give(ItemDrop.ItemData item, List<Tier> rolled)
+            {
+                if (TierOf(item) != null) return;
+                // An upgrade keeps the old tier. Old gear with no tier stays without one (Common).
+                if (_upgrading && _carry == null) return;
+                Tier tier = _upgrading ? _carry : Roll();
+                SetTier(item, tier);
+                item.m_durability = item.GetMaxDurability();
+                rolled.Add(tier);
+            }
+
+            // "Blessed", or for several "2 Common, 1 Blessed", best last.
+            private static string Rolled(List<Tier> rolled)
+            {
+                if (rolled.Count == 1) return ColouredName(rolled[0]);
+                var parts = new List<string>();
+                foreach (Tier t in Tiers)
                 {
-                    string name = Localization.instance.Localize(__result.m_shared.m_name);
-                    Player.m_localPlayer.Message(MessageHud.MessageType.Center, ColouredName(tier) + " " + name);
+                    int n = rolled.FindAll(r => r == t).Count;
+                    if (n > 0) parts.Add(n + " " + ColouredName(t));
                 }
+                return string.Join(", ", parts.ToArray());
             }
         }
     }
