@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.24.0
+- New feature: auto shield (`[AutoShield]`). Taking out a one-handed weapon with an empty off hand also puts on a shield
+  from your hotbar: the one you used last (`PreferLastShield`), otherwise the leftmost. It can look through your whole
+  bag too (`SearchWholeInventory`, off). A torch in your off hand stays there (`KeepTorch`), and broken shields are
+  passed over (`SkipBrokenShields`).
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
