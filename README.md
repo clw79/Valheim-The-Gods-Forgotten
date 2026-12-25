@@ -227,6 +227,18 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Ore Rack and Ingot Rack
+Config sections `[OreRack]` and `[IngotRack]`. Both are on the hammer's Furniture tab, need a workbench nearby and open
+like a chest with 24 slots (`Width`, `Height`). They cost 20 wood and 6 or 8 bronze nails (`Recipe`).
+- **Ore Rack:** takes only ore and scrap (`OreOnly`). The 4 closest smelters and blast furnaces within 8 m take their ore
+  from it, the top left slot first (`FeedSmelters`, `MaxSmelters`, `LinkRange`). They still need coal.
+- **Ingot Rack:** takes only metal bars (`BarsOnly`). Bars from the 3 closest smelters and blast furnaces within 8 m go
+  straight onto it (`CollectBars`, `MaxSmelters`, `LinkRange`). When it's full, they drop as usual.
+- The ore and bars you see grow with what is stored (`ShowContents`), and looking at a rack lists the amounts
+  (`ShowAmounts`). Glowing lines show which smelters a rack works with.
+- Ore and metals from game updates and other mods work by themselves. Add other items with `AlsoAccepts`.
+- `Enabled` turns a rack off. Racks you built then stay as plain chests. In multiplayer, everyone needs the mod.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

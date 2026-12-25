@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.44.0
+- New: the **Ore Rack** (`[OreRack]`) holds ore and scrap, and feeds the 4 closest smelters and blast furnaces within 8 m.
+- New: the **Ingot Rack** (`[IngotRack]`) takes in the bars that the 3 closest smelters and blast furnaces within 8 m make.
+- Both show what they hold: a half full rack looks half full. Look at a rack to see the amounts.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
