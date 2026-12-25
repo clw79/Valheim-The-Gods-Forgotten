@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0
+- New feature: more hearth sizes (`[HearthSizes]`). Build hearths of 4x4, 4x2 and 2x2 with the hammer, for 20, 10 and 5
+  stone, or list your own sizes and costs in `Sizes`. Flames, smoke and light fit the size (`FitFlames`). Placed hearths
+  stay when a size is taken off the list. Idea and default sizes from Hearth Sizes by Pechyvo (MIT licence).
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

@@ -227,6 +227,15 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### More hearth sizes
+Config section `[HearthSizes]`.
+- The hammer has three more hearths, right after the normal one (which is about 4x3): 4x4 for 20 stone, 4x2 for 10 and
+  2x2 for 5. They need a stonecutter and give the same comfort and warmth as the normal hearth.
+- Flames, smoke, light and the part that burns you fit the size of the hearth (`FitFlames`).
+- `Sizes` is the list, written `width x depth : stone`, from 1 to 10 metres. Add `3x3:12`, for example. Taking a size off
+  the list only hides it from the hammer: hearths you placed stay.
+- In multiplayer, everyone needs the mod to see these hearths. Without the mod they are gone from view.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
