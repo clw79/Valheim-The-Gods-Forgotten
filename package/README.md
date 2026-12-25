@@ -227,6 +227,24 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Clearing old items off the ground
+Config section `[GroundCleaner]`. Items left on the ground are cleared away after 30 minutes, to cut lag.
+- **How long:** `Minutes`, in world time, so sleeping through a night counts as the whole night. Things that already lay
+  there when you installed this get the full time too. Look at an item to see how long it has left (`ShowTimeLeft`).
+- **When you come back to a place**, everything there stays at least 5 minutes more (`ReturnMinutes`). An item also stays
+  while a player is within 10 m of it (`PlayerDistance`).
+- **In your base too** (`InBase`). The game never clears anything there. Outside a base it does after an hour.
+- **Never cleared, not even by the game:**
+  - what a boss dropped, and items that only bosses drop (`KeepBossDrops`);
+  - upgraded gear and gear with a quality tier (`KeepUpgraded`);
+  - quest items, and the items used to call bosses, such as dragon eggs (`KeepItems`, add your own);
+  - anything with something saved on it, such as a backpack with things in it.
+- **Left to the game's own one-hour rule:** plain gear (`KeepGear`), eggs, fish, items stuck in tar, and food near an animal
+  that eats it (`AnimalFoodRange`). Arrows and bolts count as ordinary items.
+- Graves, chests and food you placed on a table are not items on the ground, so they are never touched.
+- **A cleared item is gone for good.** In multiplayer each player's game clears the items it looks after, so everyone
+  should use the same settings.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

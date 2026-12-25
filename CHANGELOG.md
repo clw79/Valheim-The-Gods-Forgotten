@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.49.0
+- New: old items on the ground are cleared away after 30 minutes (`[GroundCleaner]`), also inside your base. Look at an
+  item to see how long it has left.
+- Never cleared: boss loot, upgraded gear and gear with a quality tier, items for calling bosses, quest items, and backpacks
+  with things in them. The game's own one-hour clean-up now leaves these alone too.
+- Plain gear, eggs, fish and food near your animals are left alone as well.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
