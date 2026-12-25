@@ -219,6 +219,17 @@ Config section `[ShipwreckLoot]`.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
+### Cooking stations empty themselves
+Finished food comes off the wooden and iron cooking stations by itself and goes into the nearest chest within 15 m
+(`Range`) that already holds the same food. So put one cooked piece in a chest to choose where that food goes.
+- With no such chest, or no room, the food lands on the ground. Turn on `AnyChest` to use any chest with room instead.
+- Food on these stations no longer burns, also when you walk away and come back later.
+- While the right chest is open, the food waits on the station until you close it.
+- You still get the Cooking skill, and the chance of extra food, for what you put on (`KeepSkill`).
+- The stone oven can join in (`StoneOven`, off to begin with).
+
+Config section `[CookingAutomation]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
