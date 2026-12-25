@@ -204,6 +204,13 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### Instant loot
+Creatures drop their loot the moment they die, at the spot where they died, instead of a few seconds later when the
+body vanishes. Loot no longer ends up wherever the body rolled to, and amounts and chances stay the same. In multiplayer,
+every player should have it on.
+
+Config section `[InstantLoot]`.
+
 ### Building and repairing
 - **Build anywhere** (`[BuildAnywhere]`): build in dungeons, caves and crypts (`AllowInDungeons`), and in the no-build
   zones around villages, traders and dungeon entrances (`AllowInNoBuildZones`).

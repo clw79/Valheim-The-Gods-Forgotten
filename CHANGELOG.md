@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.0
+- New feature **InstantLoot** (`[InstantLoot]`): creatures drop their loot the moment they die, at the spot where they
+  died, instead of a few seconds later when the body vanishes. Amounts and chances stay the same.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
