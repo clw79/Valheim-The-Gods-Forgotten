@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.0
+- New feature **CraftFromChests** (`[CraftFromChests]`): crafting, upgrading and building use the materials in chests,
+  carts and ships within 20 m (`Range`) as well as your bag.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
