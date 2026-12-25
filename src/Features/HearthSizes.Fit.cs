@@ -45,16 +45,36 @@ namespace TheGodsForgotten
                 {
                     // The part that burns you and heats cooking pots. A box follows the shape of the hearth and keeps
                     // its height, so pots above a small one still get their heat.
-                    Vector3 center = ball.center;
-                    float side = ball.radius * 2f;
+                    Vector3 center = ball.center, scale = ea.transform.lossyScale;
+                    float across = ball.radius * 2f * Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
                     UnityEngine.Object.DestroyImmediate(ball);
                     var box = ea.gameObject.AddComponent<BoxCollider>();
                     box.isTrigger = true;
                     box.center = center;
-                    box.size = new Vector3(side, side, side);
+                    box.size = BurnBox(go.transform, ea.transform, across);
                 }
                 else ball.radius /= widest;   // warmth and base area reach as far as on a normal hearth
             }
+        }
+
+        // The box for a normal hearth, before the hearth is stretched. It must already have the normal hearth's shape
+        // (4 wide to 3 deep): the stretch then makes it square on a 2x2, twice as wide as deep on a 4x2, and so on.
+        // It covers as much floor as a square of the ball's width.
+        private static Vector3 BurnBox(Transform hearth, Transform area, float across)
+        {
+            float shape = Mathf.Sqrt(NormalWidth / NormalDepth);
+            var wanted = new Vector3(across * shape, across, across / shape);
+            // The area may be turned or scaled inside the hearth, so find which way each of its sides points.
+            var axes = new[] { area.right, area.up, area.forward };
+            Vector3 scale = area.lossyScale, size = Vector3.one;
+            for (int i = 0; i < 3; i++)
+            {
+                Vector3 way = hearth.InverseTransformDirection(axes[i]);
+                float x = Mathf.Abs(way.x), y = Mathf.Abs(way.y), z = Mathf.Abs(way.z);
+                float length = y >= x && y >= z ? wanted.y : x >= z ? wanted.x : wanted.z;
+                size[i] = length / Mathf.Max(0.001f, Mathf.Abs(scale[i]));
+            }
+            return size;
         }
 
         // Adding wood gives a puff of sparks. The game makes it as a loose object that other players see too, so each
