@@ -227,6 +227,34 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Backpack
+Config section `[Backpack]`. A backpack you wear, with its own storage.
+- **Make it** at the workbench, and put it on like a belt. While you wear it, its window shows under your inventory, or
+  under the chest when one is open. The window has a Sort tab (right-click changes the order) and a weight tab.
+- **Upgrade it** four times on the workbench's Upgrade tab. What is in it stays in it.
+
+  | Level | Storage | Cost | Workbench |
+  |---|---|---|---|
+  | 1 | 2 x 8 | 10 leather scraps, 6 deer hide | 1 |
+  | 2 | 3 x 8 | 8 troll hide, 2 bronze, 6 bone fragments | 2 |
+  | 3 | 4 x 8 | 10 ancient bark, 4 iron, 4 troll hide | 3 |
+  | 4 | 5 x 8 | 6 wolf pelts, 4 silver, 10 leather scraps | 4 |
+  | 5 | 6 x 8 | 4 lox pelts, 10 linen thread, 5 black metal | 5 |
+
+  `Level1Rows` to `Level5Rows`, `Level1Cost` to `Level5Cost` and `Station` change this.
+- **Its slot:** with the extra slots, the second Utility slot is the Backpack slot, so you can wear a belt too (`OwnSlot`).
+  Without them it takes the game's one utility place.
+- **Moving things:** drag them, or Ctrl+click: from your bag into the backpack (`CtrlClick`), and from the backpack into
+  the open chest or your bag. A backpack can't go inside a backpack. A gamepad can't reach the backpack's window yet.
+- **Weight:** things in it weigh a quarter of normal (`WeightCut`), whether you wear it or carry it.
+- **Portals:** ore and metal in it stop you, as they do in your bag (`PortalRules`).
+- **What is in it goes where the backpack goes:** into your grave, a chest, onto the ground or to another player. A backpack
+  with things in it can't be salvaged or trashed.
+- **Before you remove the mod or go back to a version before 0.48.0:** empty your backpacks. Without the mod the game doesn't
+  know the item and removes it. A backpack you carry comes back with everything in it when you return to 0.48.0 or later,
+  but one in a chest, in a grave or on the ground may be gone for good.
+- The pictures and the model are stand-ins. It doesn't show on your back yet.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
