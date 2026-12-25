@@ -227,6 +227,21 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Inventory tabs and favourites
+Config section `[InventoryTabs]`. Three tabs beside the inventory, next to the armour and weight tabs.
+- **Sort** joins piles of the same item and puts your bag in order. Right-click the tab to sort by type, name, weight or
+  value (`SortBy`). The hotbar stays as it is (`SortHotbar`).
+- **Store** (quick stack) puts your items into chests that already hold the same item: the open chest first, then the
+  closest ones within 15 m (`StoreRange`). Worn items, favourites and the hotbar (`StoreHotbar`) stay with you, and nothing is
+  ever sent to the Obliterator.
+- **Trash:** pick up an item, click the tab and answer Yes (`AskBeforeTrash`), and it is destroyed. Click the tab again with
+  empty hands to get the last one back, until you close the inventory (`TrashUndo`). Worn and favourite items are refused.
+- **Favourites:** hold Alt and click an item to mark it with a star, and again to unmark it (`FavouriteKey`). It counts for
+  every item of that kind, also ones you pick up later, and is saved with your character. The game's own "Place stacks"
+  leaves favourites with you too (`ProtectFromPlaceStacks`).
+- `SortKey` and `StoreKey` can be set to use Sort and Store from the keyboard. `TabOffset`, `BadgeSize` and `BadgeOffset`
+  change the look, and each tab has its own switch.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
