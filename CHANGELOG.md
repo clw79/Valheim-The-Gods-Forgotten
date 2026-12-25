@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.0
+- New feature **CookingAutomation** (`[CookingAutomation]`): finished food comes off wooden and iron cooking stations by
+  itself and goes into a nearby chest that already holds the same food.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
