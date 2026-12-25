@@ -116,8 +116,8 @@ namespace TheGodsForgotten
                     name.fontSizeMax = name.fontSize;
                     name.fontSizeMin = name.fontSize * 0.5f;
                     name.enableAutoSizing = true;
-                    name.textWrappingMode = TextWrappingModes.NoWrap;
                 }
+                name.textWrappingMode = TextWrappingModes.NoWrap;
                 RectTransform d = details.rectTransform;
                 float edge = name.rectTransform.InverseTransformPoint(d.TransformPoint(new Vector3(d.rect.xMax, 0f, 0f))).x;
                 Vector4 m = name.margin;
