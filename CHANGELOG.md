@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.38.0
+- New feature **FlatLevel** (`[FlatLevel]`): the hoe's Level ground makes completely flat ground. It keeps the height of
+  your first swing wherever you walk, and no longer disturbs ground it has just levelled. F7 switches to normal levelling,
+  PageUp and PageDown move the height. Size, edge and a square shape are settings.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
