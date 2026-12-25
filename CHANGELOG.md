@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.0
+- New feature **Salvage** (`[Salvage]`): a third tab at crafting stations breaks gear down into 50% of its materials,
+  upgrades included (`ReturnPercent`).
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

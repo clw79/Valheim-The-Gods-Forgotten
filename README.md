@@ -219,6 +219,21 @@ Config section `[ShipwreckLoot]`.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
+### Salvaging gear
+Crafting stations have a third tab, **Salvage**. It lists the gear in your bag that the station makes and shows what you
+get back; pick one and press Salvage. You get 50% of what the item cost, upgrades included (`ReturnPercent`), rounded
+down for each material.
+- Worn gear isn't listed, so you can't break down what you have on. Upgraded gear, and gear with a quality tier better
+  than Common, asks first (`AskFirst`).
+- It takes two seconds (`Seconds`), and Cancel stops it before anything is lost. Materials that don't fit in your bag
+  land in front of you.
+- Gear is salvaged at the station that makes it (`RequireRightStation`). Gear made by hand, like a club, is salvaged
+  where it is upgraded.
+- Off to begin with: arrows and other things that stack (`IncludeStackables`), food (`IncludeFood`), and getting less
+  back for damaged gear (`ScaleByDurability`).
+
+Config section `[Salvage]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
