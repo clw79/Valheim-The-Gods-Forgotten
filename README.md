@@ -227,6 +227,18 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Map pins
+Config section `[MapPins]`. A panel on the big map with 136 hand-drawn pins in nine groups.
+- **Place one:** click a tab, click a pin, then double-click the map. Type a name or leave it empty. Clicking a pin on
+  the map still crosses it off, and right-clicking still removes it.
+- **Hide a group:** right-click its tab to hide or show those pins on the map. Graves always stay visible.
+- **The game's own markers** get the same look (`RedrawGamePins`): its five pins, bosses, your bed and grave, and traders.
+- The panel takes the place of the game's five pin buttons (`HideGameButtons`) and has the "Visible to other players"
+  switch (`VisibleSwitchInPanel`). Click its title to fold it. Move or resize it with `PanelPosition`, `PanelOffset`,
+  `Columns` and `ButtonSize`, and leave pins out with `HiddenIcons`.
+- `DarkOutline` puts a thin dark edge around the pins, so they stand out on snow and mist.
+- Pins are saved with your map and shared through cartography tables. Players without the mod see them as plain dots.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

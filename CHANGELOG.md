@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.45.0
+- New: **hand-drawn map pins** (`[MapPins]`). A panel on the big map has 136 pins in nine groups: buildings, places,
+  resources, plants, bosses, creatures and more. Pick one and double-click the map.
+- The game's own markers (its five pins, bosses, bed, grave and traders) get the same drawn look.
+- Right-click a group's tab to hide or show all its pins on the map.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

@@ -49,6 +49,8 @@
     <EmbeddedResource Include="src\Assets\StartScreens\*.jpg;src\Assets\StartScreens\*.jpeg" LogicalName="TheGodsForgotten.Assets.StartScreens.%(Filename)%(Extension)" />
     <EmbeddedResource Include="src\Assets\LoadingScreens\*.jpg;src\Assets\LoadingScreens\*.jpeg" LogicalName="TheGodsForgotten.Assets.LoadingScreens.%(Filename)%(Extension)" />
     <EmbeddedResource Include="src\Assets\CharacterScreen\*.jpg;src\Assets\CharacterScreen\*.jpeg" LogicalName="TheGodsForgotten.Assets.CharacterScreen.%(Filename)%(Extension)" />
+    <!-- The map pins: one PNG each, and the list with their names (see MapPins.Art.cs). -->
+    <EmbeddedResource Include="src\Assets\MapPins\*.png;src\Assets\MapPins\pins.txt" LogicalName="TheGodsForgotten.Assets.MapPins.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
