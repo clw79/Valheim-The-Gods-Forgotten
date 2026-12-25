@@ -99,8 +99,19 @@ namespace TheGodsForgotten
             return !c.IsInUse();
         }
 
-        // Player-built chests (not carts or ships) within range, closest first.
-        internal static List<Container> PlayerChestsNear(Vector3 point, float range)
+        private static readonly System.Func<Container, long, bool> checkAccess =
+            AccessTools.MethodDelegate<System.Func<Container, long, bool>>(AccessTools.Method(typeof(Container), "CheckAccess"));
+
+        // Would the game let you open it? Not someone else's personal chest, and not behind a ward you're not on.
+        internal static bool MayOpen(Container c)
+        {
+            if (Player.m_localPlayer == null) return false;
+            if (c.m_checkGuardStone && !PrivateArea.CheckAccess(c.transform.position, 0f, false)) return false;
+            return checkAccess(c, Player.m_localPlayer.GetPlayerID());
+        }
+
+        // Player-built chests within range, closest first. Carts and ships only when vehicles is true.
+        internal static List<Container> PlayerChestsNear(Vector3 point, float range, bool vehicles = false)
         {
             var result = new List<Container>();
             float rangeSqr = range * range;
@@ -111,9 +122,10 @@ namespace TheGodsForgotten
                 if (c == null) { chests.RemoveAt(i); continue; }
 
                 if ((c.transform.position - point).sqrMagnitude > rangeSqr) continue;
-                if (c.GetComponentInParent<Rigidbody>() != null) continue;   // carts, ships
+                if (!vehicles && c.GetComponentInParent<Rigidbody>() != null) continue;   // carts, ships
 
-                Piece piece = c.GetComponent<Piece>();
+                // On carts and ships the storage is a part of the piece.
+                Piece piece = vehicles ? c.GetComponentInParent<Piece>() : c.GetComponent<Piece>();
                 if (piece == null || !piece.IsPlacedByPlayer()) continue;
 
                 result.Add(c);
