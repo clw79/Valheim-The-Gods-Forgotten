@@ -204,6 +204,12 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### Crossbows stay loaded
+A loaded crossbow stays loaded until you fire it, even after switching weapons, swimming, putting it in a chest or
+logging out. Each crossbow remembers this for itself. Reloading takes as long as in the normal game.
+
+Config section `[CrossbowMemory]`.
+
 ### Building and repairing
 - **Build anywhere** (`[BuildAnywhere]`): build in dungeons, caves and crypts (`AllowInDungeons`), and in the no-build
   zones around villages, traders and dungeon entrances (`AllowInNoBuildZones`).
