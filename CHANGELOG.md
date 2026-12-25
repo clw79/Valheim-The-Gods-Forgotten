@@ -4,7 +4,7 @@
 - New feature: portal list (`[PortalHub]`). Walk into any portal and pick where to go from a list of every named
   portal, with distances. Portals no longer need matching names, names can be 32 characters long (`NameLength`), and
   the game's ore rule still counts unless you turn `AllowAllItems` on. In multiplayer the server needs the mod too, or
-  far-away portals may be missing from the list.
+  far-away portals may be missing from the list. A portal removed while the list is open can't be picked.
 - Portals can be built overlapping walls, floors and rock (`PlaceInsideWalls`).
 
 ## 0.18.0

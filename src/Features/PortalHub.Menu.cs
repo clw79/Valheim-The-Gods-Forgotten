@@ -28,6 +28,8 @@ namespace TheGodsForgotten
         private static readonly Color DimColor = new Color(0.72f, 0.76f, 0.8f, 1f);
 
         private bool _open, _ornate;
+        private bool _complete;   // the list came from the server (or our own world), not the fallback
+        private bool _checking;   // a picked portal is being looked up again
         private int _closedFrame = -1;
         private TeleportWorld _portal;
         private Vector3 _openPos;
@@ -62,18 +64,25 @@ namespace TheGodsForgotten
             _from.text = "From: " + (hereName.Length > 0 ? Plain(hereName) : "unnamed portal");
             _count.text = "";
             ShowStatus("Looking for portals...");
-            _footer.text = ZInput.IsGamepadActive()
-                ? "D-pad to choose, A to travel, B to cancel"
-                : "Click, or Up/Down and Enter. 1-9 picks one of the first nine. Esc cancels.";
+            _checking = false;
+            ShowKeys();
             _open = true;
             _panel.gameObject.SetActive(true);
             return true;
         }
 
-        private void Close()
+        private void ShowKeys()
+        {
+            _footer.text = ZInput.IsGamepadActive()
+                ? "D-pad to choose, A to travel, B to cancel"
+                : "Click, or Up/Down and Enter. 1-9 picks one of the first nine. Esc cancels.";
+        }
+
+        internal void Close()
         {
             if (!_open) return;
             _open = false;
+            _checking = false;
             _closedFrame = Time.frameCount;
             _portal = null;
             PortalHub.CancelPending();
@@ -84,7 +93,11 @@ namespace TheGodsForgotten
         internal void SetEntries(List<PortalHub.Entry> list, Vector3 from, bool complete)
         {
             ClearRows();
-            if (!complete) _footer.text = "The server didn't answer, so far-away portals may be missing. Esc cancels.";
+            _complete = complete;
+            _checking = false;
+            _count.text = "";
+            if (complete) ShowKeys();
+            else _footer.text = "The server didn't answer, so far-away portals may be missing. Esc cancels.";
             if (list.Count == 0)
             {
                 ShowStatus("No other named portals yet.\nPress E on a portal to give it a name.");
@@ -114,11 +127,19 @@ namespace TheGodsForgotten
 
         private void Pick(int index)
         {
-            if (!_open || index < 0 || index >= _entries.Count) return;
-            TeleportWorld portal = _portal;
-            PortalHub.Entry target = _entries[index];
-            Close();
-            PortalHub.TeleportTo(portal, target);
+            if (!_open || _checking || index < 0 || index >= _entries.Count) return;
+            _checking = true;
+            _selected = index;
+            StyleRows();
+            _footer.text = "Checking that portal...";
+            PortalHub.Travel(this, _portal, _entries[index], _complete);
+        }
+
+        // The picked portal can't be used: say why and leave the list open for another pick.
+        internal void CheckFailed(string why)
+        {
+            _checking = false;
+            _footer.text = why;
         }
 
         // ---------- keys ----------

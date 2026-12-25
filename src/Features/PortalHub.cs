@@ -23,7 +23,9 @@ namespace TheGodsForgotten
     //  - When you play alone or host, the list is already complete. When you join someone else, your
     //    game asks the server for it (RpcRequest) and the server answers (RpcList). If no answer comes
     //    within ServerTimeout, the portals your own game knows about are shown.
-    //  - Picking a portal runs the game's own checks and uses the same exit spot as the game.
+    //  - Picking a portal first gets the list again, because someone may have removed or rebuilt that
+    //    portal while the window was open. If it's still there, the game's own checks run and you come
+    //    out at the same spot as in the normal game.
     // Nothing new is saved in the world. With the feature off, portals pair by name again.
     [Feature(560)]
     internal static class PortalHub
@@ -213,21 +215,59 @@ namespace TheGodsForgotten
             RequestList((list, complete) =>
             {
                 if (!menu.IsOpenFor(portal)) return;
-                list.RemoveAll(e => e.Id == self);
                 Vector3 from = player != null ? player.transform.position : portal.transform.position;
-                bool byDistance = SortBy.Value == SortOrder.Distance;
-                list.Sort((a, b) =>
-                {
-                    int c = byDistance ? 0 : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
-                    return c != 0 ? c : Vector3.Distance(from, a.Pos).CompareTo(Vector3.Distance(from, b.Pos));
-                });
+                Prepare(list, self, from);
                 menu.SetEntries(list, from, complete);
             });
             return true;
         }
 
+        // Takes out the portal you're standing in and sorts the rest.
+        private static void Prepare(List<Entry> list, ZDOID self, Vector3 from)
+        {
+            list.RemoveAll(e => e.Id == self);
+            bool byDistance = SortBy.Value == SortOrder.Distance;
+            list.Sort((a, b) =>
+            {
+                int c = byDistance ? 0 : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
+                return c != 0 ? c : Vector3.Distance(from, a.Pos).CompareTo(Vector3.Distance(from, b.Pos));
+            });
+        }
+
+        // A portal was picked: look it up again before travelling. A portal keeps its id for as long as
+        // it stands, and a rebuilt one gets a new id. askServer is false when the server didn't answer
+        // the first time; then only our own game's portals can be checked.
+        internal static void Travel(PortalHubMenu menu, TeleportWorld portal, Entry target, bool askServer)
+        {
+            Action<List<Entry>, bool> answer = (list, complete) =>
+            {
+                if (!menu.IsOpenFor(portal)) return;
+                if (askServer && !complete)
+                {
+                    // Our own game's list can be out of date or incomplete, so don't guess.
+                    menu.CheckFailed("The server didn't answer, so that portal couldn't be checked. Try again.");
+                    return;
+                }
+                int i = list.FindIndex(e => e.Id == target.Id);
+                if (i >= 0)
+                {
+                    menu.Close();
+                    TeleportTo(portal, list[i]);   // the position as it is now
+                    return;
+                }
+                ZNetView nview = NView(portal);
+                if (nview == null || !nview.IsValid()) return;
+                Vector3 from = Player.m_localPlayer.transform.position;
+                Prepare(list, nview.GetZDO().m_uid, from);
+                menu.SetEntries(list, from, askServer);
+                menu.CheckFailed("That portal is gone or has no name now, so the list was refreshed.");
+            };
+            if (askServer) RequestList(answer);
+            else answer(BuildLocalList(), false);
+        }
+
         // The checks and the exit spot are the same as in the game's TeleportWorld.Teleport.
-        internal static void TeleportTo(TeleportWorld portal, Entry target)
+        private static void TeleportTo(TeleportWorld portal, Entry target)
         {
             Player player = Player.m_localPlayer;
             if (portal == null || player == null || player.IsDead() || player.IsTeleporting()) return;
