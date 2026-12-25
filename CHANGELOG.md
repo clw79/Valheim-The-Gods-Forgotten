@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0
+- New feature **CrossbowMemory** (`[CrossbowMemory]`): a loaded crossbow stays loaded until you fire it, even after
+  switching weapons, swimming, putting it away or logging out. Each crossbow remembers this for itself.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
