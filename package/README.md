@@ -227,6 +227,25 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Extra slots
+Config section `[ExtraSlots]`. A panel beside the inventory with 21 more slots.
+- **Worn gear:** helmet, cape, chest, legs and two utility items (`WornSlots`). Putting something on moves it into its slot,
+  taking it off moves it back to your bag, and dropping it on the slot puts it on.
+- **Two utility items** at once, such as the belt and the wishbone (`SecondUtility`). You can't wear two of the same, and only
+  one of them shows on your character.
+- **Meads, food and arrows** have three slots each, plus three for **keys** and three for **any item** (`MeadSlots`,
+  `FoodSlots`, `ArrowSlots`, `KeySlots`, `ItemSlots`). Bows and crossbows take from the arrow slots first.
+- **Picking things up:** arrows and keys go to their slots first (`ArrowsToSlots`, `KeysToSlots`). Other things go to your
+  bag, and into a slot they fit when it is full (`UseWhenFull`). "Place stacks" leaves the slots alone.
+- **Hotkeys** (`Hotkeys`): Alt+1 to 3 loads arrows, Alt+4 to 6 eats food, Alt+7 to 9 drinks mead.
+- **Look:** `ShowNames`, `ShowPictures`, `DimWrongSlots`, `PanelOffset`, `PanelScale`.
+- Items in the slots weigh the same and are saved with your character. When you die they go into your grave, and back into
+  their slots when you empty it.
+- **Before you remove the mod or go back to a version before 0.46.0:** move your things from the slots into your bag or a
+  chest. Otherwise the game drops them at your feet the next time you enter a world, worn armour included. If you only
+  switch this feature off, they move to free places in your bag first, and only what doesn't fit is dropped.
+- It stays off when Realms Reforged, ExtraSlots, AzuExtendedPlayerInventory or EquipmentAndQuickSlots is installed.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
