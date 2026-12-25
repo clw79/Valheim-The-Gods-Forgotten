@@ -24,6 +24,17 @@ namespace TheGodsForgotten
         {
             ShowWhenUpgrading = config.Bind(Section, "ShowWhenUpgrading", true,
                 "Show the tier on a crafting station's Upgrade tab: in the list, in front of the selected item's name, and in its stats.");
+            // The rows are only built when the list is, so switching this with the window open builds the list again.
+            ShowWhenUpgrading.SettingChanged += (sender, args) => RebuildList();
+            Enabled.SettingChanged += (sender, args) => RebuildList();
+        }
+
+        private static readonly MethodInfo UpdateCraftingPanel = AccessTools.Method(typeof(InventoryGui), "UpdateCraftingPanel");
+
+        private static void RebuildList()
+        {
+            if (UpdateCraftingPanel == null || Player.m_localPlayer == null || !InventoryGui.IsVisible()) return;
+            UpdateCraftingPanel.Invoke(InventoryGui.instance, new object[] { false });
         }
 
         // A stand-in for the upgraded item: the recipe's plain item plus the tier. Made again only when another
@@ -54,6 +65,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Row(InventoryGui __instance, ItemDrop.ItemData item)
             {
+                _failed = false;   // a new list: let the details try again after an error
                 Tier t = ShowWhenUpgrading.Value ? Shown(item) : null;
                 if (t == null) return;   // also every row on the Craft tab: those have no item yet
                 // The row was just added, so it is the last one in the list.
@@ -80,14 +92,14 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Details(InventoryGui __instance)
             {
-                if (_failed || !ShowWhenUpgrading.Value) return;
                 try
                 {
+                    if (_failed || !ShowWhenUpgrading.Value) { RestoreName(); return; }
                     object pair = Selected.GetValue(__instance);
                     var item = (ItemDrop.ItemData)SelectedItem.GetValue(pair, null);
                     var recipe = (Recipe)SelectedRecipe.GetValue(pair, null);
                     Tier t = Shown(item);
-                    if (t == null || recipe == null) return;
+                    if (t == null || recipe == null) { RestoreName(); return; }
 
                     TMP_Text name = __instance.m_recipeName, details = __instance.m_recipeDecription;
                     FitName(name, details);
@@ -101,28 +113,58 @@ namespace TheGodsForgotten
                 }
                 catch (Exception ex)
                 {
-                    // Runs every frame: stop after a first error instead of filling the log.
+                    // Runs every frame: after an error, wait for the next new list instead of filling the log.
                     _failed = true;
-                    Plugin.Log.LogError("QualityTiers: showing the tier while upgrading stopped: " + ex);
+                    Plugin.Log.LogError("QualityTiers: could not show the tier of the selected item: " + ex);
                 }
             }
+
+            // The game uses one label for every selected item, on both tabs. These are its own settings from before we
+            // changed them, so anything without a tier looks as the game made it.
+            private static TMP_Text _fitted;
+            private static bool _autoSize;
+            private static float _size, _sizeMin, _sizeMax;
+            private static TextWrappingModes _wrapping;
+            private static Vector4 _margin;
 
             // "God-touched Flint Spear" is longer than the space for a name, so let it shrink to stay on one line
             // and end where the description under it ends.
             private static void FitName(TMP_Text name, TMP_Text details)
             {
-                if (!name.enableAutoSizing)
+                if (_fitted != name)
                 {
-                    name.fontSizeMax = name.fontSize;
-                    name.fontSizeMin = name.fontSize * 0.5f;
-                    name.enableAutoSizing = true;
+                    _autoSize = name.enableAutoSizing;
+                    _size = name.fontSize;
+                    _sizeMin = name.fontSizeMin;
+                    _sizeMax = name.fontSizeMax;
+                    _wrapping = name.textWrappingMode;
+                    _margin = name.margin;
+                    _fitted = name;
+                    if (!_autoSize)
+                    {
+                        name.fontSizeMax = _size;
+                        name.fontSizeMin = _size * 0.5f;
+                        name.enableAutoSizing = true;
+                    }
+                    name.textWrappingMode = TextWrappingModes.NoWrap;
                 }
-                name.textWrappingMode = TextWrappingModes.NoWrap;
                 RectTransform d = details.rectTransform;
                 float edge = name.rectTransform.InverseTransformPoint(d.TransformPoint(new Vector3(d.rect.xMax, 0f, 0f))).x;
                 Vector4 m = name.margin;
                 float right = name.rectTransform.rect.xMax - edge;
                 if (Mathf.Abs(m.z - right) > 0.5f) name.margin = new Vector4(m.x, m.y, right, m.w);
+            }
+
+            private static void RestoreName()
+            {
+                if (_fitted == null) return;   // nothing changed, or the label went away with its window
+                _fitted.enableAutoSizing = _autoSize;
+                _fitted.fontSizeMin = _sizeMin;
+                _fitted.fontSizeMax = _sizeMax;
+                if (!_autoSize) _fitted.fontSize = _size;
+                _fitted.textWrappingMode = _wrapping;
+                _fitted.margin = _margin;
+                _fitted = null;
             }
         }
     }
