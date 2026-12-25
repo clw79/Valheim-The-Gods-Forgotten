@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.34.0
+- Quality tiers: a crafting station's Upgrade tab now shows each item's tier (`ShowWhenUpgrading`). The list has it
+  in colour under the item's name, and the selected item has it in front of its name. The stats there now include
+  the tier too, so they match what you get.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

@@ -73,6 +73,8 @@ namespace TheGodsForgotten
             ShowCommon = config.Bind(Section, "ShowCommon", true,
                 "Show the word Common on crafted items that rolled Common. Gear with no tier never shows it.");
 
+            InitUpgrade(config);
+
             //      id            name           chance  power  durab. stamina weight colour
             AddTier(config, "Cursed",      "Cursed",      10f, -15f, -25f,  15f,  10f, "B23A3A");
             AddTier(config, "Forsaken",    "Forsaken",    15f,  -7f, -10f,   7f,   5f, "9A8A7A");
@@ -86,6 +88,7 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(CraftPatches));
             Plugin.Harmony.PatchAll(typeof(StatPatches));
             Plugin.Harmony.PatchAll(typeof(TooltipPatches));
+            Plugin.Harmony.PatchAll(typeof(UpgradePatches));
         }
 
         private static void AddTier(ConfigFile config, string id, string name, float chance, float power,
