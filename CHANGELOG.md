@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.0
+- New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
+  ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
+  nobody has hit yet when the ground under them is dug away.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
