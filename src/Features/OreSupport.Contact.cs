@@ -23,7 +23,7 @@ namespace TheGodsForgotten
 
         private static int _solidMask;
         private static int _groundLayer;
-        private static readonly Collider[] Near = new Collider[256];
+        private static Collider[] _near = new Collider[256];
         private const int MaxPoints = 400;
         private static readonly Dictionary<Mesh, Vector3[]> MeshPoints = new Dictionary<Mesh, Vector3[]>();
 
@@ -88,11 +88,10 @@ namespace TheGodsForgotten
                 part.Held = OnGround(part, tol);
 
                 Bounds b = part.Collider.bounds;
-                int count = Physics.OverlapBoxNonAlloc(b.center, b.extents + Vector3.one * tol, Near, Quaternion.identity,
-                    _solidMask);
+                int count = FindNear(b.center, b.extents + Vector3.one * tol);
                 for (int k = 0; k < count; k++)
                 {
-                    Collider other = Near[k];
+                    Collider other = _near[k];
                     if (other == part.Collider || other.isTrigger || other.attachedRigidbody != null) continue;
                     int j;
                     if (own.TryGetValue(other, out j))
@@ -123,6 +122,19 @@ namespace TheGodsForgotten
             if (thing is Destructible && held > 0)
                 foreach (Part p in parts) p.Held = true;
             return held;
+        }
+
+        // Fills _near with every solid shape in the box and returns how many there are. The game leaves out whatever
+        // doesn't fit in the list, and that could be the very thing holding a piece up. So when the list is full,
+        // make it twice as long and look again.
+        private static int FindNear(Vector3 center, Vector3 halfSize)
+        {
+            while (true)
+            {
+                int count = Physics.OverlapBoxNonAlloc(center, halfSize, _near, Quaternion.identity, _solidMask);
+                if (count < _near.Length) return count;
+                _near = new Collider[_near.Length * 2];
+            }
         }
 
         // Like the game: another breakable thing only holds this up when it sits lower, so two rocks can't keep
