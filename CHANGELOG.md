@@ -5,6 +5,12 @@
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
   nobody has hit yet when the ground under them is dug away.
 
+## 0.19.0
+- New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
+  (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the
+  stump to keep the ground clear. Nothing grows where you have built (`BlockRadius`). Stumps cut before this version
+  grow back too (`OldStumps`), and `ExcludedTrees` lists trees that never do.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
