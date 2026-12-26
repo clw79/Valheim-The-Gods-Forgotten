@@ -19,8 +19,8 @@ namespace TheGodsForgotten
     // which the game saves with the item. The key is "TGF.Imbue" and the text is the effect's id, for example
     // "Flameforged", or "Warded:Fire" for the one effect that comes in kinds.
     //
-    // Which ages the table takes follows the Reforging Station ([ReforgingStation] HighestAge), because later the same
-    // upgrade pieces will open the ages for both.
+    // Which ages the table takes works like the Reforging Station's: the same upgrade pieces open them for both
+    // (StationUpgrades.cs).
     //
     // This file: the settings, the list of effects and the roll. ImbuingTable.Effects.cs makes the effects work,
     // ImbuingTable.Glow.cs is the torch light, ImbuingTable.Piece.cs is the thing you build, and
@@ -392,7 +392,8 @@ namespace TheGodsForgotten
         {
             if (recipe == null) return "This can't be crafted, so it can't be imbued.";
             ReforgingStation.Age age = ReforgingStation.AgeOf(recipe);
-            if (age > ReforgingStation.HighestAge.Value) return ReforgingStation.AgeLabel(age) + " gear needs a station upgrade.";
+            string closed = StationUpgrades.Refusal(age);
+            if (closed != null) return closed;
             if (Possible(item).Count == 0) return "No other effect can come up with these settings.";
             return null;
         }

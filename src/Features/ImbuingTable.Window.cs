@@ -123,6 +123,8 @@ namespace TheGodsForgotten
             // The chosen item.
             _itemIcon.enabled = _itemRing.enabled = _itemText.enabled = has;
             _itemHint.enabled = !has;
+            if (!has) _itemHint.text = "Click a weapon, bow, shield or piece of armour in your inventory.\n\n<size=85%>" +
+                StationUpgrades.Summary() + "</size>";
             if (has)
             {
                 Imbue now = ImbueOf(_item);
@@ -202,7 +204,6 @@ namespace TheGodsForgotten
             _itemIcon = w.ItemBox(root, 48f, 170f, 104f, 10f, () => { if (_doneAt < 0f) Choose(null); }, out _itemRing);
             _itemText = w.Label("ItemText", root, 166f, 164f, 196f, 166f, 19f, StationWindow.Text, TextAlignmentOptions.TopLeft);
             _itemHint = w.Label("ItemHint", root, 166f, 164f, 190f, 150f, 19f, StationWindow.Dim, TextAlignmentOptions.TopLeft);
-            _itemHint.text = "Click a weapon, bow, shield or piece of armour in your inventory.";
 
             // Left: what it costs.
             w.Section("Cost", "Materials", 30f, 350f, 340f, 206f);
