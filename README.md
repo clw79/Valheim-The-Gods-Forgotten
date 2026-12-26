@@ -237,6 +237,26 @@ from the stump after both times. Stumps cut before you had this feature grow bac
 
 Config section `[RegrowTrees]`.
 
+### Map pins
+Config section `[MapPins]`. A panel on the big map with 136 hand-drawn pins in nine groups.
+- **Place one:** click a tab, click a pin, then double-click the map. Type a name or leave it empty. Clicking a pin on
+  the map still crosses it off, and right-clicking still removes it.
+- **Hide a group:** right-click its tab to hide or show those pins on the map. Graves always stay visible.
+- **The game's own markers** get the same look (`RedrawGamePins`): its five pins, bosses, your bed and grave, and traders.
+- **Move the panel:** drag it anywhere on the map. It stays where you leave it. Click its title to fold it. To put it
+  back, set `PanelOffset` to 0, 0. `PanelPosition` picks the corner it starts from, `Columns` and `ButtonSize` its size.
+- **Search:** type in the "Search pins" box to show only pins whose name, picture or group has that text. Enter moves the
+  map to the next one, nearest first. Closing the map clears the search. `SearchBox` turns the box off.
+- The panel replaces the game's whole legend: pin buttons, switches and key hints (`HideGameLegend`). "Visible to other
+  players" and "Other players' maps" (once you have shared map data) are lines in the panel. Middle-click still pings.
+- `HiddenIcons` leaves pins out of the panel.
+- `DarkOutline` puts a thin dark edge around the pins, so they stand out on snow and mist.
+- Pins are saved with your map and shared through cartography tables. Players without the mod see them as plain dots.
+
+### Worn map edge
+Config section `[MapEdge]`. The big map gets the torn, yellowed edges of an old paper map. `Size` sets how wide the edge
+is and `Opacity` how solid. Pins, names and the panel stay on top of it.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
