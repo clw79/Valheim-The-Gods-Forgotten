@@ -30,6 +30,7 @@ namespace TheGodsForgotten
         private static InventoryGrid grid;
         private static SideTab sortTab, takeTab, weightTab;
         private static Vector2 styledSize;
+        private static float nextTabs;
         private static Inventory shown;   // the storage the window showed last
 
         private static void BindPanel(ConfigFile config)
@@ -205,6 +206,12 @@ namespace TheGodsForgotten
                 panel.sizeDelta = size;
                 ((RectTransform)grid.transform).sizeDelta = slots;
                 MenuColors.StylePanel(board, true);
+                nextTabs = 0f;
+            }
+            // Now and then, because the tabs take their size from the bag, which may not have its own yet the first time.
+            if (Time.unscaledTime >= nextTabs)
+            {
+                nextTabs = Time.unscaledTime + 0.25f;
                 SideTab.Stack(gui, Vector2.zero, sortTab, takeTab, weightTab);
             }
             Place(gui);
