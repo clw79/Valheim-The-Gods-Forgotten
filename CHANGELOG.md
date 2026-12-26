@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.52.0
+- New: fifteen more foods to cook (`[MoreFood]`). Twelve use the game's own ingredients, from Honeyberry Mash in the
+  Meadows, made by hand, to Cinderroot Chowder in the Ashlands.
+- Three of them use meat from Therzie's Monstrum and can only be made with that mod installed. It is never required.
+- Every food has its own switch, ingredients, station and numbers in the config.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
