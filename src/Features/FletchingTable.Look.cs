@@ -6,8 +6,8 @@ namespace TheGodsForgotten
 {
     // Fletching Table, part 3: the models (src/Assets/fletch_*.obj).
     //
-    // They are simple stand-ins in the shape of the look Chris approved, until the finished models are ready. The wood is
-    // cut from the texture of the game's own wood chest, so it matches what you build. The rest are plain colours.
+    // Codex made them. The wood is cut from the texture of the game's own wood chest, so it matches what you build. The
+    // rest are plain colours.
     internal static partial class FletchingTable
     {
         private class LookMaker
@@ -46,7 +46,7 @@ namespace TheGodsForgotten
                 return null;
             }
 
-            internal void AddModel(GameObject go, string name, Vector3 size)
+            internal void AddModel(GameObject go, string name, params Bounds[] boxes)
             {
                 List<string> names;
                 Mesh mesh = ObjMesh.Load("fletch_" + name.ToLowerInvariant(), out names);
@@ -60,9 +60,12 @@ namespace TheGodsForgotten
                 var materials = new Material[names.Count];
                 for (int i = 0; i < materials.Length; i++) materials[i] = MaterialFor(names[i]);
                 model.AddComponent<MeshRenderer>().sharedMaterials = materials;
-                var box = model.AddComponent<BoxCollider>();
-                box.center = new Vector3(0f, size.y / 2f, 0f);
-                box.size = size;
+                foreach (Bounds b in boxes)
+                {
+                    var box = model.AddComponent<BoxCollider>();
+                    box.center = b.center;
+                    box.size = b.size;
+                }
 
                 // The game swaps between a new, worn and broken look as a piece takes damage. We have one look for all three.
                 WearNTear wear = go.GetComponent<WearNTear>();

@@ -24,7 +24,7 @@ namespace TheGodsForgotten
         private class Upgrade
         {
             public string Prefab, Name, Setting, Model, Description;
-            public Vector3 Size;       // of the box you walk into
+            public Bounds[] Boxes;     // what you walk into
             public ConfigEntry<string> Cost;
             public GameObject Made;
         }
@@ -32,11 +32,21 @@ namespace TheGodsForgotten
         // In the order the materials for them turn up. The game only counts them, so any order works.
         private static readonly Upgrade[] Upgrades =
         {
-            new Upgrade { Prefab = "TGF_FletchingBowRack", Name = "Bow Rack", Setting = "BowRackCost", Model = "BowRack", Size = new Vector3(1.4f, 1.66f, 0.3f) },
-            new Upgrade { Prefab = "TGF_FletchingToolStand", Name = "Fletcher's Tool Stand", Setting = "ToolStandCost", Model = "ToolStand", Size = new Vector3(1.05f, 1.44f, 0.3f) },
-            new Upgrade { Prefab = "TGF_FletchingMarkingStation", Name = "Marking Station", Setting = "MarkingStationCost", Model = "MarkingStation", Size = new Vector3(1.05f, 1f, 0.65f) },
-            new Upgrade { Prefab = "TGF_FletchingTarget", Name = "Practice Target", Setting = "TargetCost", Model = "Target", Size = new Vector3(1.1f, 1.7f, 0.35f) },
+            new Upgrade { Prefab = "TGF_FletchingBowRack", Name = "Bow Rack", Setting = "BowRackCost", Model = "BowRack",
+                Boxes = new[] { Box(0f, 1.7f, 1.5f, -0.38f, 0.26f) } },
+            new Upgrade { Prefab = "TGF_FletchingToolStand", Name = "Fletcher's Tool Stand", Setting = "ToolStandCost", Model = "ToolStand",
+                Boxes = new[] { Box(0f, 1.82f, 1.06f, -0.25f, 0.2f), Box(0f, 0.5f, 1.04f, -0.62f, -0.25f) } },
+            new Upgrade { Prefab = "TGF_FletchingMarkingStation", Name = "Marking Station", Setting = "MarkingStationCost", Model = "MarkingStation",
+                Boxes = new[] { Box(0f, 1.1f, 1.17f, -0.45f, 0.4f) } },
+            new Upgrade { Prefab = "TGF_FletchingTarget", Name = "Practice Target", Setting = "TargetCost", Model = "Target",
+                Boxes = new[] { Box(0f, 1.94f, 1.2f, -0.1f, 0.14f), Box(0f, 0.6f, 1.08f, -0.68f, -0.1f) } },
         };
+
+        // A box as wide as "width" around the middle, from the floor-side height to the top and from the back to the front (metres).
+        private static Bounds Box(float bottom, float top, float width, float back, float front)
+        {
+            return new Bounds(new Vector3(0f, (bottom + top) / 2f, (back + front) / 2f), new Vector3(width, top - bottom, front - back));
+        }
 
         private static GameObject _table;
         private static bool _failed;
@@ -71,13 +81,13 @@ namespace TheGodsForgotten
                 CraftingStation workbench = bench.GetComponent<CraftingStation>();
 
                 GameObject table = Copy(bench, holder, TablePrefab);
-                look.AddModel(table, "Table", new Vector3(2.3f, 0.95f, 1f));
+                look.AddModel(table, "Table", Box(0f, 0.94f, 1.72f, -0.5f, 0.5f));
                 SetUpPiece(table, TableName, "Table", "Makes all arrows and bolts, except the simplest ones.", workbench);
                 SetUpStation(table);
                 foreach (Upgrade u in Upgrades)
                 {
                     u.Made = Copy(ext, holder, u.Prefab);
-                    look.AddModel(u.Made, u.Model, u.Size);
+                    look.AddModel(u.Made, u.Model, u.Boxes);
                     SetUpPiece(u.Made, u.Name, u.Model, u.Description, workbench);
                     u.Made.GetComponent<Piece>().m_isUpgrade = true;   // the arrow in the build menu
                     StationExtension e = u.Made.GetComponent<StationExtension>();

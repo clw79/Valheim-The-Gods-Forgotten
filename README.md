@@ -236,7 +236,7 @@ Config section `[FletchingTable]`. One station for arrows and bolts, in the hamm
 - The newest material in an arrow decides its level, also for other mods' arrows. The lists are in `[FletchingTable.Levels]`,
   where you can also set single ones (`ExactLevels`).
 - What an arrow costs doesn't change. With `Enabled` off, every recipe goes back to its own station.
-- The models are simple ones for now. In multiplayer, everyone needs the mod to see the table.
+- In multiplayer, everyone needs the mod to see the table.
 
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
