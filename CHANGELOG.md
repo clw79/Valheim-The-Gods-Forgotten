@@ -9,6 +9,12 @@
 - A "Search pins" box shows only the pins that fit what you type. Enter goes to the next one.
 - New: **worn map edge** (`[MapEdge]`). The big map has the torn edges of an old paper map.
 
+## 0.19.0
+- New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
+  (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the
+  stump to keep the ground clear. Nothing grows where you have built (`BlockRadius`). Stumps cut before this version
+  grow back too (`OldStumps`), and `ExcludedTrees` lists trees that never do.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
