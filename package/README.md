@@ -212,6 +212,14 @@ Config section `[ShipwreckLoot]`.
 - **Deep digging** (`[DeepDigging]`): dig down to 32 m below the original ground instead of 8 m (`MaxDigDepth`), and
   choose how high ground can be raised (`MaxRaiseHeight`, 8 m as normal). In multiplayer, every player needs the mod to
   see deep holes.
+- **Hoe modes** (`[FlatLevel]`): with Level ground selected on the hoe, `F7` steps through four modes (`StartMode` sets the
+  first one). **Flat** makes completely flat ground: your first swing sets the height and every later swing uses it. **Slope**
+  makes an even ramp: swing where it starts, swing where it ends (at least 3 m away), then swing over the ground between.
+  **Smooth** follows the lie of the land and takes the bumps out (`SmoothStrength`). **Normal** is the game's own levelling.
+  `PageUp` / `PageDown` move the height, or the end of the slope you set last, by 0.25 m (`AdjustStep`). Hold the
+  Alternative placement key (Left Shift) to take the height you point at, or to start a new slope. A new height or slope also
+  starts 40 m away (`ForgetDistance`). `SizeMultiplier`, `EdgeWidth` (0 = sharp edge), `SquareShape` and `HeightSnap` change
+  the result. The limits on how far ground can be raised or dug still count.
 - **Area repair** (`[AreaRepair]`): one hammer repair fixes every damaged piece within 10 m (`Radius`). Wards and the
   needed crafting station still count (`RequireStation`), and the hammer wears once per swing (`DurabilityPerPiece`).
 - **Station repair** (`[StationRepair]`): opening a crafting station repairs everything it can repair, worn or in your

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.38.0
+- New feature **FlatLevel** (`[FlatLevel]`): modes for the hoe's Level ground. F7 steps through them.
+  - **Flat**: completely flat ground. It keeps the height of your first swing wherever you walk.
+  - **Slope**: an even ramp. Swing where it starts, swing where it ends, then swing over the ground between.
+  - **Smooth**: follows the lie of the land and takes the bumps and dips out.
+  - **Normal**: the game's own levelling.
+  - PageUp and PageDown move the height. Size, edge, a square shape and the smoothing strength are settings.
+
 ## 0.19.0
 - New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
   (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the
