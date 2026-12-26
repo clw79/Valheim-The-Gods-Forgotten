@@ -92,8 +92,7 @@ namespace TheGodsForgotten
                     _areaVehicles = CartsAndShips.Value;
                     _areaTime = Time.time;
                     _area.Clear();
-                    foreach (Container c in ChestHelper.PlayerChestsNear(centre, range + Margin, _areaVehicles))
-                        if (ChestHelper.MayOpen(c)) _area.Add(c);
+                    _area.AddRange(ChestHelper.PlayerChestsNear(centre, range + Margin, _areaVehicles));
                 }
 
                 Chests.Clear();
@@ -101,6 +100,8 @@ namespace TheGodsForgotten
                 foreach (Container c in _area)
                 {
                     if (!ChestHelper.Usable(c) || (c.transform.position - centre).sqrMagnitude > range * range) continue;
+                    // Asked every time, not with the search above: a ward can be switched on at any moment.
+                    if (!ChestHelper.MayOpen(c)) continue;
                     Chests.Add(c);
                     foreach (ItemDrop.ItemData item in c.GetInventory().GetAllItems())
                     {
