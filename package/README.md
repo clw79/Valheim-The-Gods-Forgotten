@@ -238,6 +238,8 @@ Config section `[ExtraSlots]`. A panel beside the inventory with 21 more slots.
 - **Picking things up:** arrows and keys go to their slots first (`ArrowsToSlots`, `KeysToSlots`). Other things go to your
   bag, and into a slot they fit when it is full (`UseWhenFull`). "Place stacks" leaves the slots alone.
 - **Hotkeys** (`Hotkeys`): Alt+1 to 3 loads arrows, Alt+4 to 6 eats food, Alt+7 to 9 drinks mead.
+- **HUD panel:** its small diamonds show the food and mead slots with how many you have. When you eat, the diamond counts
+  down, then shows the slot again. Mead shows only once it is in a mead slot (`HudDiamonds`).
 - **Look:** `ShowNames`, `ShowPictures`, `DimWrongSlots`, `PanelOffset`, `PanelScale`.
 - Items in the slots weigh the same and are saved with your character. When you die they go into your grave, and back into
   their slots when you empty it.

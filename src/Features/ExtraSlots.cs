@@ -26,7 +26,8 @@ namespace TheGodsForgotten
     //  - ExtraSlots.Rules.cs: which item fits where, and keeping other items out when the game looks for room;
     //  - ExtraSlots.Worn.cs: armour goes to its slot when you put it on, and the drag and drop;
     //  - ExtraSlots.Utility.cs: wearing a second utility item, which the game itself can't do;
-    //  - ExtraSlots.Panel.cs: the panel, and the hotkeys.
+    //  - ExtraSlots.Panel.cs: the panel, and the hotkeys;
+    //  - ExtraSlots.Hud.cs: the food and mead slots in the small diamonds of the HUD panel.
     //
     // Without the mod (or with an older version) the game finds items outside its 4 rows when you enter a world and
     // drops them at your feet (Player.OnSpawned > SetInventorySize > DropInvalidItems). With only this feature
@@ -78,6 +79,7 @@ namespace TheGodsForgotten
             UseWhenFull = config.Bind(Section, "UseWhenFull", true,
                 "When your bag is full, things you pick up or craft can still go into a free slot they fit.");
             BindPanel(config);
+            BindHud(config);
 
             if (OtherSlotsMod())
             {
@@ -104,6 +106,7 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(UtilityPatches));
             Plugin.Harmony.PatchAll(typeof(PanelPatches));
             Plugin.Harmony.PatchAll(typeof(HotkeyPatches));
+            ConnectHud();
             active = true;
         }
 

@@ -6,6 +6,8 @@
 - Armour you put on moves into its slot, so it no longer takes up room in your bag.
 - You can wear two different utility items at once, such as the belt and the wishbone (`SecondUtility`).
 - Alt+1 to 3 loads arrows, Alt+4 to 6 eats food and Alt+7 to 9 drinks mead from the slots.
+- The small diamonds of the HUD panel show your food and mead slots with how many you have. Food you eat counts down in
+  its diamond, which then shows the slot again. Mead that is only in your bag no longer shows (`HudDiamonds`).
 - Before you remove the mod or go back to an older version, read "Extra slots" in the README.
 
 ## 0.18.0
