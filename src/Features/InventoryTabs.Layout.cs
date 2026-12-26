@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using BepInEx.Configuration;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace TheGodsForgotten
 {
@@ -12,15 +10,14 @@ namespace TheGodsForgotten
     // Store. Trash sits away from Sort and Store, so a click that misses them doesn't land on it.
     //
     // InventoryGui.UpdateInventory runs every frame while the window is up. Ours runs right after it, makes the tabs the
-    // first time and keeps the column in place. The game's two tabs keep their size. Ours share the height that is left.
+    // first time and keeps the column in place. The game's own armour and weight tabs can't be given exactly the same shape,
+    // so we hide them and show their numbers on tabs of ours. That way all five are made by SideTab and look alike.
     internal static partial class InventoryTabs
     {
         internal static ConfigEntry<Vector2> TabOffset;
 
-        private const float Gap = 3f, MinHeight = 40f, MaxHeight = 58f;
-
         private static InventoryGui owner;
-        private static SideTab trashTab, sortTab, storeTab;
+        private static SideTab armorTab, weightTab, trashTab, sortTab, storeTab;
         private static float nextLayout;
 
         private static void BindLayout(ConfigFile config)
@@ -42,6 +39,8 @@ namespace TheGodsForgotten
                 try
                 {
                     if (owner != __instance || sortTab == null || sortTab.Rect == null) MakeTabs(__instance);
+                    CopyNumber(armorTab, __instance.m_armor);
+                    CopyNumber(weightTab, __instance.m_weight);
                     if (Time.unscaledTime >= nextLayout)
                     {
                         nextLayout = Time.unscaledTime + 0.25f;
@@ -67,9 +66,11 @@ namespace TheGodsForgotten
         {
             owner = gui;
             nextLayout = 0f;
-            trashTab = SideTab.Make(gui, gui.m_player, "Trash", "Tab_trash.png", Trash, null);
-            sortTab = SideTab.Make(gui, gui.m_player, "Sort", "Tab_sort.png", SortBag, NextSortOrder);
-            storeTab = SideTab.Make(gui, gui.m_player, "Store", "Tab_store.png", Store, null);
+            armorTab = SideTab.Make(gui, gui.m_player, "Armor", "SideTab_armor.png");
+            trashTab = SideTab.Make(gui, gui.m_player, "Trash", "SideTab_trash.png", Trash);
+            weightTab = SideTab.Make(gui, gui.m_player, "Weight", "SideTab_weight.png");
+            sortTab = SideTab.Make(gui, gui.m_player, "Sort", "SideTab_sort.png", SortBag, NextSortOrder);
+            storeTab = SideTab.Make(gui, gui.m_player, "Store", "SideTab_store.png", Store);
             SetTips();
         }
 
@@ -78,6 +79,8 @@ namespace TheGodsForgotten
             SetTip(sortTab, "Sort", "Click: sort by " + SortBy.Value.ToString().ToLowerInvariant() + "\nRight-click: change the order");
             SetTip(storeTab, "Quick stack", "Puts your items into nearby chests that already hold them." +
                 (Favourites.Value ? "\nFavourites stay with you: " + KeyName(FavouriteKey.Value) + "+click an item to mark it." : ""));
+            SetTip(armorTab, "Armour", "How well what you wear protects you.");
+            SetTip(weightTab, "Weight", "What you carry, and the most you can carry.");
             SetTip(trashTab, "Trash", lastTrashed != null && TrashUndo.Value
                 ? "Click to get back: " + NameOf(lastTrashed, lastTrashed.m_stack)
                 : "Click while you hold an item to destroy it.");
@@ -99,60 +102,29 @@ namespace TheGodsForgotten
             trashTab.Rect.gameObject.SetActive(TrashTab.Value);
             sortTab.Rect.gameObject.SetActive(SortTab.Value);
             storeTab.Rect.gameObject.SetActive(StoreTab.Value);
-            int ours = (TrashTab.Value ? 1 : 0) + (SortTab.Value ? 1 : 0) + (StoreTab.Value ? 1 : 0);
-            if (ours == 0) return;   // the game's tabs stay where they are
-
-            RectTransform armor = GameTab(gui.m_armor, gui.m_player), weight = GameTab(gui.m_weight, gui.m_player);
-            if (armor == weight) weight = null;
-            float width = 72f, taken = 0f;
-            foreach (RectTransform tab in new[] { armor, weight })
-            {
-                if (tab == null) continue;
-                width = tab.rect.width;
-                taken += Above(tab) + tab.rect.height + Gap;
-            }
-            float height = Mathf.Clamp((gui.m_player.rect.height - taken - Gap * ours) / ours, MinHeight, MaxHeight);
-
-            float top = TabOffset.Value.y;
-            PlaceGameTab(armor, ref top);
-            PlaceOurs(gui, trashTab, ref top, new Vector2(width, height));
-            PlaceGameTab(weight, ref top);
-            PlaceOurs(gui, sortTab, ref top, new Vector2(width, height));
-            PlaceOurs(gui, storeTab, ref top, new Vector2(width, height));
+            SideTab.Stack(gui, TabOffset.Value, armorTab, trashTab, weightTab, sortTab, storeTab);
+            HideGameTab(GameTab(gui.m_armor, gui.m_player), armorTab);
+            HideGameTab(GameTab(gui.m_weight, gui.m_player), weightTab);
         }
 
-        private static void PlaceOurs(InventoryGui gui, SideTab tab, ref float top, Vector2 size)
+        // The game writes the number, with its own colour when you carry too much. We only repeat it.
+        private static void CopyNumber(SideTab tab, TMP_Text number)
         {
-            if (!tab.Rect.gameObject.activeSelf) return;
-            tab.Place(gui, TabOffset.Value.x - 1f, top, size);   // over the bag's edge by a pixel, so it reads as attached
-            top += size.y + Gap;
+            if (number != null && tab.Label.text != number.text) tab.Label.text = number.text;
         }
 
-        private static void PlaceGameTab(RectTransform tab, ref float top)
+        // Invisible, but still there and exactly behind our tab, because the extra slots panel measures it.
+        private static void HideGameTab(RectTransform game, SideTab ours)
         {
-            if (tab == null) return;
-            var size = new Vector2(tab.rect.width, tab.rect.height);
-            top += Above(tab);
-            tab.anchorMin = tab.anchorMax = new Vector2(1f, 1f);
-            tab.pivot = new Vector2(0f, 1f);
-            tab.sizeDelta = size;
-            tab.anchoredPosition = new Vector2(TabOffset.Value.x - 1f, -top);
-            top += size.y + Gap;
-        }
-
-        private static readonly Vector3[] corners = new Vector3[4];
-
-        // How far the shield or the weight picture sticks out above its tab.
-        private static float Above(RectTransform tab)
-        {
-            float above = 0f;
-            foreach (Image picture in tab.GetComponentsInChildren<Image>())
-            {
-                if (picture.transform == tab || !picture.enabled) continue;
-                picture.rectTransform.GetWorldCorners(corners);
-                above = Mathf.Max(above, tab.InverseTransformPoint(corners[1]).y - tab.rect.yMax);
-            }
-            return Mathf.Min(above, 30f);
+            if (game == null) return;
+            CanvasGroup group = game.GetComponent<CanvasGroup>();
+            if (group == null) group = game.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = 0f;
+            group.blocksRaycasts = false;
+            game.anchorMin = game.anchorMax = ours.Rect.anchorMin;
+            game.pivot = ours.Rect.pivot;
+            game.sizeDelta = ours.Rect.sizeDelta;
+            game.anchoredPosition = ours.Rect.anchoredPosition;
         }
 
         // The part directly inside the bag's window that holds this text.

@@ -1,7 +1,8 @@
 # Changelog
 
 ## 0.47.0
-- New: **inventory tabs** (`[InventoryTabs]`). Three tabs beside the inventory, next to the armour and weight tabs:
+- New: **inventory tabs** (`[InventoryTabs]`). Three tabs beside the inventory. The armour and weight tabs are
+  redrawn to match, so all five have the same size, colours and spacing:
   - **Sort** puts your bag in order. Right-click it to change the order. The hotbar stays as it is.
   - **Store** (quick stack) puts your items into nearby chests that already hold the same item.
   - **Trash** destroys the item you are holding, after a Yes or No question. Click it again to get the item back.

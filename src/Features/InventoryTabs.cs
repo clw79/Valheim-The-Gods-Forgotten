@@ -16,8 +16,7 @@ namespace TheGodsForgotten
     //  - Trash destroys the item you are holding, after a question (InventoryTabs.Trash.cs).
     //  - Alt+click marks a favourite, which Store and Trash leave alone (InventoryTabs.Favourites.cs).
     //
-    // The tabs share the bag's right edge with the game's armour and weight tabs, so those two move up or down a bit
-    // (InventoryTabs.Layout.cs).
+    // The armour and weight tabs join them in one column of five equal tabs (InventoryTabs.Layout.cs).
     //
     // The ExtraSlots feature keeps its slots in extra rows under the bag. BagRows leaves those rows out everywhere here.
     [Feature(850)]

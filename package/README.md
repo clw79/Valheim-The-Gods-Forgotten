@@ -228,7 +228,8 @@ Config section `[ShipwreckLoot]`.
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
 ### Inventory tabs and favourites
-Config section `[InventoryTabs]`. Three tabs beside the inventory, next to the armour and weight tabs.
+Config section `[InventoryTabs]`. Three tabs beside the inventory, in one column with the armour and weight tabs.
+All five have the same size, colours and spacing.
 - **Sort** joins piles of the same item and puts your bag in order. Right-click the tab to sort by type, name, weight or
   value (`SortBy`). The hotbar stays as it is (`SortHotbar`).
 - **Store** (quick stack) puts your items into chests that already hold the same item: the open chest first, then the
