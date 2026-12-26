@@ -93,6 +93,8 @@ namespace TheGodsForgotten
             if (map.m_sharedMapHint != null) parts.Add(map.m_sharedMapHint.transform);
             if (map.m_hints != null) foreach (GameObject hint in map.m_hints) if (hint != null) parts.Add(hint.transform);
             foreach (Toggle t in large.GetComponentsInChildren<Toggle>(true)) parts.Add(t.transform);
+            Transform tip = large.Find("Inventory tip");   // seen in Chris's log; the game's code never uses it
+            if (tip != null) parts.Add(tip);
 
             var names = new List<string>();
             foreach (Transform part in parts)
