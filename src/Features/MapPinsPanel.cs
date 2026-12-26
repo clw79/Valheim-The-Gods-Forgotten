@@ -30,7 +30,9 @@ namespace TheGodsForgotten
         private static readonly Dictionary<string, Image> tabs = new Dictionary<string, Image>();       // by group
         private static readonly Dictionary<string, GameObject> grids = new Dictionary<string, GameObject>();
 
-        private static readonly List<CanvasGroup> hiddenLegend = new List<CanvasGroup>();
+        // The hidden parts of the game's legend, with how each one was before, so it can be put back exactly like that.
+        private static readonly Dictionary<CanvasGroup, LegendState> hiddenLegend = new Dictionary<CanvasGroup, LegendState>();
+        private struct LegendState { internal float Alpha; internal bool Interactable, BlocksRaycasts; }
         private static bool loggedLegend;
 
         // Looked up by name, because its type lives in a game file this mod doesn't build against.
@@ -105,16 +107,18 @@ namespace TheGodsForgotten
                 if (part.IsChildOf(large)) while (top.parent != large && !Holds(top.parent, keep)) top = top.parent;
                 CanvasGroup group = top.GetComponent<CanvasGroup>();
                 if (group == null) group = top.gameObject.AddComponent<CanvasGroup>();
-                if (hiddenLegend.Contains(group)) continue;
-                group.alpha = 0f;
-                group.blocksRaycasts = group.interactable = false;
-                hiddenLegend.Add(group);
+                if (hiddenLegend.ContainsKey(group)) continue;
+                HideGroup(group);
                 names.Add(top.name);
             }
             if (loggedLegend) return;
             loggedLegend = true;
             var stays = new List<string>();
-            foreach (Transform t in large) if (!hiddenLegend.Contains(t.GetComponent<CanvasGroup>())) stays.Add(t.name);
+            foreach (Transform t in large)
+            {
+                CanvasGroup group = t.GetComponent<CanvasGroup>();
+                if (group == null || !hiddenLegend.ContainsKey(group)) stays.Add(t.name);
+            }
             Plugin.Log.LogInfo("MapPins: hid the game's legend (" + string.Join(", ", names.ToArray()) + "). Still on the big map: " +
                 string.Join(", ", stays.ToArray()));
         }
@@ -125,13 +129,27 @@ namespace TheGodsForgotten
             return false;
         }
 
+        private static void HideGroup(CanvasGroup group)
+        {
+            hiddenLegend[group] = new LegendState
+            {
+                Alpha = group.alpha, Interactable = group.interactable, BlocksRaycasts = group.blocksRaycasts
+            };
+            group.alpha = 0f;
+            group.blocksRaycasts = group.interactable = false;
+        }
+
+        // The groups we added stay behind, but a fully visible, clickable group changes nothing. Removing one takes
+        // Unity until the end of the frame, and a rebuild would have hidden the legend with it again by then.
         private static void RestoreLegend()
         {
-            foreach (CanvasGroup group in hiddenLegend)
+            foreach (KeyValuePair<CanvasGroup, LegendState> hidden in hiddenLegend)
             {
+                CanvasGroup group = hidden.Key;
                 if (group == null) continue;
-                group.alpha = 1f;
-                group.blocksRaycasts = group.interactable = true;
+                group.alpha = hidden.Value.Alpha;
+                group.interactable = hidden.Value.Interactable;
+                group.blocksRaycasts = hidden.Value.BlocksRaycasts;
             }
             hiddenLegend.Clear();
         }
