@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.43.0
+- New feature **SmartStorage** (`[SmartStorage]`):
+  - Weight, Sort and Take All tabs on the right side of an open chest, all the same size and look. Right-click Sort to
+    change the order.
+  - Shift+click an item in your bag to send it to a chest that already holds that item. Alt+Shift+click splits a stack.
+  - Things you throw on the ground near a chest go into it after 5 seconds.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.

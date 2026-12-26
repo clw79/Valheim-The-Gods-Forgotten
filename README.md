@@ -219,6 +219,22 @@ Config section `[ShipwreckLoot]`.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
+### Smart storage
+- **Sort**: an open chest has a Sort tab on its right side. It joins piles of the same item and puts everything in order.
+  Right-click the tab to sort by type, name, weight or value (`SortBy`). Take All is a tab below it (`TakeAllTab`),
+  and the chest's weight is a tab of the same size above it.
+- **Shift+click** an item in your bag and it goes to a chest that already holds that item: the open chest first, then the
+  closest one within 15 m (`ShiftClickRange`). If no chest holds it, the click splits the stack as usual. Alt+Shift+click
+  always splits.
+- **Throw things at a chest**: what you throw on the ground within 4 m of a chest (`PickUpRange`) goes into it after 5
+  seconds (`PickUpDelay`). A chest that already holds the item goes first, then the closest one with room; turn on
+  `OnlyMatching` to allow only the first kind. Loot and other things lying around are left alone, unless you turn
+  `OnlyThrown` off.
+- Personal chests of others and chests behind a ward you're not on are left alone. An open chest takes nothing from the
+  ground until you close it, and nothing is ever sent to the Obliterator.
+
+Config section `[SmartStorage]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
