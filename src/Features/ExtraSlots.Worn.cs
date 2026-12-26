@@ -117,6 +117,12 @@ namespace TheGodsForgotten
             return joins || Fits(source, other);
         }
 
+        private static bool IsWornSlot(Inventory inv, Vector2i cell)
+        {
+            int slot = IsCell(cell) ? SlotAt(inv, cell) : -1;
+            return slot >= 0 && IsWorn(Slots[slot]);
+        }
+
         private struct Drag
         {
             public bool On;
@@ -153,9 +159,12 @@ namespace TheGodsForgotten
                 Player player = Player.m_localPlayer;
                 if (player == null) return;
                 Inventory inv = player.GetInventory();
-                // Armour dragged out of its slot comes off.
+                // Armour dragged out of its slot comes off. We only look at the two cells of this drag: something worn that
+                // lies elsewhere in the bag stays on.
+                bool wornSlot = IsWornSlot(inv, __state.From) || IsWornSlot(inv, __state.To);
                 foreach (ItemData item in inv.GetEquippedItems())
                 {
+                    if (!wornSlot || (item.m_gridPos != __state.From && item.m_gridPos != __state.To)) continue;
                     int slot = WornSlotFor(inv, item);
                     if (slot >= 0 && SlotAt(inv, item.m_gridPos) != slot) player.UnequipItem(item);
                 }

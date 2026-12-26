@@ -92,7 +92,7 @@ namespace TheGodsForgotten
                 return;
             }
 
-            EventHandler changed = (s, e) => EmptyClosedSlots();
+            EventHandler changed = (s, e) => SlotsChanged();
             WornSlots.SettingChanged += changed;
             SecondUtility.SettingChanged += changed;
             foreach (ConfigEntry<int> count in new[] { MeadSlots, FoodSlots, ArrowSlots, ItemSlots, KeySlots })
@@ -276,9 +276,9 @@ namespace TheGodsForgotten
             }
         }
 
-        // Settings changed while playing: empties slots that are gone. What doesn't fit in the bag stays, and its
-        // slot stays visible until you take it out.
-        private static void EmptyClosedSlots()
+        // Settings changed while playing: empties slots that are gone, and moves what you wear into slots that came back.
+        // What doesn't fit in the bag stays, and its slot stays visible until you take it out.
+        private static void SlotsChanged()
         {
             Player player = Player.m_localPlayer;
             if (player == null || loading) return;
@@ -290,6 +290,7 @@ namespace TheGodsForgotten
                 Vector2i cell = item != null ? FreeBagCell(inv, true) : Nowhere;
                 if (IsCell(cell)) item.m_gridPos = cell;
             }
+            WornIntoSlots(player);
             Changed(inv);
         }
 
