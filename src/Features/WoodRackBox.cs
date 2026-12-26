@@ -24,6 +24,18 @@ namespace TheGodsForgotten
         // This computer may change what is on the rack.
         internal bool Usable { get { return _placed && _view.IsValid() && _view.IsOwner(); } }
 
+        // The player of this game may open the rack: it isn't under someone else's ward. The one rule for feeding, picking up
+        // wood and the hover texts, the same as the game's for opening a chest. While you have no body (just died, or still
+        // loading) the game can't tell, so the answer is no until you are back.
+        internal bool Allowed
+        {
+            get
+            {
+                return !Container.m_checkGuardStone
+                    || Player.m_localPlayer != null && PrivateArea.CheckAccess(transform.position, 0f, false);
+            }
+        }
+
         private void Awake() { Join(); }
         private void Start() { Join(); }
 

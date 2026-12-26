@@ -250,7 +250,8 @@ Two separate buildings on the hammer, with their own models. Config sections `[C
 - A rack takes and feeds only plain wood, so fine wood and core wood aren't burned by accident. Add them to `Accepts` if
   you want that.
 - Change the costs with `Recipe`. `Enabled` takes a building off the hammer. Kilns you built keep working then, and racks
-  stay as plain chests. In multiplayer, everyone needs the mod.
+  stay as plain chests. In multiplayer, everyone needs the mod. A rack under a ward only works while the game that looks
+  after it belongs to a player who may open it.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into

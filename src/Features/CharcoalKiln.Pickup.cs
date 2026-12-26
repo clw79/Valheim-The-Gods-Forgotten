@@ -38,7 +38,7 @@ namespace TheGodsForgotten
         internal static void PickUpWood(WoodRackBox rack)
         {
             // In use: someone has it open and is moving things around in it.
-            if (!RackEnabled.Value || !PickUpThrown.Value || !rack.Usable || rack.Container.IsInUse()) return;
+            if (!RackEnabled.Value || !PickUpThrown.Value || !rack.Usable || rack.Container.IsInUse() || !rack.Allowed) return;
             if (_itemMask == 0) _itemMask = LayerMask.GetMask("item");
             Vector3 center, half;
             PickupBox(PickUpRange.Value, out center, out half);

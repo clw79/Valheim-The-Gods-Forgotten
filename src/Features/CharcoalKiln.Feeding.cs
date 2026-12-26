@@ -103,11 +103,11 @@ namespace TheGodsForgotten
             return Feeds ? Kilns.FindAll(k => k.Ours || FeedGameKiln.Value) : new List<Kiln>();
         }
 
-        // The racks that feed this kiln, nearest first.
+        // The racks that feed this kiln and that this player may use, nearest first.
         private static List<WoodRackBox> RacksOf(Kiln kiln)
         {
             UpdateLinks();
-            List<WoodRackBox> list = Feeds ? Racks.FindAll(r => r.Kiln == kiln) : new List<WoodRackBox>();
+            List<WoodRackBox> list = Feeds ? Racks.FindAll(r => r.Kiln == kiln && r.Allowed) : new List<WoodRackBox>();
             Vector3 pos = kiln.transform.position;
             list.Sort((a, b) => (a.transform.position - pos).sqrMagnitude.CompareTo((b.transform.position - pos).sqrMagnitude));
             return list;
@@ -205,8 +205,7 @@ namespace TheGodsForgotten
             private static void RackText(Container __instance, ref string __result)
             {
                 WoodRackBox rack = __instance.GetComponent<WoodRackBox>();
-                if (rack == null || !RackEnabled.Value) return;
-                if (__instance.m_checkGuardStone && !PrivateArea.CheckAccess(rack.transform.position, 0f, false)) return;   // someone's ward
+                if (rack == null || !RackEnabled.Value || !rack.Allowed) return;
                 if (FeedKilns.Value)
                 {
                     UpdateLinks();
