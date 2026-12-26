@@ -22,7 +22,7 @@ namespace TheGodsForgotten
     // that never shows: <link="tgf:copper"></link>. That way it survives saving and cartography tables,
     // and a player without the mod simply sees a dot with the name you gave it.
     //
-    // Pictures and groups: MapPins.Art.cs. The panel: MapPinsPanel.cs. (Based on Realms Reforged's MapIcons.)
+    // Pictures and groups: MapPins.Art.cs. Searching: MapPins.Search.cs. The panel: MapPinsPanel.cs. (Based on Realms Reforged's MapIcons.)
     [Feature(830)]
     internal static partial class MapPins
     {
@@ -37,9 +37,9 @@ namespace TheGodsForgotten
         internal static ConfigEntry<int> Columns;
         internal static ConfigEntry<int> ButtonSize;
         internal static ConfigEntry<bool> PanelOpen;
-        internal static ConfigEntry<bool> HideGameButtons;
+        internal static ConfigEntry<bool> HideGameLegend;
         internal static ConfigEntry<bool> RedrawGamePins;
-        internal static ConfigEntry<bool> VisibleSwitchInPanel;
+        internal static ConfigEntry<bool> SearchBox;
         internal static ConfigEntry<bool> DarkOutline;
         internal static ConfigEntry<string> HiddenIcons;
 
@@ -87,29 +87,30 @@ namespace TheGodsForgotten
                 "When off, pins you placed show as the game's plain dot. They come back when you switch it on again.");
             ShowPanel = config.Bind(Section, "ShowPanel", true, "Show the panel with pins on the big map.");
             PanelPosition = config.Bind(Section, "PanelPosition", PanelSide.BottomRight, "Where the panel sits on the big map.");
-            PanelOffset = config.Bind(Section, "PanelOffset", Vector2.zero, "Move the panel from that spot (x to the right, y up).");
+            PanelOffset = config.Bind(Section, "PanelOffset", Vector2.zero, "How far the panel is moved from that spot (x to the right, y up). Dragging the panel changes this; 0, 0 puts it back.");
             Columns = config.Bind(Section, "Columns", 7,
                 new ConfigDescription("Pins per row in the panel.", new AcceptableValueRange<int>(6, 14)));
             ButtonSize = config.Bind(Section, "ButtonSize", 36,
                 new ConfigDescription("Size of the pins in the panel.", new AcceptableValueRange<int>(24, 64)));
             PanelOpen = config.Bind(Section, "PanelOpen", true,
                 "Whether the panel is unfolded. Clicking its title changes this.");
-            HideGameButtons = config.Bind(Section, "HideGameButtons", true,
-                "Hide the game's own five pin buttons (fire, house, hammer, dot, portal) while the panel is shown. The panel has them too.");
+            HideGameLegend = config.Bind(Section, "HideGameLegend", true,
+                "Hide the game's own legend while the panel is shown: its pin buttons, switches and key hints. The panel has the " +
+                "pins and the switches. Middle-click still pings.");
+            SearchBox = config.Bind(Section, "SearchBox", true, "Show the \"Search pins\" box in the panel.");
             RedrawGamePins = config.Bind(Section, "RedrawGamePins", true,
                 "Give the game's own markers the drawn look too: its five pins, bosses, your bed and grave, and traders. " +
                 "Traders change when you next load the world.");
-            VisibleSwitchInPanel = config.Bind(Section, "VisibleSwitchInPanel", true,
-                "Move the \"Visible to other players\" switch into the panel, which covers the game's own.");
             DarkOutline = config.Bind(Section, "DarkOutline", true,
                 "Draw a thin dark edge around the white pins, so they stand out on snow and mist.");
             HiddenIcons = config.Bind(Section, "HiddenIcons", "",
                 "Pins to leave out of the panel, by name, separated by commas (for example: Dock, Lighthouse). Placed ones still show.");
 
-            foreach (ConfigEntryBase e in new ConfigEntryBase[] { ShowPanel, PanelPosition, PanelOffset, Columns, ButtonSize,
-                         HideGameButtons, VisibleSwitchInPanel, HiddenIcons })
+            foreach (ConfigEntryBase e in new ConfigEntryBase[] { ShowPanel, PanelPosition, Columns, ButtonSize,
+                         HideGameLegend, SearchBox, HiddenIcons })
                 OnChange(e, MapPinsPanel.Rebuild);
             OnChange(PanelOpen, MapPinsPanel.ApplyOpen);
+            OnChange(PanelOffset, MapPinsPanel.ApplyPosition);
             OnChange(RedrawGamePins, RefreshPins);
             OnChange(Enabled, () => { ShowAllGroups(); RefreshPins(); MapPinsPanel.Rebuild(); });
             OnChange(DarkOutline, () => { ForgetArt(); RefreshPins(); MapPinsPanel.Rebuild(); });
@@ -122,6 +123,8 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(SelectIconPatch));
             Plugin.Harmony.PatchAll(typeof(PinNameTextPatch));
             Plugin.Harmony.PatchAll(typeof(UpdatePinsPatch));
+            Plugin.Harmony.PatchAll(typeof(SetMapModePatch));
+            Plugin.Harmony.PatchAll(typeof(InTextInputPatch));
         }
 
         private static void OnChange(ConfigEntryBase entry, Action action)
@@ -217,17 +220,17 @@ namespace TheGodsForgotten
         internal static void ToggleGroup(string group)
         {
             if (!hiddenGroups.Remove(group)) hiddenGroups.Add(group);
-            ApplyHiddenGroups(Minimap.instance, true);
+            ApplyHidden(Minimap.instance, true);
             MapPinsPanel.RefreshSelection();
         }
 
         private static void ShowAllGroups()
         {
             hiddenGroups.Clear();
-            ApplyHiddenGroups(Minimap.instance, true);
+            ApplyHidden(Minimap.instance, true);
         }
 
-        private static void ApplyHiddenGroups(Minimap map, bool showOthers)
+        private static void ApplyHidden(Minimap map, bool showOthers)
         {
             if (map == null) return;
             foreach (PinData pin in pinsRef(map))
@@ -242,10 +245,12 @@ namespace TheGodsForgotten
             if (showOthers) pinUpdateRef(map) = true;   // the game brings the names back itself
         }
 
-        // Only saved pins, and never a grave: you shouldn't lose your gear because a group was hidden.
+        // Only saved pins. A hidden group never hides a grave: you shouldn't lose your gear because of that.
         private static bool IsHidden(PinData pin)
         {
-            if (hiddenGroups.Count == 0 || !pin.m_save || pin.m_type == PinType.Death) return false;
+            if (!pin.m_save) return false;
+            if (Searching && !Fits(pin)) return true;
+            if (hiddenGroups.Count == 0 || pin.m_type == PinType.Death) return false;
             string group = GroupOf(pin.m_icon);
             return group != null && hiddenGroups.Contains(group);
         }
@@ -261,6 +266,8 @@ namespace TheGodsForgotten
                 selected = null;
                 pendingPin = null;
                 hiddenGroups.Clear();
+                search = "";
+                matchCache.Clear();
                 if (PanelWanted && Has("dot")) Select("dot");
                 MapPinsPanel.Rebuild();
             }
@@ -301,6 +308,7 @@ namespace TheGodsForgotten
             private static void Postfix(Minimap __instance)
             {
                 pendingPin = null;
+                MapPinsPanel.ClearSearch();   // the new pin may not fit it and would vanish at once
                 if (!Enabled.Value || selected == null) return;
                 PinData pin = namePinRef(__instance);
                 Sprite s = Get(selected);
@@ -353,13 +361,34 @@ namespace TheGodsForgotten
             }
         }
 
-        // The game just placed all pins: hide the ones in a hidden group again.
+        // The game just placed all pins: hide the ones in a hidden group, or that don't fit the search, again.
         [HarmonyPatch(typeof(Minimap), "UpdatePins")]
         private static class UpdatePinsPatch
         {
             private static void Postfix(Minimap __instance)
             {
-                if (hiddenGroups.Count > 0) ApplyHiddenGroups(__instance, false);
+                if (hiddenGroups.Count > 0 || Searching) ApplyHidden(__instance, false);
+            }
+        }
+
+        [HarmonyPatch(typeof(Minimap), nameof(Minimap.SetMapMode))]
+        private static class SetMapModePatch
+        {
+            private static void Postfix(Minimap.MapMode mode)
+            {
+                if (mode == Minimap.MapMode.Large) MapPinsPanel.MapOpened();
+                else MapPinsPanel.ClearSearch();
+            }
+        }
+
+        // While you type in the search box, M shouldn't close the map and W shouldn't walk. The game already asks
+        // this question for its own name box, so answer yes for ours too.
+        [HarmonyPatch(typeof(Minimap), nameof(Minimap.InTextInput))]
+        private static class InTextInputPatch
+        {
+            private static void Postfix(ref bool __result)
+            {
+                if (!__result && MapPinsPanel.Typing) __result = true;
             }
         }
     }

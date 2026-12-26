@@ -5,6 +5,9 @@
   resources, plants, bosses, creatures and more. Pick one and double-click the map.
 - The game's own markers (its five pins, bosses, bed, grave and traders) get the same drawn look.
 - Right-click a group's tab to hide or show all its pins on the map.
+- Drag the panel to move it. It replaces the game's own legend, key hints included.
+- A "Search pins" box shows only the pins that fit what you type. Enter goes to the next one.
+- New: **worn map edge** (`[MapEdge]`). The big map has the torn edges of an old paper map.
 
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
