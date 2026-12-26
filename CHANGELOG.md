@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.51.0
+- New: a small tag under each bow and crossbow on the hotbar (`[AmmoTag]`) shows the arrow or bolt it will shoot and how many
+  you carry. It turns into a red 0 when you run out.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
