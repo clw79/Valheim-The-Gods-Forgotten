@@ -219,6 +219,14 @@ Config section `[ShipwreckLoot]`.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
+### Arrows and bolts on the hotbar
+A small steel tag under each bow and crossbow on the hotbar shows which arrow or bolt it will shoot and how many you carry.
+- It is the ammo you have equipped if it fits the weapon, otherwise the first one in your inventory, the same as the game shoots.
+- All stacks of that ammo are counted together. When you have none left the tag shows a red 0 (`ShowWhenEmpty`).
+- Size, distance from the slot and the colours can be changed (`Scale`, `Gap`, `NumberColor`, `EmptyColor`).
+
+Config section `[AmmoTag]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
