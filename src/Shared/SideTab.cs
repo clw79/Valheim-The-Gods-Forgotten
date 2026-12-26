@@ -14,8 +14,10 @@ namespace TheGodsForgotten
     // gameObject is inactive) is skipped.
     internal class SideTab
     {
-        // In UI pixels. Five of these fit beside a bag of four rows.
-        internal const float Width = 86f, Height = 64f, Gap = 3f;
+        // In UI pixels. The height is worked out from the bag, so that five of them always fit beside it (see FitHeight).
+        internal const float Width = 86f, MaxHeight = 64f, Gap = 3f;
+        private const int MostTabs = 5;   // beside the bag: armour, Trash, weight, Sort, Store
+        private const float Inset = 6f;   // how far the column stays inside the window's top and bottom
         private const float Under = 6f;   // how much of a tab hides under the window's frame
 
         internal RectTransform Rect;
@@ -24,7 +26,7 @@ namespace TheGodsForgotten
 
         private Image back;
         private Button button;    // null on a tab that only shows something
-        private bool styled;
+        private float styledHeight;
 
         // icon is a file in src/Assets. Without a click, the tab only shows something and doesn't light up.
         internal static SideTab Make(InventoryGui gui, RectTransform window, string label, string icon, Action click = null,
@@ -39,14 +41,15 @@ namespace TheGodsForgotten
             rt.SetParent(window, false);
             rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
             rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(Width, Height);
+            rt.sizeDelta = new Vector2(Width, MaxHeight);
             rt.SetAsFirstSibling();   // behind the window's own frame, so the tab comes out from under its edge
 
             tab.back = go.GetComponent<Image>();
             if (click != null) tab.MakeButton(go, click);
             if (rightClick != null) go.AddComponent<RightClick>().Do = rightClick;
 
-            Image picture = Child(rt, "Icon", new Vector2(0f, 1f), Vector2.one, new Vector2(Under, -32f), new Vector2(0f, -6f))
+            // Picture and name are placed as shares of the tab's height, so they shrink along with it.
+            Image picture = Child(rt, "Icon", new Vector2(0f, 0.5f), new Vector2(1f, 0.9f), new Vector2(Under, 0f), Vector2.zero)
                 .AddComponent<Image>();
             picture.sprite = Util.LoadSprite(icon);
             picture.enabled = picture.sprite != null;
@@ -55,7 +58,7 @@ namespace TheGodsForgotten
             picture.preserveAspect = true;
             picture.raycastTarget = false;
 
-            var text = Child(rt, "Label", Vector2.zero, new Vector2(1f, 0f), new Vector2(Under + 5f, 14f), new Vector2(-5f, 33f))
+            var text = Child(rt, "Label", new Vector2(0f, 0.22f), new Vector2(1f, 0.52f), new Vector2(Under + 5f, 0f), new Vector2(-5f, 0f))
                 .AddComponent<TextMeshProUGUI>();
             // The lettering of the game's own weight number.
             text.font = gui.m_weight.font;
@@ -109,38 +112,59 @@ namespace TheGodsForgotten
         }
 
         // Puts the tabs under each other on the window's right edge. offset moves the whole column (x right, y down).
+        // Call it again now and then while the window is open, so the tabs follow when a window changes size.
         internal static void Stack(InventoryGui gui, Vector2 offset, params SideTab[] tabs)
         {
-            float right = 0f, top = 0f;   // of the visible window, seen from the top right corner of its own area
-            bool measured = false;
+            int count = 0;
+            RectTransform window = null;
             foreach (SideTab tab in tabs)
             {
                 if (tab == null || !tab.Rect.gameObject.activeSelf) continue;
-                if (!measured) { measured = true; Edge((RectTransform)tab.Rect.parent, out right, out top); }
-                tab.Rect.anchoredPosition = new Vector2(right - Under + offset.x, top - 2f - offset.y);
-                top -= Height + Gap;
-                if (tab.Label.color != gui.m_weight.color) tab.Label.color = gui.m_weight.color;
-                if (!tab.styled) tab.Style(gui);
+                count++;
+                window = (RectTransform)tab.Rect.parent;
             }
+            if (count == 0) return;
+
+            UnityEngine.Rect board = Board(window), bag = Board(gui.m_player);
+            if (board.height < 1f || bag.height < 1f) return;   // not laid out yet
+            // Every tab in the mod gets the height that fits the bag. Only a window too low for that gets lower tabs.
+            float height = Mathf.Min(FitHeight(bag, MostTabs), FitHeight(board, count));
+            float x = board.xMax - window.rect.xMax - Under + offset.x;
+            float y = board.yMax - window.rect.yMax - Inset - offset.y;
+            foreach (SideTab tab in tabs)
+            {
+                if (tab == null || !tab.Rect.gameObject.activeSelf) continue;
+                tab.Rect.anchoredPosition = new Vector2(x, y);
+                y -= height + Gap;
+                if (tab.Label.color != gui.m_weight.color) tab.Label.color = gui.m_weight.color;
+                if (tab.styledHeight == height) continue;
+                tab.styledHeight = height;
+                tab.Rect.sizeDelta = new Vector2(Width, height);
+                tab.Style(gui);   // the frame's corners and the knot are drawn to fit the size
+            }
+        }
+
+        // The height at which this many tabs, with the gaps between them, stay between the board's top and bottom.
+        internal static float FitHeight(UnityEngine.Rect board, int count)
+        {
+            return Mathf.Min(MaxHeight, Mathf.Floor((board.height - 2f * Inset - (count - 1) * Gap) / count));
         }
 
         private static readonly Vector3[] corners = new Vector3[4];
 
-        // The game draws its windows a bit larger than the area they are laid out in: the board is a child named Bkg.
-        private static void Edge(RectTransform window, out float right, out float top)
+        // The visible window, in the window's own space. The game lays its windows out in a different area than the one
+        // it draws: what you see is a child named Bkg.
+        private static UnityEngine.Rect Board(RectTransform window)
         {
-            right = top = 0f;
             var board = window.Find("Bkg") as RectTransform;
-            if (board == null) return;
+            if (board == null) return window.rect;
             board.GetWorldCorners(corners);
-            Vector3 corner = window.InverseTransformPoint(corners[2]);
-            right = corner.x - window.rect.xMax;
-            top = corner.y - window.rect.yMax;
+            Vector3 low = window.InverseTransformPoint(corners[0]), high = window.InverseTransformPoint(corners[2]);
+            return UnityEngine.Rect.MinMaxRect(low.x, low.y, high.x, high.y);
         }
 
         private void Style(InventoryGui gui)
         {
-            styled = true;
             Image lit = MenuColors.FrameSideTab(back);
             if (lit == null)
             {
