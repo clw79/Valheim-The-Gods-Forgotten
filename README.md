@@ -233,6 +233,16 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Trees grow back
+Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
+then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and
+time passes while you sleep or are elsewhere. Remove the stump, or the sapling, to keep the ground clear. Growth waits
+while something is built on the spot (`BlockRadius`). Trees without a sapling, such as swamp trees, come straight back
+from the stump after both times. Stumps cut before you had this feature grow back too (`OldStumps`), and
+`ExcludedTrees` lists trees that never do. In multiplayer, everyone should have the mod.
+
+Config section `[RegrowTrees]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
