@@ -10,13 +10,17 @@ namespace TheGodsForgotten
     //
     // It starts as a copy of the game's wood chest ("piece_chest_wood"). That already has everything a chest needs:
     // saving in the world, opening, health, sounds and the workbench rule. The chest's look is removed and one of our
-    // models (src/Assets/*.obj) goes in. The wood is cut from the chest's own texture, so it matches the game.
+    // models goes in: an asset bundle made in Unity (src/Assets/tgf_*), with its own pictures and collision boxes. If
+    // the game can't read that, a simple model (src/Assets/*.obj) takes its place, with wood cut from the chest's own
+    // texture. So the piece always exists, and what you built and stored is never lost because of a model.
     internal class ChestPiece
     {
         private const string BasePiece = "piece_chest_wood";
 
         internal string PrefabName;      // saved in the world, so never change it
-        internal string Model;           // the .obj file, without .obj
+        internal string Bundle;          // the asset bundle, which has a model with the name PrefabName in it
+        internal Action<Transform> FitModel;         // changes to make to the bundle's model
+        internal string Model;           // the simple model: an .obj file, without .obj
         internal string Icon;
         internal string Description;
         internal Vector3 Size;           // for the snap points at the eight corners
@@ -33,6 +37,9 @@ namespace TheGodsForgotten
         private static readonly List<ChestPiece> All = new List<ChestPiece>();
         private GameObject _prefab;
         private bool _failed;
+
+        // True when the model from the bundle is used, false when the simple one is.
+        internal bool Detailed { get; private set; }
 
         // Call once, from the feature's Init, when everything above is filled in.
         internal void Register()
@@ -65,7 +72,7 @@ namespace TheGodsForgotten
                 go.name = PrefabName;
                 Material wood = ChestMaterial(go);
                 RemoveLook(go);
-                GameObject model = MakeModel(go, wood);
+                GameObject model = LoadModel(go, wood) ?? MakeModel(go, wood);
                 AddSnapPoints(go);
 
                 // The chest switched between new, worn and broken looks, and those parts are gone now.
@@ -117,6 +124,70 @@ namespace TheGodsForgotten
                 if (c is Collider || c is LODGroup || c is Renderer || c is MeshFilter) UnityEngine.Object.DestroyImmediate(c);
         }
 
+        // The model from the asset bundle, or null if it can't be used.
+        private GameObject LoadModel(GameObject go, Material wood)
+        {
+            GameObject model = null;
+            AssetBundle bundle = null;
+            try
+            {
+                byte[] data = Util.ReadAsset(Bundle);
+                if (data == null) throw new Exception(Bundle + " is missing from the mod");
+                bundle = AssetBundle.LoadFromMemory(data);
+                if (bundle == null) throw new Exception(Bundle + " can't be read by this version of the game");
+                var prefab = bundle.LoadAsset<GameObject>(PrefabName);
+                if (prefab == null) throw new Exception(PrefabName + " is not in " + Bundle);
+
+                model = UnityEngine.Object.Instantiate(prefab, go.transform, false);
+                model.name = "New";
+                model.transform.localPosition = Vector3.zero;
+                model.transform.localRotation = Quaternion.identity;
+                foreach (Transform t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = go.layer;
+                Dress(model, wood);
+                if (FitModel != null) FitModel(model.transform);
+                Detailed = true;
+                return model;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log.LogWarning(PrefabName + ": the detailed model can't be used, so the simple one is.\n" + ex);
+                if (model != null) UnityEngine.Object.DestroyImmediate(model);
+                return null;
+            }
+            finally
+            {
+                // Closes the file, but keeps the meshes and pictures we use.
+                if (bundle != null) bundle.Unload(false);
+            }
+        }
+
+        // The bundle's materials use Unity's standard shader. We put their pictures on copies of the game's own building
+        // material, so the piece gets the same light, rain and snow as everything else you build.
+        private void Dress(GameObject model, Material wood)
+        {
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                Material[] materials = r.sharedMaterials;
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    Material from = materials[i];
+                    if (from == null) throw new Exception("part " + r.name + " has no material");
+                    materials[i] = MakeMaterial(wood, PrefabName + "_" + from.name, from.GetTexture("_MainTex"));
+                    if (from.GetFloat("_Metallic") > 0f && materials[i].HasProperty("_MetallicTex"))
+                        materials[i].SetTexture("_MetallicTex", Metal(from.GetFloat("_Metallic"), from.GetFloat("_Glossiness")));
+                }
+                r.sharedMaterials = materials;
+            }
+        }
+
+        // The game reads how metallic (red) and how shiny (alpha) something is from a picture. This is one plain one.
+        private static Texture2D Metal(float metallic, float shine)
+        {
+            var pixels = new Color32[16];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(metallic, 0f, 0f, shine);
+            return Finish(new Texture2D(4, 4, TextureFormat.RGBA32, true, true), pixels);
+        }
+
         private GameObject MakeModel(GameObject go, Material wood)
         {
             List<string> names;
@@ -155,7 +226,7 @@ namespace TheGodsForgotten
             return model;
         }
 
-        private static Material MakeMaterial(Material wood, string name, Texture2D tex)
+        private static Material MakeMaterial(Material wood, string name, Texture tex)
         {
             var m = new Material(wood) { name = "TheGodsForgotten_" + name };
             // The chest's bump and glow pictures would land in the wrong place. The metal slot needs a black picture:

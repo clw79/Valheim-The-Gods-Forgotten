@@ -28,6 +28,7 @@ namespace TheGodsForgotten
             internal ConfigEntry<int> MaxStations;
             internal ConfigEntry<string> AlsoAccepts;
             internal string Refusal;
+            internal ChestPiece Piece;
 
             internal readonly List<RackBox> Boxes = new List<RackBox>();
             // Names (such as $item_copperore) learned from the smelters themselves, so ore from game updates and other
@@ -75,9 +76,10 @@ namespace TheGodsForgotten
 
             var orePiece = new ChestPiece
             {
-                PrefabName = "TGF_piece_ore_rack", Model = "orerack", Icon = "OreRack_icon.png", Script = typeof(OreRackBox),
+                PrefabName = "TGF_piece_ore_rack", Bundle = "tgf_ore_rack", Model = "orerack", Icon = "OreRack_icon.png",
+                Script = typeof(OreRackBox), FitModel = TurnAround,
                 Description = "Bins for ore and scrap. Feeds the smelters and blast furnaces nearby.",
-                Size = new Vector3(2f, 2f, 0.6f),
+                Size = new Vector3(2.67f, 1.12f, 1.12f),
                 Woods = new Dictionary<string, float> { { "post", 0.85f }, { "shelf", 1f }, { "bin", 0.7f } },
                 Plains = new Dictionary<string, Color> { { "hole", new Color(0.10f, 0.07f, 0.05f) }, { "iron", steel } },
             };
@@ -89,9 +91,10 @@ namespace TheGodsForgotten
 
             var ingotPiece = new ChestPiece
             {
-                PrefabName = "TGF_piece_ingot_rack", Model = "ingotrack", Icon = "IngotRack_icon.png", Script = typeof(IngotRackBox),
+                PrefabName = "TGF_piece_ingot_rack", Bundle = "tgf_ingot_rack", Model = "ingotrack", Icon = "IngotRack_icon.png",
+                Script = typeof(IngotRackBox), FitModel = FitIngotRack,
                 Description = "Shelves for metal bars. Takes in the bars that smelters and blast furnaces nearby make.",
-                Size = new Vector3(1.8f, 1.95f, 0.6f),
+                Size = new Vector3(1.46f, 2.31f, 0.86f),
                 Woods = new Dictionary<string, float> { { "post", 0.78f }, { "shelf", 0.95f } },
                 Plains = new Dictionary<string, Color> { { "iron", steel } },
             };
@@ -111,8 +114,37 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(RulePatches));
         }
 
+        // The models were made with their front the other way round than our first racks. Turned around, racks that were
+        // built before the models changed keep facing the same way.
+        private static void TurnAround(Transform model) { model.localRotation = Quaternion.Euler(0f, 180f, 0f); }
+
+        private static void FitIngotRack(Transform model)
+        {
+            TurnAround(model);
+            // Each steel band is wrapped around the two uprights, but its collision box runs right across the shelf.
+            // Make it two boxes, one around each upright.
+            foreach (Transform part in model)
+            {
+                if (!part.name.StartsWith("Collider_SteelBand")) continue;
+                var left = part.GetComponent<BoxCollider>();
+                var right = part.gameObject.AddComponent<BoxCollider>();
+                left.size = right.size = new Vector3(0.195f, left.size.y, left.size.z);
+                left.center = new Vector3(-0.61f, 0f, 0f);
+                right.center = new Vector3(0.61f, 0f, 0f);
+            }
+            // The shelves are open at the back and the bars have no collision, so you would look straight through the
+            // rack. This box lets you aim at the bars. The layer is the one the game uses for plants: you can aim at it,
+            // but it isn't solid.
+            var aim = new GameObject("Aim") { layer = LayerMask.NameToLayer("piece_nonsolid") };
+            aim.transform.SetParent(model, false);
+            var box = aim.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 1.25f, 0.04f);
+            box.size = new Vector3(1f, 1.74f, 0.6f);
+        }
+
         private static void BindPiece(ConfigFile config, string section, string name, string recipe, Rack rack, ChestPiece piece)
         {
+            rack.Piece = piece;
             rack.Enabled = piece.Enabled = config.Bind(section, "Enabled", true,
                 "Turn the " + name + " on or off. When off it leaves the hammer, and racks you already built stay as plain chests.");
             piece.Name = config.Bind(section, "Name", name, "The name shown in the game. Needs a restart.");

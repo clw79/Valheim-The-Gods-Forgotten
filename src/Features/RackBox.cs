@@ -13,7 +13,7 @@ namespace TheGodsForgotten
         private static readonly AccessTools.FieldRef<Inventory, int> InventoryHeight = AccessTools.FieldRefAccess<Inventory, int>("m_height");
 
         internal abstract Racks.Rack Rack { get; }
-        protected abstract Vector3[] Places { get; }        // the bins or shelf halves: the middle of each floor
+        protected abstract Vector3[] Places { get; }        // parts of a bin or shelf: the middle of each floor
         protected abstract int PiecesPerPlace { get; }      // ore lumps or bars in a full one
         protected abstract void Fill(ItemLook look, Vector3 place, int count, System.Random random);
 
@@ -211,7 +211,7 @@ namespace TheGodsForgotten
         private void UpdateLook()
         {
             var piles = new List<Pile>();
-            if (Rack.Enabled.Value && Rack.ShowContents.Value)
+            if (Rack.Enabled.Value && Rack.ShowContents.Value && Rack.Piece.Detailed)   // the places only fit the detailed model
                 piles = PilesIn(Container.GetInventory()).FindAll(p => p.Prefab != null && !ItemLook.Of(p.Prefab).Empty);
             Inventory inventory = Container.GetInventory();
             int[] pileAt, countAt;
@@ -238,27 +238,30 @@ namespace TheGodsForgotten
         protected static float Between(System.Random random, float low, float high) { return low + (high - low) * (float)random.NextDouble(); }
     }
 
-    // Three shelves with three bins each. The top left bin fills first.
+    // Three bins beside each other, each divided in four, so there is room to show twelve kinds. The left bin fills first,
+    // from the back, because the front board hides the bottom of the bin. The front of the rack is on the -z side.
     internal class OreRackBox : RackBox
     {
-        private static readonly Vector3[] Bins = MakeBins();
-        // Where each lump lies in a bin: x, layer (1 lies on top of 0), z.
+        private static readonly Vector3[] Parts = MakeParts();
+        // Where each lump lies in its part of the bin: x, layer (1 lies on top of 0), z.
         private static readonly Vector3[] Spots =
         {
-            new Vector3(0f, 0f, 0f), new Vector3(-0.12f, 0f, -0.07f), new Vector3(0.12f, 0f, -0.07f), new Vector3(-0.11f, 0f, 0.09f),
-            new Vector3(0.11f, 0f, 0.09f), new Vector3(0f, 0f, -0.1f), new Vector3(-0.05f, 1f, 0f), new Vector3(0.06f, 1f, 0.02f),
+            new Vector3(-0.075f, 0f, 0.11f), new Vector3(0.075f, 0f, 0.11f), new Vector3(-0.075f, 0f, -0.11f), new Vector3(0.075f, 0f, -0.11f),
+            new Vector3(0f, 0f, 0f), new Vector3(0f, 1f, 0.1f), new Vector3(0f, 1f, -0.1f), new Vector3(-0.07f, 1f, 0f),
+            new Vector3(0.07f, 1f, 0f), new Vector3(0f, 2f, 0.05f), new Vector3(0.02f, 2f, -0.06f),
         };
 
         internal override Racks.Rack Rack { get { return Racks.Ore; } }
-        protected override Vector3[] Places { get { return Bins; } }
+        protected override Vector3[] Places { get { return Parts; } }
         protected override int PiecesPerPlace { get { return Spots.Length; } }
 
-        private static Vector3[] MakeBins()
+        private static Vector3[] MakeParts()
         {
-            var bins = new List<Vector3>();
-            foreach (float y in new[] { 1.365f, 0.745f, 0.125f })
-                foreach (float x in new[] { -0.56f, 0f, 0.56f }) bins.Add(new Vector3(x, y, 0f));
-            return bins.ToArray();
+            var parts = new List<Vector3>();
+            foreach (float bin in new[] { -0.79f, 0f, 0.79f })
+                foreach (float z in new[] { 0.21f, -0.19f })
+                    foreach (float x in new[] { -0.165f, 0.165f }) parts.Add(new Vector3(bin + x, 0.36f, z));
+            return parts.ToArray();
         }
 
         protected override void Fill(ItemLook look, Vector3 place, int count, System.Random random)
@@ -270,22 +273,22 @@ namespace TheGodsForgotten
         }
     }
 
-    // Four shelves with two halves each. The bars lie criss-cross: each layer lies across the one below.
+    // Three shelves with three piles each. The top left pile fills first. The bars lie criss-cross: each layer lies across the one below.
     internal class IngotRackBox : RackBox
     {
-        private const float HalfWidth = 0.76f, Depth = 0.46f, Room = 0.36f, BarLength = 0.26f;
-        private static readonly Vector3[] Halves = MakeHalves();
+        private const float Width = 0.32f, Depth = 0.6f, Room = 0.44f, BarLength = 0.26f;
+        private static readonly Vector3[] Piles = MakePiles();
 
         internal override Racks.Rack Rack { get { return Racks.Ingots; } }
-        protected override Vector3[] Places { get { return Halves; } }
+        protected override Vector3[] Places { get { return Piles; } }
         protected override int PiecesPerPlace { get { return 20; } }
 
-        private static Vector3[] MakeHalves()
+        private static Vector3[] MakePiles()
         {
-            var halves = new List<Vector3>();
-            foreach (float y in new[] { 1.48f, 1.04f, 0.60f, 0.16f })
-                foreach (float x in new[] { -0.41f, 0.41f }) halves.Add(new Vector3(x, y, 0f));
-            return halves.ToArray();
+            var piles = new List<Vector3>();
+            foreach (float y in new[] { 1.62f, 1f, 0.38f })
+                foreach (float x in new[] { -0.335f, 0f, 0.335f }) piles.Add(new Vector3(x, y, -0.0575f));
+            return piles.ToArray();
         }
 
         private static Vector3 Axis(int i) { return i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward; }
@@ -304,8 +307,8 @@ namespace TheGodsForgotten
             for (int layer = 0, placed = 0; placed < count && (layer + 1) * high <= Room; layer++)
             {
                 bool alongX = layer % 2 == 0;
-                int across = Mathf.Max(1, Mathf.FloorToInt((alongX ? Depth : HalfWidth) / wide));
-                int along = Mathf.Max(1, Mathf.FloorToInt((alongX ? HalfWidth : Depth) / longStep));
+                int across = Mathf.Max(1, Mathf.FloorToInt((alongX ? Depth : Width) / wide));
+                int along = Mathf.Max(1, Mathf.FloorToInt((alongX ? Width : Depth) / longStep));
                 for (int i = 0; i < along; i++)
                     for (int j = 0; j < across && placed < count; j++, placed++)
                     {
