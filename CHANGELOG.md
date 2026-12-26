@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.0
+- New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
+  ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
+  nobody has hit yet when the ground under them is dug away.
+
 ## 0.19.0
 - New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
   (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the

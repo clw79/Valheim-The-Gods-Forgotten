@@ -204,6 +204,15 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### Floating ore breaks
+Ore, rocks and other breakable things that are no longer connected to the ground break on their own and drop their
+loot. Dig out what holds a big deposit up, and the rest of it comes down at once. This also works on things made of
+one piece, such as tin, obsidian and deposits nobody has hit yet, when you dig the ground away under them
+(`SingleObjects`). Things the world made floating are left alone, and dungeons and caves work as in the normal game.
+If pieces break that look held up, raise `ContactTolerance`. If floating pieces stay, lower it.
+
+Config section `[OreSupport]`.
+
 ### Building and repairing
 - **Build anywhere** (`[BuildAnywhere]`): build in dungeons, caves and crypts (`AllowInDungeons`), and in the no-build
   zones around villages, traders and dungeon entrances (`AllowInNoBuildZones`).
