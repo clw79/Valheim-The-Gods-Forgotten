@@ -433,7 +433,13 @@ namespace TheGodsForgotten
         {
             ItemDrop.ItemData item = _shown;
             if (item == null || _parts == null || _running != null) return;
-            if (!AskFirst.Value || !Precious(item) || !UnifiedPopup.IsAvailable()) { Start(gui, item); return; }
+            if (!AskFirst.Value || !Precious(item)) { Start(gui, item); return; }
+            if (!UnifiedPopup.IsAvailable())
+            {
+                // The game's question box is missing, so we can't ask. Then valuable gear is left alone.
+                Player.m_localPlayer.Message(MessageHud.MessageType.Center, "Can't ask first right now, so nothing was salvaged");
+                return;
+            }
             var back = new List<string>();
             foreach (Part p in _parts) back.Add(p.Amount + " " + Localization.instance.Localize(p.Item.m_itemData.m_shared.m_name));
             QualityTiers.Tier tier = QualityTiers.TierOf(item);
