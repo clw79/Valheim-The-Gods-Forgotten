@@ -24,6 +24,7 @@ namespace TheGodsForgotten
     //  - Backpack.Contents.cs: reading and writing what is in it, weight, portals, and moving things in and out;
     //  - Backpack.Keep.cs: not losing the contents when you upgrade it, or when the mod was away for a while;
     //  - Backpack.Panel.cs: the window under the inventory;
+    //  - Backpack.Crafting.cs: crafting and building with what is in it;
     //  - Backpack.Others.cs: the Backpack slot of ExtraSlots, and no salvaging or trashing of a full backpack.
     //
     // The item and the safety parts also run with the feature off, because the game deletes items it doesn't know.
@@ -33,7 +34,7 @@ namespace TheGodsForgotten
         private const string Section = "Backpack";
         private const int Levels = 5, Columns = 8;
 
-        internal static ConfigEntry<bool> Enabled, PortalRules, CtrlClick, OwnSlot;
+        internal static ConfigEntry<bool> Enabled, PortalRules, CtrlClick, OwnSlot, CraftFromBackpack;
         internal static ConfigEntry<float> WeightCut;
         internal static ConfigEntry<string> Station;
         private static readonly ConfigEntry<int>[] Rows = new ConfigEntry<int>[Levels];
@@ -54,6 +55,9 @@ namespace TheGodsForgotten
             OwnSlot = config.Bind(Section, "OwnSlot", true,
                 "The second Utility slot of the extra slots is for the backpack only. Off: both slots take any utility item, " +
                 "so you can wear two others, or a backpack and one other.");
+            CraftFromBackpack = config.Bind(Section, "CraftFromBackpack", true,
+                "Crafting, upgrading and building also use the materials in the backpack you wear. Your bag goes first, then the " +
+                "backpack, then chests nearby if CraftFromChests is on. Gear in the backpack is never used up.");
             Station = config.Bind(Section, "Station", "piece_workbench",
                 "The station that makes and upgrades it, by prefab name (piece_workbench, forge). Each level needs the station " +
                 "one level higher, so level 5 needs a level 5 station.");
@@ -86,6 +90,8 @@ namespace TheGodsForgotten
             if (!Enabled.Value) return;
             Plugin.Harmony.PatchAll(typeof(MovePatches));
             Plugin.Harmony.PatchAll(typeof(PanelPatches));
+            Plugin.Harmony.PatchAll(typeof(CountingPatch));
+            Plugin.Harmony.PatchAll(typeof(CraftingPatches));
             PatchOthers();
         }
 

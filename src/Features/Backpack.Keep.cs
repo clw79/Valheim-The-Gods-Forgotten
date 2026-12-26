@@ -19,6 +19,9 @@ namespace TheGodsForgotten
     {
         private const string CarriedKey = "TheGodsForgotten.CarriedBackpacks";
 
+        // On the new backpack for a moment, so we find that very one again, also when you carry two that are alike.
+        private const string NewKey = "TheGodsForgotten.BackpackNew";
+
         private static ItemData upgrading;   // the backpack the game is replacing with a better one
 
         private struct Upgrade
@@ -60,6 +63,7 @@ namespace TheGodsForgotten
             {
                 if (upgrading == null || !IsBackpack(__result)) return;
                 __result.m_customData = new Dictionary<string, string>(upgrading.m_customData);
+                __result.m_customData[NewKey] = "";
             }
 
             [HarmonyPatch(typeof(InventoryGui), "DoCrafting")]
@@ -70,20 +74,15 @@ namespace TheGodsForgotten
                 if (__state.Old == null) return;
                 Inventory bag = player.GetInventory();
                 if (bag.ContainsItem(__state.Old)) return;   // nothing happened: not enough materials
-                string had;
-                __state.Old.m_customData.TryGetValue(ItemsKey, out had);
-                ItemData made = bag.GetAllItems().Find(item =>
-                {
-                    string has;
-                    return IsBackpack(item) && item.m_quality != __state.Old.m_quality
-                        && item.m_customData.TryGetValue(ItemsKey, out has) == (had != null) && has == had;
-                });
+                ItemData made = bag.GetAllItems().Find(item => IsBackpack(item) && item.m_customData.ContainsKey(NewKey));
                 if (made == null)
                 {
                     Plugin.Log.LogWarning("Backpack: the upgraded one never reached your bag, so you get the old one back.");
                     Give(player, __state.Old);
                     return;
                 }
+                // Again, because the materials may just have been taken out of the old one. This also removes the mark.
+                made.m_customData = new Dictionary<string, string>(__state.Old.m_customData);
                 changed.Invoke(bag, new object[] { false, false });   // it got its contents after the game weighed it
                 if (__state.Worn && !made.m_equipped) player.EquipItem(made, false);
             }

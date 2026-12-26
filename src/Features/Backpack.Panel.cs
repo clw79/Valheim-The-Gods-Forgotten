@@ -22,14 +22,15 @@ namespace TheGodsForgotten
 
         private const string Ours = "TheGodsForgotten_";   // MenuColors leaves pictures with this start alone
         private const float Pad = 26f;                     // room for the steel frame
-        private const float TitleHeight = 40f, Gap = 10f, TabHeight = 58f;
+        private const float TitleHeight = 40f, Gap = 10f;
 
         private static InventoryGui owner;
         private static RectTransform panel;
+        private static Image board;
         private static InventoryGrid grid;
-        private static SideTab sortTab, weightTab;
-        private static TMP_Text weightText;
+        private static SideTab sortTab, takeTab, weightTab;
         private static Vector2 styledSize;
+        private static Inventory shown;   // the storage the window showed last
 
         private static void BindPanel(ConfigFile config)
         {
@@ -52,13 +53,20 @@ namespace TheGodsForgotten
             owner = gui;
             styledSize = Vector2.zero;
 
-            var go = new GameObject(Ours + "Backpack", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            var go = new GameObject(Ours + "Backpack", typeof(RectTransform), typeof(LayoutElement));
             go.layer = gui.m_player.gameObject.layer;
             go.GetComponent<LayoutElement>().ignoreLayout = true;
             panel = (RectTransform)go.transform;
             panel.SetParent(gui.m_player, false);
             panel.anchorMin = panel.anchorMax = Vector2.zero;   // the bag's bottom left corner
             panel.pivot = new Vector2(0f, 1f);
+
+            // A child, as in the game's own windows, so the tabs can sit behind the frame.
+            board = new GameObject("Bkg", typeof(RectTransform)) { layer = go.layer }.AddComponent<Image>();
+            board.rectTransform.SetParent(panel, false);
+            board.rectTransform.anchorMin = Vector2.zero;
+            board.rectTransform.anchorMax = Vector2.one;
+            board.rectTransform.offsetMin = board.rectTransform.offsetMax = Vector2.zero;
 
             var title = new GameObject("Title", typeof(RectTransform)) { layer = go.layer }.AddComponent<TextMeshProUGUI>();
             RectTransform rt = title.rectTransform;
@@ -105,10 +113,14 @@ namespace TheGodsForgotten
             grid.m_uiGroup = group;
             copy.SetActive(true);
 
-            sortTab = SideTab.Make(gui, panel, "Sort", "Tab_sort.png", SortStorage, NextOrder);
-            weightTab = SideTab.Make(gui, panel, "Weight", "Tab_weight.png", () => { }, null);
-            Transform label = weightTab.Rect.Find("Label");
-            weightText = label != null ? label.GetComponent<TMP_Text>() : null;
+            sortTab = SideTab.Make(gui, panel, "Sort", "SideTab_sort.png", SortStorage, NextOrder);
+            takeTab = SideTab.Make(gui, panel, "Take All", "SideTab_takeall.png", TakeAll);
+            if (takeTab.Tip != null)
+            {
+                takeTab.Tip.m_topic = "Take All";
+                takeTab.Tip.m_text = "Move everything to your bag. What doesn't fit stays here.";
+            }
+            weightTab = SideTab.Make(gui, panel, "Weight", "SideTab_weight.png");
             if (weightTab.Tip != null) weightTab.Tip.m_topic = "Weight";
             SetSortTip();
             AddWings(title);
@@ -138,6 +150,25 @@ namespace TheGodsForgotten
             owner.m_moveItemEffects.Create(owner.transform.position, Quaternion.identity);
         }
 
+        private static void TakeAll()
+        {
+            Player player = Player.m_localPlayer;
+            if (storage == null || owner == null || player == null || player.IsTeleporting()) return;
+            setupDrag.Invoke(owner, new object[] { null, null, 1 });   // let go of what you hold, as with a chest
+            Inventory bag = player.GetInventory();
+            bool moved = false;
+            foreach (ItemData item in new List<ItemData>(storage.GetAllItems()))
+            {
+                if (!bag.CanAddItem(item, 1)) continue;
+                moved = true;
+                // When only part of a pile fits, the game leaves the rest in item.m_stack, so that stays in here.
+                if (bag.AddItem(item)) storage.RemoveItem(item);
+                else changed.Invoke(storage, new object[] { false, false });
+            }
+            if (moved) owner.m_moveItemEffects.Create(owner.transform.position, Quaternion.identity);
+            if (storage.NrOfItems() > 0) Say("No room for everything");
+        }
+
         private static void NextOrder()
         {
             SortBy.Value = (SortMode)(((int)SortBy.Value + 1) % 4);
@@ -151,10 +182,11 @@ namespace TheGodsForgotten
 
         private static void UpdatePanel(InventoryGui gui, Player player)
         {
-            Inventory before = storage;
+            Follow(player);
             // Took it off while holding something from it: let go, it is still in there.
-            if (Follow(player) && before != null && dragFromRef(gui) == before)
+            if (shown != null && shown != storage && dragFromRef(gui) == shown)
                 setupDrag.Invoke(gui, new object[] { null, null, 1 });
+            shown = storage;
             if (storage == null)
             {
                 if (panel != null && panel.gameObject.activeSelf) panel.gameObject.SetActive(false);
@@ -172,17 +204,15 @@ namespace TheGodsForgotten
                 styledSize = size;
                 panel.sizeDelta = size;
                 ((RectTransform)grid.transform).sizeDelta = slots;
-                MenuColors.StylePanel(panel.GetComponent<Image>(), true);
-                var tab = new Vector2(78f, TabHeight);
-                sortTab.Place(gui, -1f, Pad, tab);
-                weightTab.Place(gui, -1f, Pad + TabHeight + 3f, tab);
+                MenuColors.StylePanel(board, true);
+                SideTab.Stack(gui, Vector2.zero, sortTab, takeTab, weightTab);
             }
             Place(gui);
             grid.UpdateInventory(storage, null, dragRef(gui) != null ? dragItemRef(gui) : null);
 
             float all = storage.GetTotalWeight(), felt = Carried(all);
             string text = Mathf.CeilToInt(felt).ToString();
-            if (weightText != null && weightText.text != text) weightText.text = text;
+            if (weightTab.Label.text != text) weightTab.Label.text = text;
             if (weightTab.Tip != null)
                 weightTab.Tip.m_text = "What is in here weighs " + all.ToString("0.#") + ".\nOn your back it counts as " + felt.ToString("0.#") + ".";
         }

@@ -230,7 +230,8 @@ Config section `[ShipwreckLoot]`.
 ### Backpack
 Config section `[Backpack]`. A backpack you wear, with its own storage.
 - **Make it** at the workbench, and put it on like a belt. While you wear it, its window shows under your inventory, or
-  under the chest when one is open. The window has a Sort tab (right-click changes the order) and a weight tab.
+  under the chest when one is open. The window has a Sort tab (right-click changes the order),
+  a Take All tab that moves everything to your bag (what doesn't fit stays), and a weight tab.
 - **Upgrade it** four times on the workbench's Upgrade tab. What is in it stays in it.
 
   | Level | Storage | Cost | Workbench |
@@ -246,6 +247,8 @@ Config section `[Backpack]`. A backpack you wear, with its own storage.
   Without them it takes the game's one utility place.
 - **Moving things:** drag them, or Ctrl+click: from your bag into the backpack (`CtrlClick`), and from the backpack into
   the open chest or your bag. A backpack can't go inside a backpack. A gamepad can't reach the backpack's window yet.
+- **Crafting:** crafting, upgrading and building also use the materials in the backpack you wear (`CraftFromBackpack`). Your
+  bag goes first, then the backpack, then chests nearby if `[CraftFromChests]` is on. Gear in it is never used up.
 - **Weight:** things in it weigh a quarter of normal (`WeightCut`), whether you wear it or carry it.
 - **Portals:** ore and metal in it stop you, as they do in your bag (`PortalRules`).
 - **What is in it goes where the backpack goes:** into your grave, a chest, onto the ground or to another player. A backpack

@@ -86,14 +86,14 @@ namespace TheGodsForgotten
             return null;
         }
 
-        // Follows what you wear. True when another backpack, or none, is open now.
-        private static bool Follow(Player player)
+        // Follows what you wear.
+        private static void Follow(Player player)
         {
             ItemData now = FindWorn(player);
-            if (now == worn && (now == null || now.m_quality == storageLevel)) return false;
+            if (now == worn && (now == null || now.m_quality == storageLevel)) return;
             worn = now;
             storage = null;
-            if (now == null || now == unreadable) return true;
+            if (now == null || now == unreadable) return;
             storageLevel = now.m_quality;
             try { storage = Open(now); }
             catch (Exception ex)
@@ -103,7 +103,6 @@ namespace TheGodsForgotten
                 Plugin.Log.LogError("Backpack: what is in it could not be read, so it stays closed and unchanged.\n" + ex);
                 Say("This backpack can't be opened. See the BepInEx log.");
             }
-            return true;
         }
 
         private static Inventory Open(ItemData pack)

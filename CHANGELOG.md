@@ -3,7 +3,8 @@
 ## 0.48.0
 - New: a **backpack** (`[Backpack]`). Craft it at the workbench and wear it as a utility item. It starts with 2 rows of 8
   slots and can be upgraded four times, up to 6 rows.
-- Its window under the inventory has Sort and weight tabs. Ctrl+click moves things in and out.
+- Its window under the inventory has Sort, Take All and weight tabs. Ctrl+click moves things in and out.
+- Crafting, upgrading and building use the materials in the backpack you wear, after those in your bag.
 - What is in it weighs a quarter of normal, and goes with the backpack into your grave, a chest or onto the ground.
 - Before you remove the mod or go back to an older version, read "Backpack" in the README.
 
