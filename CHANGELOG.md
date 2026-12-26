@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.53.0
+- New building: the Brick Kiln (`[CharcoalKiln]`). It works like the game's charcoal kiln and costs the same, with a model
+  of its own. Load it through the hatch in its side; the coal comes out at the front.
+- New building: the Wood Rack (`[WoodRack]`). It holds 100 wood (`Capacity`) and feeds it to the closest kiln within 8 m
+  (`LinkRange`), the brick one or the game's own (`FeedGameKiln`). Up to 2 racks feed the same kiln
+  (`MaxRacksPerKiln`). The logs on it show how full it is. It takes only plain wood unless you add more to `Accepts`.
+
 ## 0.19.0
 - New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
   (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the

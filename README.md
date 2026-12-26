@@ -237,6 +237,19 @@ from the stump after both times. Stumps cut before you had this feature grow bac
 
 Config section `[RegrowTrees]`.
 
+### Brick Kiln and Wood Rack
+Two separate buildings on the hammer, with their own models. Config sections `[CharcoalKiln]` and `[WoodRack]`.
+- **Brick Kiln** (Crafting tab, 20 stone and 5 surtling cores): turns wood into coal like the game's charcoal kiln, which
+  stays on the hammer too. Add wood at the hatch in its side. The coal comes out at the front.
+- **Wood Rack** (Furniture tab, 20 wood): holds 100 wood (`Capacity`) and feeds it to one kiln, the closest within 8 m
+  (`LinkRange`). Up to 2 racks can feed the same kiln (`MaxRacksPerKiln`); a third looks for another kiln in range. Racks
+  also feed the game's own kiln (`FeedGameKiln`).
+- The logs on the rack show how full it is (`ShowLogs`), and a glowing line shows which kiln it feeds.
+- A rack takes and feeds only plain wood, so fine wood and core wood aren't burned by accident. Add them to `Accepts` if
+  you want that.
+- Change the costs with `Recipe`. `Enabled` takes a building off the hammer. Kilns you built keep working then, and racks
+  stay as plain chests. In multiplayer, everyone needs the mod.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
