@@ -150,7 +150,7 @@ namespace TheGodsForgotten
         }
 
         // Debug no-cost mode, or a world where crafting is free.
-        private static bool IsFree(Player player)
+        internal static bool IsFree(Player player)
         {
             return player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoCraftCost);
         }

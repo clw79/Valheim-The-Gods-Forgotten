@@ -183,6 +183,38 @@ Config section `[ReforgingStation]` (`BuildCost`, `NeedsRoof`, `CostPercent`, `R
 `HighestAge`, `WindowScale`, `DetailedModel`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
 everyone needs the mod to see the station.
 
+### Runic Imbuing Table
+Put magic on your gear. Build the table with the hammer (Crafting tab, 20 stone, 10 fine wood and 2 surtling cores, near a
+workbench), use it, click a weapon, bow, shield or armour piece in your inventory and press Imbue. The item gets one
+random effect that suits it. It never fails, no effect is bad, and imbuing again always gives a different effect.
+Quality tier, upgrade level and wear stay the same, and upgrading the item keeps its effect.
+
+| Weapons and bows | |
+|---|---|
+| Flameforged, Frostbound, Stormbound | +10% of the weapon's damage as fire, frost or lightning |
+| Venomous | +30% as poison (poison doesn't add up in the game, so it needs more) |
+| Spiritbound | +15% as spirit |
+| Vampiric | heals you for 3% of the damage you deal |
+| Berserker | +20% damage while you are below 30% health |
+| Necromancer | +25% damage to the dead: skeletons, draugr, ghosts, wraiths and charred |
+| Goliath Killer | +20% damage to creatures at least 1.5 times your size |
+| Torchlit | glows like a torch while you hold it |
+
+| Shields and armour | |
+|---|---|
+| Guardian | +10% block power on a shield, +5% armour on armour |
+| Enduring | 3% less stamina used, for each piece |
+| Windwalker | +2% movement speed, for each piece |
+| Warded | resists one damage type. Pieces with the same type add up: 25%, 50%, 75%, then immune with four. Blunt, slash and pierce stop at 50%, frost at 75% |
+| Torchlit | glows like a torch while you wear it |
+
+An imbue costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). For now the
+table takes the same ages as the Reforging Station (its `HighestAge`). The table's model is a simple one for now.
+
+Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `ImbueTime`, `AlwaysChange`, `WindowScale`),
+`[ImbuingTable.Cost]` (materials per age) and one per effect, for example `[ImbuingTable.Vampiric]`, with its `Chance`,
+`Power` and `Colour`. In multiplayer, everyone needs the mod to see the table and the glow.
+
 ### Marks on item slots
 See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):
 
