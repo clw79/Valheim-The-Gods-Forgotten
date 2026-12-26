@@ -35,16 +35,16 @@ namespace TheGodsForgotten
                 }
                 pairOn = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), Need(slots.GetProperty("UtilityPairOn", Hidden)).GetGetMethod(true));
                 secondWorn = AccessTools.StaticFieldRefAccess<ItemData>(Need(slots.GetField("second", Hidden)));
-                Patch(slots, "Fits", null, "SlotFits");
-                Patch(slots, "ReplacesSecond", null, "MakesWay");
-                Patch(slots, "NameOf", null, "SlotName");
-                Patch(slots, "Dress", null, "SlotPicture");
+                Patch(slots, "Fits", new[] { typeof(int), typeof(ItemData) }, null, "SlotFits");
+                Patch(slots, "ReplacesSecond", new[] { typeof(Humanoid), typeof(ItemData) }, null, "MakesWay");
+                Patch(slots, "NameOf", new[] { typeof(int) }, null, "SlotName");
+                Patch(slots, "Dress", new[] { typeof(InventoryElement), typeof(int), typeof(ItemData) }, null, "SlotPicture");
                 Plugin.Harmony.PatchAll(typeof(OnePerSlotPatch));
             });
             Type salvage = Feature("Salvage");
-            if (salvage != null) Together("Salvage", () => Patch(salvage, "Find", "NotWhileFull", null));
+            if (salvage != null) Together("Salvage", () => Patch(salvage, "Find", null, "NotWhileFull", null));
             Type tabs = Feature("InventoryTabs");
-            if (tabs != null) Together("InventoryTabs", () => Patch(tabs, "Trash", "NoTrashWhileFull", null));
+            if (tabs != null) Together("InventoryTabs", () => Patch(tabs, "Trash", Type.EmptyTypes, "NoTrashWhileFull", null));
         }
 
         private const BindingFlags Hidden = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
@@ -67,9 +67,11 @@ namespace TheGodsForgotten
             }
         }
 
-        private static void Patch(Type feature, string method, string before, string after)
+        // With takes we ask for the version with exactly these parameters: a feature can have more of the same name.
+        private static void Patch(Type feature, string method, Type[] takes, string before, string after)
         {
-            MethodInfo target = Need(feature.GetMethod(method, Hidden));
+            MethodInfo target = Need(takes == null ? feature.GetMethod(method, Hidden)
+                : feature.GetMethod(method, Hidden, null, takes, null));
             Plugin.Harmony.Patch(target,
                 before != null ? new HarmonyMethod(typeof(Backpack).GetMethod(before, Hidden)) : null,
                 after != null ? new HarmonyMethod(typeof(Backpack).GetMethod(after, Hidden)) : null);
