@@ -219,6 +219,25 @@ Config section `[ShipwreckLoot]`.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
+### Fletching Table
+Config section `[FletchingTable]`. One station for arrows and bolts, in the hammer's Crafting tab. Build it near a workbench.
+- **All arrows and bolts are made here**, also ones from other mods (`OtherMods`). Wood and flint arrows stay at the workbench
+  (`KeepRecipes`). Ballista missiles and fishing bait stay where they were.
+- **Four upgrades** stand within 5 m of it (`UpgradeDistance`). Each different one raises the table one level:
+
+| Level | Upgrade | Costs | Opens |
+|---|---|---|---|
+| 1 | the table | 20 wood, 4 flint, 4 leather scraps | fire, bronze and bone |
+| 2 | Bow Rack | 10 fine wood, 4 bronze, 4 deer hide | iron |
+| 3 | Fletcher's Tool Stand | 10 fine wood, 4 iron, 6 leather scraps | silver, obsidian, poison, frost |
+| 4 | Marking Station | 10 fine wood, 4 silver, 6 obsidian | needle, black metal |
+| 5 | Practice Target | 10 fine wood, 4 black metal, 6 linen thread | carapace, charred, bloodgold |
+
+- The newest material in an arrow decides its level, also for other mods' arrows. The lists are in `[FletchingTable.Levels]`,
+  where you can also set single ones (`ExactLevels`).
+- What an arrow costs doesn't change. With `Enabled` off, every recipe goes back to its own station.
+- In multiplayer, everyone needs the mod to see the table.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).

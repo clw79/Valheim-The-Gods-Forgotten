@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.50.0
+- New: the Fletching Table (`[FletchingTable]`), a station where all arrows and bolts are made, also ones from other mods.
+  Wood and flint arrows stay at the workbench.
+- Four upgrades to build beside it, a Bow Rack, a Fletcher's Tool Stand, a Marking Station and a Practice Target. Each raises
+  the table one level and opens arrows and bolts of newer materials.
+- Arrows and bolts you could already make now need this table.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
