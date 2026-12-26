@@ -8,25 +8,26 @@ namespace TheGodsForgotten
 {
     // Feature: a brick charcoal kiln, and a wood rack that feeds it.
     //  - The kiln works exactly like the game's own charcoal kiln (it is a copy of it) and has our model.
-    //  - The rack holds 100 wood. It puts that into one kiln, the closest in range, by itself. Up to 2 racks can feed the
+    //  - The rack holds 500 wood, and picks up wood you throw on the ground in front of it. It puts that into one kiln, the closest in range, by itself. Up to 2 racks can feed the
     //    same kiln. The logs you see on it show how full it is.
     //  - The rack feeds the game's own charcoal kiln too.
     // The models were made by ChatGPT and Codex (workshop issue 18).
     //
-    // The code is in four files:
+    // The code is in five files:
     //  - CharcoalKiln.cs (this one): settings, and the rule for what may go in a rack.
     //  - CharcoalKiln.Pieces.cs: making the two pieces and putting them on the hammer.
     //  - CharcoalKiln.Feeding.cs: which rack feeds which kiln, and moving the wood.
+    //  - CharcoalKiln.Pickup.cs: picking up wood thrown in front of a rack.
     //  - WoodRackBox.cs: the script on every rack (the logs you see, and the link line).
     [Feature(930)]
     internal static partial class CharcoalKiln
     {
         private const string KilnSection = "CharcoalKiln", RackSection = "WoodRack";
 
-        internal static ConfigEntry<bool> KilnEnabled, RackEnabled, FeedKilns, FeedGameKiln, WoodOnly, ShowLogs;
+        internal static ConfigEntry<bool> KilnEnabled, RackEnabled, FeedKilns, FeedGameKiln, WoodOnly, ShowLogs, PickUpThrown, OnlyThrown, PickUpMessage;
         internal static ConfigEntry<string> KilnName, KilnRecipe, RackName, RackRecipe, Accepts, HoverColor;
-        internal static ConfigEntry<int> Capacity, RacksPerKiln;
-        internal static ConfigEntry<float> LinkRange;
+        internal static ConfigEntry<int> MaxWood, RacksPerKiln;
+        internal static ConfigEntry<float> LinkRange, PickUpDelay, PickUpRange;
 
         internal static bool Feeds { get { return RackEnabled.Value && FeedKilns.Value; } }
 
@@ -42,8 +43,8 @@ namespace TheGodsForgotten
                 "Turn the wood rack on or off. When off it leaves the hammer, and racks you already built stay as plain chests.");
             RackName = config.Bind(RackSection, "Name", "Wood Rack", "The name shown in the game. Needs a restart.");
             RackRecipe = config.Bind(RackSection, "Recipe", "Wood:20", "What it costs to build, as Item:Amount with commas between them.");
-            Capacity = config.Bind(RackSection, "Capacity", 100,
-                new ConfigDescription("How much wood a rack holds, rounded up to full piles (50 wood each), and above 8 piles to full rows. " +
+            MaxWood = config.Bind(RackSection, "MaxWood", 500,
+                new ConfigDescription("How much wood a rack holds, rounded up to full piles (50 wood each), and above 8 piles to rows of the same length. " +
                     "Needs a restart. Racks you already built can grow, but never shrink, so nothing is lost.",
                     new AcceptableValueRange<int>(1, 1600)));
             FeedKilns = config.Bind(RackSection, "FeedKilns", true, "A kiln in range takes its wood from the rack by itself.");
@@ -57,6 +58,15 @@ namespace TheGodsForgotten
                 "What the rack takes and feeds to the kiln, by game names with commas between them. A kiln also burns FineWood and RoundLog " +
                 "(core wood). They are left out so good wood isn't burned by accident.");
             WoodOnly = config.Bind(RackSection, "WoodOnly", true, "The rack only takes what is in Accepts.");
+            PickUpThrown = config.Bind(RackSection, "PickUpThrown", true, "Wood you throw on the ground in front of a rack goes onto it by itself.");
+            PickUpDelay = config.Bind(RackSection, "PickUpDelay", 2f,
+                new ConfigDescription("Seconds before a rack takes wood from the ground.", new AcceptableValueRange<float>(0f, 60f)));
+            PickUpRange = config.Bind(RackSection, "PickUpRange", 4f,
+                new ConfigDescription("How far (m) in front of the rack the wood may lie.", new AcceptableValueRange<float>(1f, 15f)));
+            OnlyThrown = config.Bind(RackSection, "OnlyThrown", true,
+                "Only take wood that a player threw down. Off: also wood from trees and any other wood lying in front of the rack.");
+            PickUpMessage = config.Bind(RackSection, "PickUpMessage", true,
+                "Show a small message at the top left when a rack near you takes wood from the ground.");
             ShowLogs = config.Bind(RackSection, "ShowLogs", true, "The logs on the rack show how full it is. When off, the rack always looks empty.");
             HoverColor = config.Bind(RackSection, "HoverColor", "#78DBFF",
                 "Colour of the wood rack lines you see when looking at a rack or kiln: a colour code, or a name such as orange.");
@@ -70,6 +80,7 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(PiecePatches));
             Plugin.Harmony.PatchAll(typeof(FeedPatches));
             Plugin.Harmony.PatchAll(typeof(RulePatches));
+            Plugin.Harmony.PatchAll(typeof(ThrowPatch));
         }
 
         internal static string Colored(string text) { return "<color=" + HoverColor.Value.Trim() + ">" + text + "</color>"; }

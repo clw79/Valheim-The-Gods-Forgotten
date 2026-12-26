@@ -241,9 +241,11 @@ Config section `[RegrowTrees]`.
 Two separate buildings on the hammer, with their own models. Config sections `[CharcoalKiln]` and `[WoodRack]`.
 - **Brick Kiln** (Crafting tab, 20 stone and 5 surtling cores): turns wood into coal like the game's charcoal kiln, which
   stays on the hammer too. Add wood at the hatch in its side. The coal comes out at the front.
-- **Wood Rack** (Furniture tab, 20 wood): holds 100 wood (`Capacity`) and feeds it to one kiln, the closest within 8 m
+- **Wood Rack** (Furniture tab, 20 wood): holds 500 wood (`MaxWood`) and feeds it to one kiln, the closest within 8 m
   (`LinkRange`). Up to 2 racks can feed the same kiln (`MaxRacksPerKiln`); a third looks for another kiln in range. Racks
   also feed the game's own kiln (`FeedGameKiln`).
+- Throw wood on the ground in front of a rack, up to 4 m away (`PickUpRange`), and the rack takes it after 2 seconds
+  (`PickUpDelay`). It leaves wood that fell from trees, unless you turn off `OnlyThrown`. `PickUpThrown` turns this off.
 - The logs on the rack show how full it is (`ShowLogs`), and a glowing line shows which kiln it feeds.
 - A rack takes and feeds only plain wood, so fine wood and core wood aren't burned by accident. Add them to `Accepts` if
   you want that.

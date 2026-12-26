@@ -121,11 +121,11 @@ namespace TheGodsForgotten
 
         private static void FinishRack(GameObject go, bool withModel)
         {
-            SetUpPiece(go, RackName.Value, "Holds wood and feeds it to the closest charcoal kiln.", "WoodRack_icon.png");
+            SetUpPiece(go, RackName.Value, "Holds wood and feeds it to the closest charcoal kiln. Picks up wood thrown in front of it.", "WoodRack_icon.png");
             Container container = go.GetComponent<Container>();
             container.m_name = RackName.Value;
             int width, height;
-            SizeFor(Capacity.Value, _woodPile, out width, out height);
+            SizeFor(MaxWood.Value, _woodPile, out width, out height);
             container.m_width = width;
             container.m_height = height;
             go.AddComponent<WoodRackBox>();
@@ -159,12 +159,13 @@ namespace TheGodsForgotten
             go.GetComponent<WearNTear>().m_fragmentRoots = new[] { model.transform.Find("LOD0").gameObject };
         }
 
-        // How many slots hold this much wood: one row up to 8 piles, and full rows of 8 above that.
+        // How many slots hold this much wood: one row up to 8 piles, and above that as many rows of at
+        // most 8 as it takes, all the same length. 500 wood is 10 piles: 2 rows of 5.
         internal static void SizeFor(int wood, int pile, out int width, out int height)
         {
             int slots = Mathf.Max(1, (wood + pile - 1) / pile);
-            width = Mathf.Min(slots, 8);
-            height = (slots + width - 1) / width;
+            height = (slots + 7) / 8;
+            width = (slots + height - 1) / height;
         }
 
         private static void SetUpPiece(GameObject go, string name, string description, string iconFile)

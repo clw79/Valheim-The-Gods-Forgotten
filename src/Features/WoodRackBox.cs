@@ -19,7 +19,7 @@ namespace TheGodsForgotten
         internal CharcoalKiln.Kiln Kiln;   // the one it feeds, or null. CharcoalKiln.UpdateLinks sets it.
         private ZNetView _view;
         private bool _placed;
-        private float _nextLogs, _nextLine;
+        private float _nextLogs, _nextLine, _nextPickup;
 
         // This computer may change what is on the rack.
         internal bool Usable { get { return _placed && _view.IsValid() && _view.IsOwner(); } }
@@ -78,6 +78,11 @@ namespace TheGodsForgotten
                 {
                     _nextLogs = now + 0.5f;
                     ShowLogs(CharcoalKiln.RackEnabled.Value && CharcoalKiln.ShowLogs.Value ? LogsFor(Filled()) : 0);
+                }
+                if (_placed && now >= _nextPickup)
+                {
+                    _nextPickup = now + 1f;
+                    CharcoalKiln.PickUpWood(this);
                 }
             }
             catch (Exception ex) { CharcoalKiln.Warn("updating a wood rack", ex); }
