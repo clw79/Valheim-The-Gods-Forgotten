@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.20.0
+- New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in
+  your inventory and press Reforge: the item gets a new random quality tier, better or worse.
+  - A reforge costs 25% of what the item takes to make, each ingredient rounded up (`CostPercent`).
+  - The item keeps its upgrade level and how worn it is.
+  - For now it takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later version.
+    `HighestAge` opens later gear already.
+  - It has its own detailed model with glowing runes and a lit lantern. `DetailedModel` switches to a simpler one.
+
 ## 0.19.0
 - New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
   (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the
