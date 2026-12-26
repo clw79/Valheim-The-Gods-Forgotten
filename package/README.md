@@ -221,7 +221,8 @@ Config section `[ShipwreckLoot]`.
 
 ### Smart storage
 - **Sort**: an open chest has a Sort tab on its right side. It joins piles of the same item and puts everything in order.
-  Right-click the tab to sort by type, name, weight or value (`SortBy`). Take All is a tab below it (`TakeAllTab`).
+  Right-click the tab to sort by type, name, weight or value (`SortBy`). Take All is a tab below it (`TakeAllTab`),
+  and the chest's weight is a tab of the same size above it.
 - **Shift+click** an item in your bag and it goes to a chest that already holds that item: the open chest first, then the
   closest one within 15 m (`ShiftClickRange`). If no chest holds it, the click splits the stack as usual. Alt+Shift+click
   always splits.

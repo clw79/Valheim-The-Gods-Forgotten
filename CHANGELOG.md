@@ -2,7 +2,8 @@
 
 ## 0.43.0
 - New feature **SmartStorage** (`[SmartStorage]`):
-  - Sort and Take All tabs on the right side of an open chest. Right-click Sort to change the order.
+  - Weight, Sort and Take All tabs on the right side of an open chest, all the same size and look. Right-click Sort to
+    change the order.
   - Shift+click an item in your bag to send it to a chest that already holds that item. Alt+Shift+click splits a stack.
   - Things you throw on the ground near a chest go into it after 5 seconds.
 

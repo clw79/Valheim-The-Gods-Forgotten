@@ -1,15 +1,12 @@
 using System;
 using BepInEx.Configuration;
 using HarmonyLib;
-using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace TheGodsForgotten
 {
-    // SmartStorage, part 1: the Sort and Take All tabs on the right side of an open chest, in the look of the armour
-    // and weight tabs beside the inventory.
+    // SmartStorage, part 1: the Weight, Sort and Take All tabs on the right side of an open chest. They come from SideTab,
+    // like every tab beside the inventory, so they all have the same size and look.
     //
     // InventoryGui.UpdateContainer runs every frame while the window is up and shows the chest panel (m_container).
     // Our patch runs right after it, makes the tabs the first time, and keeps them in place.
@@ -21,11 +18,8 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> JoinStacks;
         internal static ConfigEntry<Vector2> TabOffset;
 
-        private const float TabHeight = 58f, TabGap = 3f, TabTop = 14f;
-
         private static InventoryGui tabsOwner;
-        private static RectTransform sortTab, takeTab;
-        private static UITooltip sortTip;
+        private static SideTab weightTab, sortTab, takeTab;
         private static float nextLayout;
 
         private static void BindTabs(ConfigFile config)
@@ -52,7 +46,9 @@ namespace TheGodsForgotten
                 if (failed || __instance.m_container == null || !__instance.m_container.gameObject.activeInHierarchy) return;
                 try
                 {
-                    if (tabsOwner != __instance || sortTab == null) MakeTabs(__instance);
+                    if (tabsOwner != __instance || sortTab == null || sortTab.Rect == null) MakeTabs(__instance);
+                    string weight = __instance.m_containerWeight.text;
+                    if (weightTab.Label.text != weight) weightTab.Label.text = weight;
                     if (Time.unscaledTime < nextLayout) return;
                     nextLayout = Time.unscaledTime + 0.25f;
                     PlaceTabs(__instance);
@@ -84,169 +80,63 @@ namespace TheGodsForgotten
                 Player.m_localPlayer.Message(MessageHud.MessageType.Center, "Sort by " + SortBy.Value.ToString().ToLowerInvariant());
         }
 
-        private static void SetSortTip()
-        {
-            if (sortTip != null)
-                sortTip.m_text = "Click: sort by " + SortBy.Value.ToString().ToLowerInvariant() + "\nRight-click: change the order";
-        }
-
-        // ---------------------------------------------------------------- making the tabs
+        // ---------------------------------------------------------------- the tabs
 
         private static void MakeTabs(InventoryGui gui)
         {
             tabsOwner = gui;
             nextLayout = 0f;
-            sortTab = MakeTab(gui, "Sort", "Tab_sort.png", SortOpenChest, NextSortOrder);
-            takeTab = MakeTab(gui, "Take All", "Tab_takeall.png", () => gui.m_takeAllButton.onClick.Invoke(), null);
-
-            // The box that pops up when you point at the tab: borrowed from the item slots.
-            InventoryElement slot = gui.m_playerGrid.GetComponentInChildren<InventoryElement>(true);
-            if (slot != null && slot.m_tooltip != null && slot.m_tooltip.m_tooltipPrefab != null)
-            {
-                sortTip = sortTab.gameObject.AddComponent<UITooltip>();
-                sortTip.m_tooltipPrefab = slot.m_tooltip.m_tooltipPrefab;
-                sortTip.m_topic = "Sort";
-                SetSortTip();
-            }
+            weightTab = SideTab.Make(gui, gui.m_container, "Weight", "SideTab_weight.png");
+            sortTab = SideTab.Make(gui, gui.m_container, "Sort", "SideTab_sort.png", SortOpenChest, NextSortOrder);
+            takeTab = SideTab.Make(gui, gui.m_container, "Take All", "SideTab_takeall.png", () => gui.m_takeAllButton.onClick.Invoke());
+            SetTip(weightTab, "Weight", "How much everything in here weighs.");
+            SetTip(takeTab, "Take All", "Move everything to your bag.");
+            SetSortTip();
         }
 
-        private static RectTransform MakeTab(InventoryGui gui, string label, string icon, Action click, Action rightClick)
+        private static void SetSortTip()
         {
-            var go = new GameObject("TheGodsForgotten_Tab" + label.Replace(" ", ""),
-                typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
-            go.layer = gui.m_container.gameObject.layer;
-            go.GetComponent<LayoutElement>().ignoreLayout = true;
-            var rt = (RectTransform)go.transform;
-            rt.SetParent(gui.m_container, false);
-            rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0f, 1f);
-            rt.sizeDelta = new Vector2(72f, TabHeight);
-
-            Image back = go.GetComponent<Image>();
-            if (!MenuColors.StyleSideTab(back))
-            {
-                Image game = gui.m_takeAllButton.GetComponent<Image>();
-                if (game != null) { back.sprite = game.sprite; back.type = game.type; }
-            }
-            Button button = go.GetComponent<Button>();
-            button.targetGraphic = back;
-            button.navigation = new Navigation { mode = Navigation.Mode.None };
-            ColorBlock colors = button.colors;
-            colors.colorMultiplier = 1.6f;   // above 1, so pointing at the tab can light it up
-            colors.normalColor = colors.selectedColor = new Color(0.625f, 0.625f, 0.625f, 0.625f);
-            colors.highlightedColor = new Color(0.75f, 1f, 1f, 0.7f);
-            colors.pressedColor = new Color(0.45f, 0.6f, 0.65f, 0.7f);
-            button.colors = colors;
-            button.onClick.AddListener(() => click());
-            if (rightClick != null) go.AddComponent<RightClick>().Do = rightClick;
-
-            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
-            iconGo.layer = go.layer;
-            var irt = (RectTransform)iconGo.transform;
-            irt.SetParent(rt, false);
-            irt.anchorMin = new Vector2(0f, 0.36f);
-            irt.anchorMax = Vector2.one;
-            irt.offsetMin = new Vector2(6f, 0f);
-            irt.offsetMax = new Vector2(-6f, -6f);
-            Image picture = iconGo.GetComponent<Image>();
-            picture.sprite = TabIcon(icon);
-            picture.enabled = picture.sprite != null;
-            picture.preserveAspect = true;
-            picture.raycastTarget = false;
-
-            var textGo = new GameObject("Label", typeof(RectTransform));
-            textGo.layer = go.layer;
-            var trt = (RectTransform)textGo.transform;
-            trt.SetParent(rt, false);
-            trt.anchorMin = Vector2.zero;
-            trt.anchorMax = new Vector2(1f, 0.38f);
-            trt.offsetMin = new Vector2(4f, 4f);
-            trt.offsetMax = new Vector2(-4f, 0f);
-            var text = textGo.AddComponent<TextMeshProUGUI>();
-            text.font = gui.m_containerName.font;
-            text.text = label;
-            text.alignment = TextAlignmentOptions.Center;
-            text.enableAutoSizing = true;
-            text.fontSizeMin = 9f;
-            text.fontSizeMax = 15f;
-            text.textWrappingMode = TextWrappingModes.NoWrap;
-            text.color = MenuColors.PlateLabelColor;
-            text.raycastTarget = false;
-            return rt;
+            SetTip(sortTab, "Sort", "Click: sort by " + SortBy.Value.ToString().ToLowerInvariant() + "\nRight-click: change the order");
         }
 
-        private static Sprite TabIcon(string file)
+        private static void SetTip(SideTab tab, string topic, string text)
         {
-            Sprite sprite = Util.LoadSprite(file);
-            // This start of the name keeps MenuColors from recolouring it.
-            if (sprite != null) sprite.name = sprite.texture.name = "TheGodsForgotten_" + file;
-            return sprite;
+            if (tab == null || tab.Tip == null) return;
+            tab.Tip.m_topic = topic;
+            tab.Tip.m_text = text;
         }
-
-        // The game's Button only listens to the left mouse button.
-        private class RightClick : MonoBehaviour, IPointerClickHandler
-        {
-            internal Action Do;
-
-            public void OnPointerClick(PointerEventData e)
-            {
-                if (e.button == PointerEventData.InputButton.Right && Do != null) Do();
-            }
-        }
-
-        // ---------------------------------------------------------------- placing them
-
-        private static readonly Vector3[] corners = new Vector3[4];
 
         private static void PlaceTabs(InventoryGui gui)
         {
-            sortTab.gameObject.SetActive(SortTab.Value);
-            takeTab.gameObject.SetActive(TakeAllTab.Value);
-            HideGameButton(gui.m_takeAllButton, TakeAllTab.Value);
-
-            // The chest's own weight box can sit on the same edge. Go around it.
-            Rect panel = gui.m_container.rect;
-            float top = TabTop + TabOffset.Value.y, width = sortTab.sizeDelta.x;
-            float boxTop = 0f, boxBottom = 0f;
-            RectTransform box = ChildHolding(gui.m_containerWeight, gui.m_container);
-            if (box != null && box.gameObject.activeInHierarchy)
-            {
-                box.GetWorldCorners(corners);
-                Vector3 low = gui.m_container.InverseTransformPoint(corners[0]), high = gui.m_container.InverseTransformPoint(corners[2]);
-                if (high.x > panel.xMax + 4f && low.x < panel.xMax + width)
-                {
-                    boxTop = panel.yMax - high.y;
-                    boxBottom = panel.yMax - low.y;
-                }
-            }
-            foreach (RectTransform tab in new[] { sortTab, takeTab })
-            {
-                if (!tab.gameObject.activeSelf) continue;
-                if (top < boxBottom && top + TabHeight > boxTop) top = boxBottom + TabGap;
-                tab.anchoredPosition = new Vector2(TabOffset.Value.x - 1f, -top);
-                top += TabHeight + TabGap;
-            }
+            sortTab.Rect.gameObject.SetActive(SortTab.Value);
+            takeTab.Rect.gameObject.SetActive(TakeAllTab.Value);
+            SideTab.Stack(gui, TabOffset.Value, weightTab, sortTab, takeTab);
+            Hide(gui.m_takeAllButton.gameObject, TakeAllTab.Value);
+            Hide(WeightBox(gui), true);
         }
 
-        // Invisible and not clickable, but still there, so a gamepad's Take All button keeps working.
-        private static void HideGameButton(Button button, bool hide)
+        // Invisible and not clickable, but still there: a gamepad's Take All keeps working, and the game keeps
+        // writing the weight, which our tab copies.
+        private static void Hide(GameObject part, bool hide)
         {
-            CanvasGroup group = button.GetComponent<CanvasGroup>();
+            CanvasGroup group = part.GetComponent<CanvasGroup>();
             if (group == null)
             {
                 if (!hide) return;
-                group = button.gameObject.AddComponent<CanvasGroup>();
+                group = part.AddComponent<CanvasGroup>();
             }
             group.alpha = hide ? 0f : 1f;
             group.blocksRaycasts = !hide;
         }
 
-        // The part directly inside panel that holds this text.
-        private static RectTransform ChildHolding(TMP_Text text, Transform panel)
+        // The game's own weight box: the part directly inside the chest's window that holds the number. If that part
+        // also holds the item slots or the buttons, only the number itself.
+        private static GameObject WeightBox(InventoryGui gui)
         {
-            Transform t = text != null ? text.transform : null;
-            while (t != null && t.parent != panel) t = t.parent;
-            return t as RectTransform;
+            Transform box = gui.m_containerWeight.transform;
+            while (box.parent != null && box.parent != gui.m_container) box = box.parent;
+            bool shared = box.parent == null || gui.m_takeAllButton.transform.IsChildOf(box) || gui.ContainerGrid.transform.IsChildOf(box);
+            return shared ? gui.m_containerWeight.gameObject : box.gameObject;
         }
     }
 }
