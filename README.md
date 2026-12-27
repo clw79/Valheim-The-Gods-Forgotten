@@ -158,7 +158,8 @@ Every weapon, bow, shield and armour piece you craft comes out with a random qua
 | God-forged | +20% | +40% | -20% | -15% | 2% |
 
 On axes and pickaxes, more damage also means faster chopping and mining. The tier shows in colour in front of
-the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier. Gear you
+the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier, and the
+Upgrade tab shows the tier in the list, the name and the stats (`ShowWhenUpgrading`). Gear you
 already own or find as loot has no tier and works as normal (Common). The tier is saved on the item, so it
 stays when you store, drop or trade it.
 

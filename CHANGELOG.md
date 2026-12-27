@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.34.0
+- Quality tiers: a crafting station's Upgrade tab now shows each item's tier (`ShowWhenUpgrading`). The list has it
+  in colour under the item's name, and the selected item has it in front of its name. The stats there now include
+  the tier too, so they match what you get.
+
 ## 0.33.0
 - New feature: the HUD panel (`[HudPanel]`), a carved steel panel in the lower left with new art. It replaces the game's
   health, stamina, eitr, adrenaline, food and Forsaken power displays (`HideGameBars`).
