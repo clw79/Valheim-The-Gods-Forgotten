@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.0
+- New feature **InstantLoot** (`[InstantLoot]`): creatures drop their loot the moment they die, at the spot where they
+  died, instead of a few seconds later when the body vanishes. Amounts and chances stay the same.
+
 ## 0.34.0
 - Quality tiers: a crafting station's Upgrade tab now shows each item's tier (`ShowWhenUpgrading`). The list has it
   in colour under the item's name, and the selected item has it in front of its name. The stats there now include
