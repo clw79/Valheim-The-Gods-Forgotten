@@ -254,7 +254,10 @@ namespace TheGodsForgotten
                     Plugin.Log.LogWarning("StationUpgrades: '" + part.Trim() + "' in " + u.Cost.Definition.Key + " is not an item and amount, left out.");
                     continue;
                 }
-                list.Add(new Piece.Requirement { m_resItem = drop, m_amount = amount, m_recover = true });
+                // The same item listed twice is added up: the game checks each row by itself, so two rows could pass with too little.
+                Piece.Requirement same = list.Find(r => r.m_resItem == drop);
+                if (same != null) same.m_amount += amount;
+                else list.Add(new Piece.Requirement { m_resItem = drop, m_amount = amount, m_recover = true });
             }
             return list.ToArray();
         }
