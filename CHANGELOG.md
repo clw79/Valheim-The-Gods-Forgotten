@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.32.0
+- New feature: the Coal Bin (`[StoragePieces]`, `[StoragePieces.Coal]`, `[StoragePieces.Pickup]`), from Realms Reforged.
+  Build it from the Furniture tab for 25 wood and 4 bronze nails. It catches the coal of up to 4 kilns within 8 m and feeds
+  up to 4 smelters or blast furnaces, which also hold 10 more coal and work 10% faster. It only takes coal, picks up coal
+  from the ground, and shows how full it is. Unlike in Realms Reforged, dragging another item onto coal in the bin can't
+  destroy that item, and bins you built stay when the feature is off or the bin is made smaller in the config.
+
 ## 0.31.0
 - New feature: more hearth sizes (`[HearthSizes]`). Build hearths of 4x4, 4x2 and 2x2 with the hammer, for 20, 10 and 5
   stone, or list your own sizes and costs in `Sizes`. Flames, smoke and light fit the size (`FitFlames`). Placed hearths
