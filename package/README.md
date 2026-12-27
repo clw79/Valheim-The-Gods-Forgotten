@@ -253,6 +253,7 @@ Config section `[ShipwreckLoot]`.
   floor too, and at 0 you start to drown. `MaxDiveDepth` sets a limit.
 - **Under water** (`[UnderwaterView]`): the view gets a water-coloured fog. `FogColor`, `FogDensity` and `Brightness`
   change how it looks.
+
 ### Trees grow back
 Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
 then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and
@@ -262,6 +263,17 @@ from the stump after both times. Stumps cut before you had this feature grow bac
 `ExcludedTrees` lists trees that never do. In multiplayer, everyone should have the mod.
 
 Config section `[RegrowTrees]`.
+
+### Craft several at once
+Config section `[CraftSeveral]`.
+- Beside the Craft button you choose how many to make: `-`, `+` and `Max`, with the most you can make right now shown
+  behind the amount. The material list shows the cost of all of them.
+- The items are made one at a time: each run of the bar takes one item's materials and gives one item. Cancel, Esc or
+  Tab stops, and you keep what is already made. `SecondsPerItem` (2) sets how long each takes.
+- Shift+click changes the amount by 10 (`ShiftStep`), Ctrl+click goes to the most or back to 1. On a controller: D-pad
+  left and right, with LT for bigger steps and RT for the most (`ControllerButtons`).
+- It replaces the game's own "Craft x 5" on Shift (`ReplaceCraftX5`). Several weapons each get their own quality tier.
+- `MaxAmount`, `CapToAffordable` and `ControlsWidth` set the limits and the room for the buttons.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
