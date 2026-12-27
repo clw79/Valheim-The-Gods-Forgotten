@@ -158,7 +158,8 @@ Every weapon, bow, shield and armour piece you craft comes out with a random qua
 | God-forged | +20% | +40% | -20% | -15% | 2% |
 
 On axes and pickaxes, more damage also means faster chopping and mining. The tier shows in colour in front of
-the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier. Gear you
+the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier, and the
+Upgrade tab shows the tier in the list, the name and the stats (`ShowWhenUpgrading`). Gear you
 already own or find as loot has no tier and works as normal (Common). The tier is saved on the item, so it
 stays when you store, drop or trade it.
 
@@ -253,6 +254,28 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### Instant loot
+Creatures drop their loot the moment they die, at the spot where they died, instead of a few seconds later when the
+body vanishes. Loot no longer ends up wherever the body rolled to, and amounts and chances stay the same. In multiplayer,
+every player should have it on.
+
+Config section `[InstantLoot]`.
+
+### Crossbows stay loaded
+A loaded crossbow stays loaded until you fire it, even after switching weapons, swimming, putting it in a chest or
+logging out. Each crossbow remembers this for itself. Reloading takes as long as in the normal game.
+
+Config section `[CrossbowMemory]`.
+
+### Floating ore breaks
+Ore, rocks and other breakable things that are no longer connected to the ground break on their own and drop their
+loot. Dig out what holds a big deposit up, and the rest of it comes down at once. This also works on things made of
+one piece, such as tin, obsidian and deposits nobody has hit yet, when you dig the ground away under them
+(`SingleObjects`). Things the world made floating are left alone, and dungeons and caves work as in the normal game.
+If pieces break that look held up, raise `ContactTolerance`. If floating pieces stay, lower it.
+
+Config section `[OreSupport]`.
+
 ### Building and repairing
 - **Build anywhere** (`[BuildAnywhere]`): build in dungeons, caves and crypts (`AllowInDungeons`), and in the no-build
   zones around villages, traders and dungeon entrances (`AllowInNoBuildZones`).
@@ -276,6 +299,16 @@ Config section `[ShipwreckLoot]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Swimming and diving
+- **Swimming** (`[Swimming]`): you swim faster as your Swim skill grows, up to twice as fast at skill 100
+  (`MaxSpeedMultiplier`), and use less stamina. Hold the run key to swim 1.6x faster for twice the stamina (`FastSwim`).
+  Stop and tread water to get stamina back (`TreadWaterNormalRegen`). The skill levels 1.5x faster (`SkillXpMultiplier`).
+- **Diving** (`[Diving]`): hold Left Ctrl (`DiveKey`, or the crouch button on a controller) to go down and Space to go
+  up. Let go and you stay at that depth. Being under water uses 3 stamina a second (`StaminaDrainPerSecond`), on the sea
+  floor too, and at 0 you start to drown. `MaxDiveDepth` sets a limit.
+- **Under water** (`[UnderwaterView]`): the view gets a water-coloured fog. `FogColor`, `FogDensity` and `Brightness`
+  change how it looks.
+
 ### Trees grow back
 Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
 then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and
@@ -285,6 +318,65 @@ from the stump after both times. Stumps cut before you had this feature grow bac
 `ExcludedTrees` lists trees that never do. In multiplayer, everyone should have the mod.
 
 Config section `[RegrowTrees]`.
+
+### Craft several at once
+Config section `[CraftSeveral]`.
+- Beside the Craft button you choose how many to make: `-`, `+` and `Max`, with the most you can make right now shown
+  behind the amount. The material list shows the cost of all of them.
+- The items are made one at a time: each run of the bar takes one item's materials and gives one item. Cancel, Esc or
+  Tab stops, and you keep what is already made. `SecondsPerItem` (2) sets how long each takes.
+- Shift+click changes the amount by 10 (`ShiftStep`), Ctrl+click goes to the most or back to 1. On a controller: D-pad
+  left and right, with LT for bigger steps and RT for the most (`ControllerButtons`).
+- It replaces the game's own "Craft x 5" on Shift (`ReplaceCraftX5`). Several weapons each get their own quality tier.
+- `MaxAmount`, `CapToAffordable` and `ControlsWidth` set the limits and the room for the buttons.
+
+### More hearth sizes
+Config section `[HearthSizes]`.
+- The hammer has three more hearths, right after the normal one (which is about 4x3): 4x4 for 20 stone, 4x2 for 10 and
+  2x2 for 5. They need a stonecutter and give the same comfort and warmth as the normal hearth.
+- Flames, smoke, light and the part that burns you fit the size of the hearth (`FitFlames`).
+- `Sizes` is the list, written `width x depth : stone`, from 1 to 10 metres. Add `3x3:12`, for example. Taking a size off
+  the list only hides it from the hammer: hearths you placed stay.
+- In multiplayer, everyone needs the mod to see these hearths. Without the mod they are gone from view.
+
+### Coal Bin
+Config sections `[StoragePieces]`, `[StoragePieces.Coal]` and `[StoragePieces.Pickup]`.
+- An open bin that links charcoal kilns to smelters. Build it near a workbench: Furniture tab, 25 wood and 4 bronze nails
+  (`CoalBinRecipe`). It opens like a chest with 18 slots (`CoalBinWidth`, `CoalBinHeight`) and only takes coal (`CoalOnly`).
+- Coal from the 4 closest kilns within 8 m goes straight into it (`CatchKilnCoal`, `MaxKilns`, `LinkRange`). When it's full,
+  coal drops from the kiln as usual.
+- The 4 closest smelters or blast furnaces within 8 m take their coal from it (`FeedSmelters`, `FeedBlastFurnace`,
+  `MaxSmelters`). They hold 10 more coal (`CoalBinExtraFuel`) and work 10% faster (`CoalBinSpeedPercent`). A second bin
+  doesn't add to that.
+- The coal shows as a heap: empty, 1/3, 2/3 or full (`ShowCoal`, `FillSteps`). Glowing lines show what a bin is linked to.
+- Coal that lies within 4 m for 5 seconds is picked up (`PickUpFromGround`, `Range`, `Delay`, `ScanInterval`).
+- `CoalBinEnabled` turns it off. Bins you built then stay as plain chests. In multiplayer, everyone needs the mod.
+
+### HUD panel
+One carved steel panel in the lower left instead of the game's separate health, stamina, eitr, adrenaline, food and
+Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
+- **Boss diamond:** a portrait of the boss whose power you have selected. A dark sweep and a timer cover it while the power
+  recharges. A power from another mod shows its own icon.
+- **Bars:** health and stamina always, eitr and adrenaline only while your food or gear gives you some (`ShowNumbers`,
+  `EmptyFlash`).
+- **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), and in a second row above them up
+  to three kinds of mead you carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
+  `SmallDiamondSize` sets their size, and `TwoRows` off puts all six in one long row.
+- `Position`, `Scale`, `BarNumberSize`, `SmallNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
+  the panel. `HideGameBars` off shows the game's own displays as well.
+
+### Map frame, clock, status rows, compass and pickup notices
+The rest of the HUD in the same steel art. Every piece has its own config section with an `Enabled` switch, and changes
+apply right away.
+- **Map frame** (`[HudMinimap]`): a carved edge around the small map.
+- **Clock** (`[HudClock]`): the day and time under the small map. The sun rises at 6:00 and sets at 18:00. `TwelveHour`
+  shows 1:25 PM instead of 13:25, and `ShowDay` hides the day number.
+- **Status rows** (`[HudStatus]`): Rested, Wet, Cold and other effects under the clock, with their name and time left.
+  After `RowsPerColumn` rows, or when it reaches the pickup notices, the list goes on in a second column.
+- **Compass** (`[HudCompass]`): turns with the camera, north in blue. `Degrees` sets how much of the horizon it shows.
+  It hides while a boss's health bar or a raid's name is at the top (`HideForBars`).
+- **Pickup notices** (`[HudPickups]`): what you pick up, in the lower right corner. More of the same item adds to its
+  plate. `Seconds` and `MaxPlates` set how long and how many.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
