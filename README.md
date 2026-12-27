@@ -168,6 +168,23 @@ Config section `[QualityTiers]` (`Weapons`, `Bows`, `Shields`, `Armour`, `CraftM
 section per tier, such as `[QualityTiers.Blessed]`, with `Name`, `Chance`, `Power`, `Durability`, `Stamina`,
 `Weight` and `Colour`.
 
+### Reforging Station
+Not happy with an item's quality tier? Build a Reforging Station with the hammer (Crafting tab, 10 wood, 10 stone and
+4 leather scraps, under a roof, near a workbench) and roll the tier again. Use the station, click a weapon, bow, shield
+or armour piece in your inventory and press Reforge.
+
+- The new tier is random, with the same chances as crafting. It can be better or worse, and you keep what you get.
+- It costs 25% of what the item takes to make (`CostPercent`), each ingredient rounded up, at least 1.
+- The item keeps its upgrade level and how worn it is.
+- The window shows the item, the cost and what you own and the chance of each tier. The result stays a surprise until
+  the reforge is done.
+- For now the station takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later
+  version. Until then, `HighestAge` sets the newest gear it takes.
+
+Config section `[ReforgingStation]` (`BuildCost`, `NeedsRoof`, `CostPercent`, `ReforgeTime`, `AlwaysChange`,
+`HighestAge`, `WindowScale`, `DetailedModel`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
+everyone needs the mod to see the station.
+
 ### Marks on item slots
 See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):
 
@@ -228,6 +245,16 @@ Config section `[ShipwreckLoot]`.
   animals count too, so stalking prey still costs stamina (`AnimalsCount`).
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
+
+### Trees grow back
+Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
+then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and
+time passes while you sleep or are elsewhere. Remove the stump, or the sapling, to keep the ground clear. Growth waits
+while something is built on the spot (`BlockRadius`). Trees without a sapling, such as swamp trees, come straight back
+from the stump after both times. Stumps cut before you had this feature grow back too (`OldStumps`), and
+`ExcludedTrees` lists trees that never do. In multiplayer, everyone should have the mod.
+
+Config section `[RegrowTrees]`.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
