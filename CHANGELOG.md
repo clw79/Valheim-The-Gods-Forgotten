@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0
+- New feature **CrossbowMemory** (`[CrossbowMemory]`): a loaded crossbow stays loaded until you fire it, even after
+  switching weapons, swimming, putting it away or logging out. Each crossbow remembers this for itself.
+
 ## 0.35.0
 - New feature **InstantLoot** (`[InstantLoot]`): creatures drop their loot the moment they die, at the spot where they
   died, instead of a few seconds later when the body vanishes. Amounts and chances stay the same.
