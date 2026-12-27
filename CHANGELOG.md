@@ -5,6 +5,26 @@
   see how many you can make. Shift+click changes it by 10, Ctrl+click goes to the most or back to 1. The items are made
   one at a time, so Cancel keeps what is already made. It replaces the game's own "Craft x 5" (`ReplaceCraftX5`).
 - Fixed: crafting several weapons or armour pieces at once gave only the last one a quality tier. Each now gets its own.
+## 0.29.0
+- New feature: faster swimming (`[Swimming]`). Swim speed grows with the Swim skill, up to twice as fast at skill 100.
+  Hold the run key to swim faster for more stamina. Treading water gives stamina back, and the skill levels 1.5x faster.
+- New: diving (`[Diving]`). Hold Left Ctrl to go down and Space to go up. Being under water uses stamina, and at 0 you
+  start to drown.
+- New: the view under water is tinted and foggy (`[UnderwaterView]`).
+## 0.20.0
+- New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in
+  your inventory and press Reforge: the item gets a new random quality tier, better or worse.
+  - A reforge costs 25% of what the item takes to make, each ingredient rounded up (`CostPercent`).
+  - The item keeps its upgrade level and how worn it is.
+  - For now it takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later version.
+    `HighestAge` opens later gear already.
+  - It has its own detailed model with glowing runes and a lit lantern. `DetailedModel` switches to a simpler one.
+
+## 0.19.0
+- New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
+  (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the
+  stump to keep the ground clear. Nothing grows where you have built (`BlockRadius`). Stumps cut before this version
+  grow back too (`OldStumps`), and `ExcludedTrees` lists trees that never do.
 
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
