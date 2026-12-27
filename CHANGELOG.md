@@ -7,8 +7,8 @@ The window look is finished (`[InGameColors]`).
   set the size of the frame and the room around the text.
 - **Title wings** (`TitleWings`, `TitleWingSize`): red wings on both sides of window titles: your name, Crafting,
   chests, skills, trophies and Settings. They replace the game's thin copper lines.
-- **Tab icons** (`TabIcons`, `TabIconColor`): the raven, valknut, shield, trophy and swords are carved steel, and turn
-  blue when you point at them.
+- **Tab icons** (`TabIcons`, `TabIconColor`): the raven, valknut, shield, trophy and swords are carved steel, with a
+  blue glow when you point at them.
 
 ## 0.20.0
 - New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in

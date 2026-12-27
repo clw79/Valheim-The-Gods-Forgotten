@@ -12,7 +12,7 @@ namespace TheGodsForgotten
     //  - Title wings: a red wing on each side of a window's title. Used on the character panel (your name), the
     //    crafting window, chests, the skills / texts / trophies windows, Settings and the Reforging Station.
     //  - Tab icons: the raven, valknut, shield, trophy and swords on the character panel (InventoryGui.m_info) are
-    //    painted gold by the game. They become carved steel, and light up in the accent colour when pointed at.
+    //    painted gold by the game. They become carved steel, with a glow in the accent colour behind them when pointed at.
     //
     // Both run from the passes that already restyle those windows (ApplyInventory and ApplySettings), and each
     // title or icon is done once.
@@ -110,6 +110,7 @@ namespace TheGodsForgotten
         private class TitleWings : MonoBehaviour
         {
             private const float Aspect = 148f / 34f;   // the picture's width / height
+            private const float MinWidth = 36f;
             internal RectTransform Board, Panel;
             internal bool HideOrnaments;
             internal readonly List<RectTransform> Beside = new List<RectTransform>();
@@ -164,17 +165,23 @@ namespace TheGodsForgotten
                 float gap = size * 0.45f;
                 float half = b.extents.x + gap;       // from the middle of the title to where a wing starts
                 Rect board = InTitle(Board);
+                float end = Mathf.Min(b.center.x - board.xMin, board.xMax - b.center.x) - 34f;   // and where it must stop
                 foreach (RectTransform o in Beside)
                 {
                     if (o == null || !o.gameObject.activeInHierarchy) continue;
                     Rect r = InTitle(o);
                     if (r.width > board.width * 0.4f || r.yMin > b.max.y || r.yMax < b.min.y) continue;
-                    // Same distance on both sides, so the title stays centred between its wings.
-                    half = Mathf.Max(half, (r.center.x < b.center.x ? b.center.x - r.xMin : r.xMax - b.center.x) + gap);
+                    bool left = r.center.x < b.center.x;
+                    float near = left ? b.center.x - r.xMax : r.xMin - b.center.x;
+                    float far = left ? b.center.x - r.xMin : r.xMax - b.center.x;
+                    // Usually the wing fits between the title and the thing beside it (the workbench picture, the level
+                    // star). If they sit too close together, the wing goes on the far side instead. Both wings always
+                    // get the same place, so the title stays centred between them.
+                    if (near - half - gap >= MinWidth) end = Mathf.Min(end, near - gap);
+                    else half = Mathf.Max(half, far + gap);
                 }
-                float room = Mathf.Min(b.center.x - board.xMin, board.xMax - b.center.x) - half - 34f;
-                float width = Mathf.Min(room, size * 4.5f * TitleWingSize.Value);
-                if (width < 36f) return false;        // no room: better no wings than squeezed ones
+                float width = Mathf.Min(end - half, size * 4.5f * TitleWingSize.Value);
+                if (width < MinWidth) return false;        // no room: better no wings than squeezed ones
                 Set(_left, b.center.x - half, b.center.y, width);
                 Set(_right, b.center.x + half, b.center.y, width);
                 return true;
@@ -242,20 +249,19 @@ namespace TheGodsForgotten
                 // ButtonImageColor puts its remembered colour back every frame, so change that too.
                 foreach (ButtonImageColor bic in sel.GetComponentsInChildren<ButtonImageColor>(true))
                     if (bic.m_image == icon) ImageDefault(bic) = plain;
-                if (sel.targetGraphic != icon || sel.transition != Selectable.Transition.ColorTint) continue;
+                // Pointing at a tab lights up a soft round glow behind its icon: make that the accent colour too.
+                if (sel.transition != Selectable.Transition.ColorTint || sel.targetGraphic == icon) continue;
                 ColorBlock cb = sel.colors;
-                cb.normalColor = Color.white;
-                cb.selectedColor = Color.white;
-                cb.highlightedColor = Accent.Value;
-                cb.pressedColor = Color.Lerp(Accent.Value, Color.black, 0.25f);
-                cb.colorMultiplier = 1f;
+                Color glow = Accent.Value;
+                glow.a = cb.highlightedColor.a;
+                cb.highlightedColor = glow;
                 sel.colors = cb;
             }
         }
 
         private class TabIconMark : MonoBehaviour { }
 
-        // The icon on a tab: its biggest picture that isn't a frame, a plate or a controller hint. A switch's
+        // The icon on a tab: its biggest picture that isn't a frame, a plate, the hover glow or a controller hint. A switch's
         // "on" picture (the PvP shield) is left alone, so on and off still look different.
         private static Image IconOf(Selectable sel)
         {
@@ -267,7 +273,8 @@ namespace TheGodsForgotten
                 if (!img.enabled || img.sprite == null || img.color.a < 0.05f || IsOrnateSprite(img.sprite) || IsUiPicture(img.sprite)) continue;
                 if (toggle != null && toggle.graphic != null && img.transform.IsChildOf(toggle.graphic.transform)) continue;
                 string n = img.name.ToLowerInvariant();
-                if (n.Contains("hint") || n.Contains("gamepad")) continue;
+                // "Background" (picture point3) is the glow behind the icon, bigger than the icon itself.
+                if (n == "background" || img.sprite.name.StartsWith("point") || n.Contains("hint") || n.Contains("gamepad")) continue;
                 Rect r = img.rectTransform.rect;
                 if (r.width * r.height <= bestArea) continue;
                 bestArea = r.width * r.height;
