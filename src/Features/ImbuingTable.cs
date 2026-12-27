@@ -363,11 +363,20 @@ namespace TheGodsForgotten
                 GameObject prefab = kv.Length == 2 && int.TryParse(kv[1].Trim(), out amount) && ObjectDB.instance != null
                     ? ObjectDB.instance.GetItemPrefab(kv[0].Trim()) : null;
                 ItemDrop drop = prefab != null ? prefab.GetComponent<ItemDrop>() : null;
-                if (drop != null && amount > 0) list.Add(new Cost { Item = drop, Amount = amount });
+                if (drop != null && amount > 0) AddCost(list, drop, amount);
                 else if (Reported.Add(setting + part))
                     Plugin.Log.LogWarning("ImbuingTable: '" + part.Trim() + "' in " + setting + " is not an item and amount, left out.");
             }
             return list;
+        }
+
+        // An item that is listed twice becomes one cost with both amounts, so the check for "do you have enough" and the
+        // window show what you really pay.
+        private static void AddCost(List<Cost> list, ItemDrop drop, int amount)
+        {
+            foreach (Cost c in list)
+                if (c.Name == drop.m_itemData.m_shared.m_name) { c.Amount += amount; return; }
+            list.Add(new Cost { Item = drop, Amount = amount });
         }
 
         private static List<Cost> CostOf(Recipe recipe)
