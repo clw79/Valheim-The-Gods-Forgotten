@@ -7,6 +7,39 @@
   from the ground, and shows how full it is. Unlike in Realms Reforged, dragging another item onto coal in the bin can't
   destroy that item, and bins you built stay when the feature is off or the bin is made smaller in the config.
 
+## 0.31.0
+- New feature: more hearth sizes (`[HearthSizes]`). Build hearths of 4x4, 4x2 and 2x2 with the hammer, for 20, 10 and 5
+  stone, or list your own sizes and costs in `Sizes`. Flames, smoke and light fit the size (`FitFlames`). Placed hearths
+  stay when a size is taken off the list. Idea and default sizes from Hearth Sizes by Pechyvo (MIT licence).
+
+## 0.30.0
+- New feature: craft several at once (`[CraftSeveral]`). Choose the amount beside the Craft button with -, + and Max, and
+  see how many you can make. Shift+click changes it by 10, Ctrl+click goes to the most or back to 1. The items are made
+  one at a time, so Cancel keeps what is already made. It replaces the game's own "Craft x 5" (`ReplaceCraftX5`).
+- Fixed: crafting several weapons or armour pieces at once gave only the last one a quality tier. Each now gets its own.
+
+## 0.29.0
+- New feature: faster swimming (`[Swimming]`). Swim speed grows with the Swim skill, up to twice as fast at skill 100.
+  Hold the run key to swim faster for more stamina. Treading water gives stamina back, and the skill levels 1.5x faster.
+- New: diving (`[Diving]`). Hold Left Ctrl to go down and Space to go up. Being under water uses stamina, and at 0 you
+  start to drown.
+- New: the view under water is tinted and foggy (`[UnderwaterView]`).
+
+## 0.20.0
+- New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in
+  your inventory and press Reforge: the item gets a new random quality tier, better or worse.
+  - A reforge costs 25% of what the item takes to make, each ingredient rounded up (`CostPercent`).
+  - The item keeps its upgrade level and how worn it is.
+  - For now it takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later version.
+    `HighestAge` opens later gear already.
+  - It has its own detailed model with glowing runes and a lit lantern. `DetailedModel` switches to a simpler one.
+
+## 0.19.0
+- New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
+  (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the
+  stump to keep the ground clear. Nothing grows where you have built (`BlockRadius`). Stumps cut before this version
+  grow back too (`OldStumps`), and `ExcludedTrees` lists trees that never do.
+
 ## 0.18.0
 Nine features brought over from Realms Reforged. Each has its own config section with an `Enabled` switch.
 - **BuildAnywhere**: build in dungeons, caves and crypts, and in no-build zones around locations.
