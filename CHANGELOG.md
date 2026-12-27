@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.22.0
+## 0.56.0
 The window look is finished (`[InGameColors]`).
 - **Tooltips** (`Tooltips`): pointing at an item, skill or button shows a steel frame over dark stone, with blue
   instead of orange and yellow text. Quality tier names keep their colours. `TooltipFrameScale` and `TooltipPadding`
@@ -9,6 +9,13 @@ The window look is finished (`[InGameColors]`).
   chests, skills, trophies and Settings. They replace the game's thin copper lines.
 - **Tab icons** (`TabIcons`, `TabIconColor`): the raven, valknut, shield, trophy and swords are carved steel, with a
   blue glow when you point at them.
+
+## 0.29.0
+- New feature: faster swimming (`[Swimming]`). Swim speed grows with the Swim skill, up to twice as fast at skill 100.
+  Hold the run key to swim faster for more stamina. Treading water gives stamina back, and the skill levels 1.5x faster.
+- New: diving (`[Diving]`). Hold Left Ctrl to go down and Space to go up. Being under water uses stamina, and at 0 you
+  start to drown.
+- New: the view under water is tinted and foggy (`[UnderwaterView]`).
 
 ## 0.20.0
 - New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in
