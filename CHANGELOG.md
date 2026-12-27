@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.0
+- New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
+  ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
+  nobody has hit yet when the ground under them is dug away.
+
 ## 0.36.0
 - New feature **CrossbowMemory** (`[CrossbowMemory]`): a loaded crossbow stays loaded until you fire it, even after
   switching weapons, swimming, putting it away or logging out. Each crossbow remembers this for itself.
