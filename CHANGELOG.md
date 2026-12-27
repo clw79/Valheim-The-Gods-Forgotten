@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0
+- New feature: more hearth sizes (`[HearthSizes]`). Build hearths of 4x4, 4x2 and 2x2 with the hammer, for 20, 10 and 5
+  stone, or list your own sizes and costs in `Sizes`. Flames, smoke and light fit the size (`FitFlames`). Placed hearths
+  stay when a size is taken off the list. Idea and default sizes from Hearth Sizes by Pechyvo (MIT licence).
+
 ## 0.30.0
 - New feature: craft several at once (`[CraftSeveral]`). Choose the amount beside the Craft button with -, + and Max, and
   see how many you can make. Shift+click changes it by 10, Ctrl+click goes to the most or back to 1. The items are made
