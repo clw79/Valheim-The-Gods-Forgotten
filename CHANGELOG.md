@@ -6,6 +6,7 @@
 - New: diving (`[Diving]`). Hold Left Ctrl to go down and Space to go up. Being under water uses stamina, and at 0 you
   start to drown.
 - New: the view under water is tinted and foggy (`[UnderwaterView]`).
+
 ## 0.20.0
 - New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in
   your inventory and press Reforge: the item gets a new random quality tier, better or worse.
