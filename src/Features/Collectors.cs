@@ -90,6 +90,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> ShowTimer;
         internal static ConfigEntry<float> TarDepth;
         internal static ConfigEntry<string> ResinTrees;
+        internal static int Rules;   // goes up when a setting changes what counts as a source
 
         internal static void Init(ConfigFile config)
         {
@@ -109,6 +110,8 @@ namespace TheGodsForgotten
             ResinTrees = config.Bind("ResinTap", "Trees", "FirTree,Pinetree",
                 "Which trees give resin: the start of their names in the game, with commas between them. More names: Beech, Birch, " +
                 "Oak. Dead trees never count.");
+
+            ResinTrees.SettingChanged += (s, e) => Rules++;
 
             Enabled.SettingChanged += (s, e) => UpdateHammer();
             Plugin.Harmony.PatchAll(typeof(SourcePatches));
@@ -134,6 +137,7 @@ namespace TheGodsForgotten
                         new AcceptableValueRange<int>(1, 20)));
             k.Enabled.SettingChanged += (s, e) => UpdateHammer();
             k.Recipe.SettingChanged += (s, e) => UpdateHammer();
+            k.Range.SettingChanged += (s, e) => Rules++;
         }
 
         internal static bool IsOn(Kind k) { return Enabled.Value && k.Enabled.Value; }

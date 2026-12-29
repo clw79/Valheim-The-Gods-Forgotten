@@ -19,7 +19,7 @@ namespace TheGodsForgotten
     {
         private const string StoredKey = "TGF_Collected", TimeKey = "TGF_CollectTime", ProgressKey = "TGF_CollectProgress",
             PlacedKey = "TGF_CollectPlaced";
-        private const string TakeCall = "TGF_CollectorTake", GiveCall = "TGF_CollectorGive";
+        private const string TakeCall = "TGF_CollectorTake", GiveCall = "TGF_CollectorGive", BackCall = "TGF_CollectorBack";
         private const float TickSeconds = 5f;
         // When you arrive somewhere, the tree or tar pit can load later than the machine. For this long a missing source
         // doesn't count as gone, so the time you were away isn't thrown away.
@@ -37,6 +37,7 @@ namespace TheGodsForgotten
         private ZNetView _view;
         private bool _placed;
         private Collectors.Found _source;
+        private int _rules;
         private string _problem;       // why it isn't working, or null
         private float _awake, _nextAsk, _nextLook;
         private Vector3 _lookedAt = new Vector3(float.MaxValue, 0f, 0f);
@@ -55,6 +56,7 @@ namespace TheGodsForgotten
             }
             _view.Register<int>(TakeCall, RPC_Take);
             _view.Register<int>(GiveCall, RPC_Give);
+            _view.Register<int>(BackCall, RPC_Back);
             GetComponent<WearNTear>().m_onDestroyed += DropAll;
             Placed.Add(this);
             InvokeRepeating("Tick", UnityEngine.Random.Range(0.5f, 2f), TickSeconds);
@@ -72,6 +74,8 @@ namespace TheGodsForgotten
 
         private Collectors.Found Look()
         {
+            if (_rules != Collectors.Rules) _source = null;   // the reach or the tree list changed, so search again
+            _rules = Collectors.Rules;
             _source = Collectors.Recheck(_kind, _source, transform.position, IntakePoint);
             return _source;
         }
@@ -286,22 +290,30 @@ namespace TheGodsForgotten
             ShowState();
         }
 
-        // Runs on the computer of the player who asked. What doesn't fit after all lands at their feet.
+        // Runs on the computer of the player who asked. They only asked for what fits, but the bag can fill up while the
+        // answer is on its way. What doesn't fit then goes back into the machine.
         private void RPC_Give(long sender, int amount)
         {
             Player player = Player.m_localPlayer;
             if (amount <= 0) return;
-            Vector3 at = player != null ? player.transform.position + Vector3.up : transform.position + Vector3.up * 1.5f;
+            int back = 0;
             ItemDrop.ItemData shown = null;
             foreach (ItemDrop.ItemData stack in Stacks(amount))
             {
                 shown = shown ?? stack.Clone();
-                if (player == null || !player.GetInventory().AddItem(stack)) ItemDrop.DropItem(stack, stack.m_stack, at, Quaternion.identity);
+                if (player == null || !player.GetInventory().AddItem(stack)) back += stack.m_stack;   // AddItem leaves the rest in the stack
             }
-            if (player == null) return;
+            if (back > 0) _view.InvokeRPC(BackCall, back);
+            if (player == null || back >= amount) return;
             player.m_pickupEffects.Create(player.transform.position, Quaternion.identity);
-            player.ShowPickupMessage(shown, amount);
+            player.ShowPickupMessage(shown, amount - back);
             ShowState();
+        }
+
+        // Runs on the owner's computer.
+        private void RPC_Back(long sender, int amount)
+        {
+            if (_view.IsOwner() && amount > 0) _view.GetZDO().Set(StoredKey, Stored + amount);
         }
 
         private IEnumerable<ItemDrop.ItemData> Stacks(int amount)

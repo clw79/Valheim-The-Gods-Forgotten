@@ -16,12 +16,15 @@ namespace TheGodsForgotten
     internal static partial class Collectors
     {
         private const string InfestedTree = "InfestedTree";
+        private const string SwampTree = "SwampTree";
+        private const float TrunkSearch = 4f;
 
         // What a machine is connected to.
         internal class Found
         {
             internal Component Thing;     // gone (null for Unity) once the tree is felled or the place is unloaded
             internal Vector3 Point;       // where the channel ends
+            internal bool Unsure;         // the place is there but its trunk isn't loaded yet: look again next time
             // Two machines share a source when these are the same.
             internal Vector3 Place { get { return Thing.transform.position; } }
         }
@@ -47,7 +50,7 @@ namespace TheGodsForgotten
         // A tar pit can be drained, so tar is measured again every time. The others only have to still be there.
         internal static Found Recheck(Kind k, Found found, Vector3 spot, Vector3 from)
         {
-            if (found == null || found.Thing == null || k.From == Source.TarPit) return FindSource(k, spot, from);
+            if (found == null || found.Thing == null || found.Unsure || k.From == Source.TarPit) return FindSource(k, spot, from);
             return found;
         }
 
@@ -104,18 +107,38 @@ namespace TheGodsForgotten
             }
             if (best == null) return null;
 
-            // The trunk is part of the place, not a thing of its own: aim at the middle and stop where the line touches it.
-            Vector3 aim = best.transform.position;
+            // The game puts the big trunk (SwampTree2) into the world as a thing of its own, about 1.6 m from the middle of
+            // the place. So look for it there, aim at it, and stop where the line touches it.
+            ZNetView trunk = FindTrunk(best.transform.position);
+            Vector3 aim = trunk != null ? trunk.transform.position : best.transform.position;
             aim.y = Mathf.Max(from.y, aim.y);
             Vector3 way = aim - from, point = aim;
             float closest = way.magnitude;
-            foreach (RaycastHit hit in Physics.RaycastAll(from, way.normalized, way.magnitude))
+            if (trunk != null)
+                foreach (RaycastHit hit in Physics.RaycastAll(from, way.normalized, way.magnitude))
+                {
+                    if (hit.collider.isTrigger || hit.distance >= closest || !hit.collider.transform.IsChildOf(trunk.transform)) continue;
+                    closest = hit.distance;
+                    point = hit.point;
+                }
+            return new Found { Thing = best, Point = point, Unsure = trunk == null };
+        }
+
+        // The swamp tree closest to the middle of the place. Null while the game is still loading it.
+        private static ZNetView FindTrunk(Vector3 middle)
+        {
+            ZNetView best = null;
+            float bestDistance = float.MaxValue;
+            foreach (Collider c in Physics.OverlapSphere(middle + Vector3.up, TrunkSearch))
             {
-                if (hit.collider.isTrigger || hit.distance >= closest || !hit.collider.transform.IsChildOf(best.transform)) continue;
-                closest = hit.distance;
-                point = hit.point;
+                ZNetView thing = c.GetComponentInParent<ZNetView>();
+                if (thing == null || !thing.name.StartsWith(SwampTree, StringComparison.OrdinalIgnoreCase)) continue;
+                float distance = Utils.DistanceXZ(thing.transform.position, middle);
+                if (distance > TrunkSearch || distance >= bestDistance) continue;
+                bestDistance = distance;
+                best = thing;
             }
-            return new Found { Thing = best, Point = point };
+            return best;
         }
 
         private static Found FindTar(Vector3 spot, float range)
