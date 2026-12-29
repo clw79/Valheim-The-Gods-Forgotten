@@ -19,7 +19,7 @@ namespace TheGodsForgotten
     {
         private const string StoredKey = "TGF_Collected", TimeKey = "TGF_CollectTime", ProgressKey = "TGF_CollectProgress",
             PlacedKey = "TGF_CollectPlaced";
-        private const string TakeCall = "TGF_CollectorTake", GiveCall = "TGF_CollectorGive", BackCall = "TGF_CollectorBack";
+        private const string TakeCall = "TGF_CollectorTake", GiveCall = "TGF_CollectorGive";
         private const float TickSeconds = 5f;
         // When you arrive somewhere, the tree or tar pit can load later than the machine. For this long a missing source
         // doesn't count as gone, so the time you were away isn't thrown away.
@@ -56,7 +56,6 @@ namespace TheGodsForgotten
             }
             _view.Register<int>(TakeCall, RPC_Take);
             _view.Register<int>(GiveCall, RPC_Give);
-            _view.Register<int>(BackCall, RPC_Back);
             GetComponent<WearNTear>().m_onDestroyed += DropAll;
             Placed.Add(this);
             InvokeRepeating("Tick", UnityEngine.Random.Range(0.5f, 2f), TickSeconds);
@@ -291,29 +290,24 @@ namespace TheGodsForgotten
         }
 
         // Runs on the computer of the player who asked. They only asked for what fits, but the bag can fill up while the
-        // answer is on its way. What doesn't fit then goes back into the machine.
+        // answer is on its way. What doesn't fit then lands at their feet. It isn't sent back, because a message like that
+        // could overfill the machine, or get lost when the machine is broken in the meantime.
         private void RPC_Give(long sender, int amount)
         {
             Player player = Player.m_localPlayer;
             if (amount <= 0) return;
-            int back = 0;
+            Vector3 at = player != null ? player.transform.position + Vector3.up : transform.position + Vector3.up * 1.5f;
             ItemDrop.ItemData shown = null;
             foreach (ItemDrop.ItemData stack in Stacks(amount))
             {
                 shown = shown ?? stack.Clone();
-                if (player == null || !player.GetInventory().AddItem(stack)) back += stack.m_stack;   // AddItem leaves the rest in the stack
+                // AddItem leaves what doesn't fit in the stack.
+                if (player == null || !player.GetInventory().AddItem(stack)) ItemDrop.DropItem(stack, stack.m_stack, at, Quaternion.identity);
             }
-            if (back > 0) _view.InvokeRPC(BackCall, back);
-            if (player == null || back >= amount) return;
+            if (player == null) return;
             player.m_pickupEffects.Create(player.transform.position, Quaternion.identity);
-            player.ShowPickupMessage(shown, amount - back);
+            player.ShowPickupMessage(shown, amount);
             ShowState();
-        }
-
-        // Runs on the owner's computer.
-        private void RPC_Back(long sender, int amount)
-        {
-            if (_view.IsOwner() && amount > 0) _view.GetZDO().Set(StoredKey, Stored + amount);
         }
 
         private IEnumerable<ItemDrop.ItemData> Stacks(int amount)
