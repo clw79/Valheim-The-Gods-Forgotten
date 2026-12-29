@@ -11,7 +11,8 @@ namespace TheGodsForgotten
     // The game asks your bag two things: "how many do you have?" (Inventory.CountItems) and "take this many out"
     // (Inventory.RemoveItem). We answer the first with bag + backpack, and for the second we take what the bag is short
     // of from the backpack. The game asks the same things in other places, such as when you sell to a trader, so we
-    // only do it while one of the crafting or building functions below is running.
+    // only do it while one of the crafting or building functions below is running, or while one of our own tables
+    // (Reforging Station, Runic Imbuing Table) asks through Materials.
     //
     // CraftFromChests does the same for chests. Together the order is: your bag, the backpack, the closest chest. That
     // works without the two knowing each other: when it asks how much your bag has, our answer has the backpack in it.
@@ -24,7 +25,7 @@ namespace TheGodsForgotten
         // The storage to craft from, or null when it doesn't count now.
         private static Inventory CraftStorage(Inventory asked, bool taking)
         {
-            if (counting == 0 && !(taking && making)) return null;
+            if (counting == 0 && Materials.Counting == 0 && !(taking && making)) return null;
             Player player = Player.m_localPlayer;
             if (!CraftFromBackpack.Value || player == null || asked != player.GetInventory()) return null;
             // Your inventory may not have been open since you put the backpack on. But not while an item is being made:
