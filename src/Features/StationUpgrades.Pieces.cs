@@ -11,8 +11,8 @@ namespace TheGodsForgotten
     // Each starts as a copy of a workbench upgrade (the chopping block), which already saves in the world, takes damage and
     // has build sounds. We take off its look and its StationExtension script and put our own model and script on.
     //
-    // A world saves the names (TGF_UpgradeAnvil and so on) and not the models, so the finished models can replace the
-    // stand-ins later and everything already built changes with them. Never change the names.
+    // A world saves the names (TGF_UpgradeAnvil and so on) and not the models, so when a model is replaced, everything
+    // already built changes with it. Never change the names.
     internal static partial class StationUpgrades
     {
         private const string BaseUpgrade = "piece_workbench_ext1";
@@ -185,7 +185,7 @@ namespace TheGodsForgotten
                         if (!(c is Transform) && !(c is ZNetView) && !(c is Piece) && !(c is WearNTear))
                             UnityEngine.Object.DestroyImmediate(c);
 
-                    ReforgingStation.SetUpWear(go.GetComponent<WearNTear>(), MakeModel(u, go.transform, baseMaterial));
+                    ReforgingStation.SetUpWear(go.GetComponent<WearNTear>(), MakeLook(u, go, baseMaterial));
                     SetUpPiece(u, go.GetComponent<Piece>(), bench.GetComponent<CraftingStation>());
                     SharedPiece script = go.AddComponent<SharedPiece>();
                     script.UpgradeId = u.Id;

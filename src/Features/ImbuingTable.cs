@@ -56,6 +56,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<string> BuildCost;
         internal static ConfigEntry<bool> NeedsRoof;
+        internal static ConfigEntry<bool> DetailedModel;
         internal static ConfigEntry<float> ImbueTime;
         internal static ConfigEntry<bool> AlwaysChange;
         internal static ConfigEntry<float> WindowScale;
@@ -86,6 +87,9 @@ namespace TheGodsForgotten
                 "What the table costs to build, as Item:amount pairs (prefab names). Restart the game after changing this.");
             NeedsRoof = config.Bind(Section, "NeedsRoof", false,
                 "The table needs a roof, like the workbench. Restart the game after changing this.");
+            DetailedModel = config.Bind(Section, "DetailedModel", true,
+                "On: the finished, detailed table. Off: a simpler one that is lighter to draw and takes about 5 MB less graphics " +
+                "memory. Restart the game after changing this.");
             ImbueTime = config.Bind(Section, "ImbueTime", 2f,
                 new ConfigDescription("Seconds an imbue takes. Closing the window before it's done costs nothing.",
                     new AcceptableValueRange<float>(0f, 10f)));

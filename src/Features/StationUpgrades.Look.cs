@@ -4,10 +4,11 @@ using UnityEngine;
 
 namespace TheGodsForgotten
 {
-    // Shared station upgrades, part 3: the models (src/Assets/upgrade_*.obj).
+    // Shared station upgrades, part 3: the models.
     //
-    // These are simple STAND-INS until Codex's finished models are ready. Each part of a model names a material, and
-    // the list below says which picture it gets, in which colour, and whether it glows.
+    // The finished ones are the bundles src/Assets/tgf_upgrade*, loaded by StationModel. The simple ones
+    // (src/Assets/upgrade_*.obj) are used when DetailedModels is off or a finished one can't be loaded. Each part of a
+    // simple model names a material, and the list below says which picture it gets, in which colour, and whether it glows.
     internal static partial class StationUpgrades
     {
         private class Paint
@@ -42,6 +43,23 @@ namespace TheGodsForgotten
         private static Paint P(string picture, float r, float g, float b, float glow = 0f)
         {
             return new Paint { Picture = picture, Colour = new Color(r, g, b), Glow = glow };
+        }
+
+        private static GameObject MakeLook(SharedUpgrade u, GameObject go, Material baseMaterial)
+        {
+            if (DetailedModels.Value)
+            {
+                try
+                {
+                    Color glow = u.Id == "HeatStation" ? new Color(1f, 0.42f, 0.13f) : new Color(0.47f, 0.86f, 1f);
+                    return StationModel.Load("tgf_upgrade" + u.Id.ToLowerInvariant(), u.Prefab, go, baseMaterial, glow).Model;
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogWarning("StationUpgrades: the detailed model of the " + u.Name + " can't be used, so the simple one is.\n" + ex);
+                }
+            }
+            return MakeModel(u, go.transform, baseMaterial);
         }
 
         private static GameObject MakeModel(SharedUpgrade u, Transform parent, Material baseMaterial)

@@ -10,9 +10,10 @@ namespace TheGodsForgotten
     // Made the same way as the Reforging Station (see ReforgingStation.Piece.cs): a copy of the game's workbench, which
     // already saves in the world, takes damage and can be used with E, with its look replaced by ours.
     //
-    // The model is a STAND-IN until the finished one from ChatGPT and Codex is ready. A world saves the name
-    // TGF_RunicImbuingTable and not the model, so tables already built will change their look by themselves. Never change
-    // the name.
+    // The finished model is the bundle src/Assets/tgf_runicimbuingtable, loaded by StationModel. The simple one
+    // (imbuingtable.obj) is used when DetailedModel is off or the finished one can't be loaded. A world saves the name
+    // TGF_RunicImbuingTable and not the model, so tables already built change their look by themselves. Never change the
+    // name.
     internal static partial class ImbuingTable
     {
         private const string PrefabName = "TGF_RunicImbuingTable";
@@ -52,8 +53,9 @@ namespace TheGodsForgotten
                     if (!(c is Transform) && !(c is ZNetView) && !(c is Piece) && !(c is WearNTear) && !(c is CraftingStation))
                         UnityEngine.Object.DestroyImmediate(c);
 
-                ReforgingStation.SetUpWear(go.GetComponent<WearNTear>(), MakeModel(go.transform, baseMaterial));
-                SetUpTable(go, bench.GetComponent<CraftingStation>());
+                Look look = MakeLook(go, baseMaterial);
+                ReforgingStation.SetUpWear(go.GetComponent<WearNTear>(), look.Model);
+                SetUpTable(go, bench.GetComponent<CraftingStation>(), look);
                 _prefab = go;
             }
             catch (Exception ex)
@@ -62,6 +64,36 @@ namespace TheGodsForgotten
                 UnityEngine.Object.DestroyImmediate(holder);
                 Plugin.Log.LogError("ImbuingTable: making the table failed.\n" + ex);
             }
+        }
+
+        private class Look
+        {
+            public GameObject Model;
+            // Where the beam from an upgrade ends, and where the blue light over the rune disc is.
+            public Vector3 Connection = new Vector3(0f, 1.1f, 0f), Runes = new Vector3(0f, 1.4f, 0.1f);
+        }
+
+        private static Look MakeLook(GameObject go, Material baseMaterial)
+        {
+            if (DetailedModel.Value)
+            {
+                try
+                {
+                    StationModel made = StationModel.Load("tgf_runicimbuingtable", PrefabName, go, baseMaterial, new Color(0.47f, 0.86f, 1f));
+                    return new Look
+                    {
+                        Model = made.Model,
+                        Connection = made.Place("ConnectionPoint"),
+                        Runes = made.Place("RuneCenter") + Vector3.up * 0.35f,
+                    };
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogWarning("ImbuingTable: the detailed model can't be used, so the simple one is.\n" + ex);
+                    StationModel.Clear(go);
+                }
+            }
+            return new Look { Model = MakeModel(go.transform, baseMaterial) };
         }
 
         private static GameObject MakeModel(Transform parent, Material baseMaterial)
@@ -117,7 +149,7 @@ namespace TheGodsForgotten
             return m;
         }
 
-        private static void SetUpTable(GameObject go, CraftingStation workbench)
+        private static void SetUpTable(GameObject go, CraftingStation workbench, Look look)
         {
             Sprite icon = Util.LoadSprite("Imbue_icon.png");
 
@@ -144,10 +176,10 @@ namespace TheGodsForgotten
             station.m_effectAreaCollider = null;
             station.m_haveFireObject = null;
             station.m_roofCheckPoint = ReforgingStation.AddPoint(go, "RoofCheck", new Vector3(0f, 1.5f, 0.2f));
-            station.m_connectionPoint = ReforgingStation.AddPoint(go, "ConnectionPoint", new Vector3(0f, 1.1f, 0f));
+            station.m_connectionPoint = ReforgingStation.AddPoint(go, "ConnectionPoint", look.Connection);
 
             // The game switches this on while you use the table: a blue light over the rune disc.
-            GameObject runes = ReforgingStation.AddPoint(go, "RuneLight", new Vector3(0f, 1.4f, 0.1f)).gameObject;
+            GameObject runes = ReforgingStation.AddPoint(go, "RuneLight", look.Runes).gameObject;
             var light = runes.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(0.47f, 0.86f, 1f);

@@ -212,7 +212,7 @@ Quality tier, upgrade level and wear stay the same, and upgrading the item keeps
 An imbue costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). The
 table opens later ages the same way as the Reforging Station, with the same [upgrades](#station-upgrades). Its model is a simple one for now.
 
-Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `ImbueTime`, `AlwaysChange`, `WindowScale`),
+Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `DetailedModel`, `ImbueTime`, `AlwaysChange`, `WindowScale`),
 `[ImbuingTable.Cost]` (materials per age) and one per effect, for example `[ImbuingTable.Vampiric]`, with its `Chance`,
 `Power` and `Colour`. In multiplayer, everyone needs the mod to see the table and the glow.
 
@@ -233,8 +233,8 @@ near them (hammer, Crafting tab, near a workbench) open the later ages. One set 
 - They open in order, so iron gear needs the anvil and the tool stand. `InOrder` off lets each piece open its own age.
 - Point at a piece to see which tables it reaches. A table's window says what it takes and which piece is missing.
 
-The models are simple ones for now. Config section `[StationUpgrades]` (`Range`, `InOrder` and a cost for each piece, such
-as `AnvilCost`). In multiplayer, everyone needs the mod to see the pieces.
+Config section `[StationUpgrades]` (`Range`, `InOrder`, `DetailedModels` and a cost for each piece, such as `AnvilCost`).
+`DetailedModels` off gives simpler models that take less graphics memory. In multiplayer, everyone needs the mod to see the pieces.
 
 ### Marks on item slots
 See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):

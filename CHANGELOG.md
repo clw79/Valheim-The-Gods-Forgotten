@@ -9,7 +9,9 @@
   - They open in order: iron gear needs the anvil and the tool stand (`InOrder`).
   - Point at a piece to see which tables it reaches. The tables' windows say what they take and which piece is missing.
   - `HighestAge` of the Reforging Station still works: it is what both tables take without any pieces.
-  - The models are simple stand-ins for now.
+  - Finished models by ChatGPT for the six pieces, the Reforging Station (the anvil and the rune disc are pieces of their
+    own now) and the Runic Imbuing Table. Their pictures take about 36 MB of graphics memory together. `DetailedModels`
+    here and `DetailedModel` of each table switch to simpler ones that take less.
 
 ## 0.54.0
 - New feature: the Runic Imbuing Table (`[ImbuingTable]`). Build it with the hammer, use it, click a piece of gear in your
@@ -20,7 +22,6 @@
   - An imbue costs magic materials, set per age in `[ImbuingTable.Cost]`. Every effect has its own chance and strength.
   - The effect works beside the quality tier and stays on the item when you upgrade it.
   - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
-  - The model is a simple stand-in for now.
 
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the

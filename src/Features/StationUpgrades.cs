@@ -29,6 +29,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<float> Range;
         internal static ConfigEntry<bool> InOrder;
+        internal static ConfigEntry<bool> DetailedModels;
 
         internal static void Init(ConfigFile config)
         {
@@ -41,6 +42,9 @@ namespace TheGodsForgotten
             InOrder = config.Bind(Section, "InOrder", true,
                 "On: an age only opens when the pieces of the ages before it are there too, so iron gear needs the anvil and the " +
                 "tool stand. Off: each piece opens its own age by itself.");
+            DetailedModels = config.Bind(Section, "DetailedModels", true,
+                "On: the finished, detailed models. Off: simpler ones that are lighter to draw and take about 26 MB less graphics " +
+                "memory. Restart the game after changing this.");
             foreach (SharedUpgrade u in Upgrades)
             {
                 u.Cost = config.Bind(Section, u.Id + "Cost", u.DefaultCost,
