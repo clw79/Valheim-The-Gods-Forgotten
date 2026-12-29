@@ -390,7 +390,7 @@ namespace TheGodsForgotten
         {
             if (ReforgingStation.IsFree(player)) return true;
             foreach (Cost c in cost)
-                if (player.GetInventory().CountItems(c.Name) < c.Amount) return false;
+                if (Materials.Count(player.GetInventory(), c.Name) < c.Amount) return false;
             return true;
         }
 
@@ -415,7 +415,7 @@ namespace TheGodsForgotten
             Inventory bag = player.GetInventory();
             Imbue imbue = Roll(item);
             if (!ReforgingStation.IsFree(player))
-                foreach (Cost c in cost) bag.RemoveItem(c.Name, c.Amount);
+                foreach (Cost c in cost) Materials.Take(bag, c.Name, c.Amount);
             SetImbue(item, imbue);
             InventoryChanged.Invoke(bag, new object[] { false, false });
             return imbue;

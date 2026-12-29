@@ -7,6 +7,7 @@
     Necromancer, Goliath Killer, Torchlit. Shields and armour: Guardian, Enduring, Windwalker, Warded, Torchlit.
   - It never fails, no effect is bad, and imbuing again always gives a different effect (`AlwaysChange`).
   - An imbue costs magic materials, set per age in `[ImbuingTable.Cost]`. Every effect has its own chance and strength.
+  - Materials in nearby chests count too, with crafting from chests (`[CraftFromChests]`) on.
   - The effect works beside the quality tier and stays on the item when you upgrade it.
   - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
   - The model is a simple stand-in for now.
