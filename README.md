@@ -209,8 +209,9 @@ Quality tier, upgrade level and wear stay the same, and upgrading the item keeps
 | Warded | resists one damage type. Pieces with the same type add up: 25%, 50%, 75%, then immune with four. Blunt, slash and pierce stop at 50%, frost at 75% |
 | Torchlit | glows like a torch while you wear it |
 
-An imbue costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). The
-table opens later ages the same way as the Reforging Station, with the same [upgrades](#station-upgrades). Its model is a simple one for now.
+An imbue costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). Materials in
+nearby chests count too, with crafting from chests (`[CraftFromChests]`) on. The table opens later ages the same way as
+the Reforging Station, with the same [upgrades](#station-upgrades).
 
 Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `DetailedModel`, `ImbueTime`, `AlwaysChange`, `WindowScale`),
 `[ImbuingTable.Cost]` (materials per age) and one per effect, for example `[ImbuingTable.Vampiric]`, with its `Chance`,
