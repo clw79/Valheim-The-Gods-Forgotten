@@ -260,8 +260,8 @@ Config section `[OreSupport]`.
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
 ### Craft from nearby chests
-Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, building and
-planting.
+Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, reforging,
+building and planting.
 - `Range` (20 m) sets how far away storage is used, measured from the crafting station, or from you when you build or
   craft by hand. `ForCrafting` and `ForBuilding` switch the two apart.
 - Your bag is used first, then the closest chest. Everything a player built that opens like a chest counts, and so do

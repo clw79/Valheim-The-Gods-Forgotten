@@ -1,8 +1,8 @@
 # Changelog
 
 ## 0.40.0
-- New feature **CraftFromChests** (`[CraftFromChests]`): crafting, upgrading and building use the materials in chests,
-  carts and ships within 20 m (`Range`) as well as your bag.
+- New feature **CraftFromChests** (`[CraftFromChests]`): crafting, upgrading, reforging and building use the materials
+  in chests, carts and ships within 20 m (`Range`) as well as your bag.
 
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the

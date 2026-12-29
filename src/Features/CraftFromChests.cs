@@ -35,7 +35,7 @@ namespace TheGodsForgotten
             Range = config.Bind(Section, "Range", 20f,
                 new ConfigDescription("How far away (m) chests are used, measured from the crafting station, or from you when you " +
                     "build or craft by hand.", new AcceptableValueRange<float>(1f, 60f)));
-            ForCrafting = config.Bind(Section, "ForCrafting", true, "Use chests when crafting, cooking at a cauldron and upgrading.");
+            ForCrafting = config.Bind(Section, "ForCrafting", true, "Use chests when crafting, cooking at a cauldron, upgrading and reforging.");
             ForBuilding = config.Bind(Section, "ForBuilding", true, "Use chests when building with the hammer, and with the hoe and cultivator.");
             CartsAndShips = config.Bind(Section, "CartsAndShips", true, "Use the storage of carts and ships too.");
             KeepGear = config.Bind(Section, "KeepGear", true,
@@ -191,8 +191,15 @@ namespace TheGodsForgotten
         // ---------------------------------------------------------------- when chests count
 
         private static Job _now;               // counting your bag includes chests
+        private static bool _bagOnly;          // except for this one question
         private static bool _finishing;        // the game is making the item: taking from your bag includes chests
         private static int _quality, _times;   // what it is making
+
+        // Our own tables (Reforging Station) count and pay through Materials.
+        private static Job Now
+        {
+            get { return _bagOnly ? Job.None : _now == Job.None && Materials.Counting > 0 ? Job.Crafting : _now; }
+        }
 
         private static bool IsMe(Player player) { return player != null && player == Player.m_localPlayer; }
 
@@ -303,8 +310,8 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Count(Inventory __instance, string name, int quality, ref int __result)
             {
-                if (_now == Job.None || !IsMyBag(__instance)) return;
-                Stock stock = StockFor(_now);
+                if (Now == Job.None || !IsMyBag(__instance)) return;
+                Stock stock = StockFor(Now);
                 if (stock != null) __result += stock.Count(name, quality);
             }
 
@@ -313,8 +320,8 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Have(Inventory __instance, string name, ref bool __result)
             {
-                if (__result || _now == Job.None || !IsMyBag(__instance)) return;
-                Stock stock = StockFor(_now);
+                if (__result || Now == Job.None || !IsMyBag(__instance)) return;
+                Stock stock = StockFor(Now);
                 if (stock != null) __result = stock.Count(name, -1) > 0;
             }
 
@@ -323,8 +330,8 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Get(Inventory __instance, string name, int quality, bool isPrefabName, ref ItemDrop.ItemData __result)
             {
-                if (__result != null || isPrefabName || _now == Job.None || !IsMyBag(__instance)) return;
-                Stock stock = StockFor(_now);
+                if (__result != null || isPrefabName || Now == Job.None || !IsMyBag(__instance)) return;
+                Stock stock = StockFor(Now);
                 if (stock != null) __result = stock.Find(name, quality);
             }
 
@@ -333,7 +340,7 @@ namespace TheGodsForgotten
             [HarmonyPrefix]
             private static void Remove(Inventory __instance, string name, ref int amount, int itemQuality)
             {
-                Job job = _finishing ? Job.Crafting : _now;
+                Job job = _finishing ? Job.Crafting : Now;
                 if (job == Job.None || amount <= 0 || !IsMyBag(__instance)) return;
                 int shortBy = amount - InBag(__instance, name, itemQuality);
                 if (shortBy <= 0) return;
@@ -346,7 +353,7 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void Cheated(Inventory __instance, Piece.Requirement[] resources, ref bool __result)
             {
-                Job job = _finishing ? Job.Crafting : _now;
+                Job job = _finishing ? Job.Crafting : Now;
                 if (__result || job == Job.None || !IsMyBag(__instance)) return;
                 Stock stock = StockFor(job);
                 if (stock == null) return;
@@ -364,10 +371,9 @@ namespace TheGodsForgotten
             // What you really carry.
             private static int InBag(Inventory bag, string name, int quality)
             {
-                Job job = _now;
-                _now = Job.None;
+                _bagOnly = true;
                 try { return bag.CountItems(name, quality); }
-                finally { _now = job; }
+                finally { _bagOnly = false; }
             }
         }
     }
