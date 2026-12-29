@@ -211,7 +211,7 @@ station, amount and numbers.
 
 | Food | Made of | Made at | Health / stamina / eitr |
 |---|---|---|---|
-| Honeyberry Mash | 4 raspberries, 2 honey | by hand | 12 / 38 / 0 |
+| Honeyberry Mash | 4 raspberries, 2 honey | cauldron | 12 / 38 / 0 |
 | Hearthkeeper's Hash | 1 boar meat, 2 mushrooms, 1 carrot | cauldron | 28 / 28 / 0 |
 | Forest Hunter's Stew | 1 cooked deer meat, 2 mushrooms, 1 thistle | cauldron | 42 / 18 / 0 |
 | Forager's Carrot Cakes | 2 carrots, 4 blueberries, 1 honey | cauldron | 16 / 44 / 0 |
@@ -228,6 +228,7 @@ station, amount and numbers.
 | Bloodgill Shore Bake | 1 cooked Bloodgill meat, 1 onion, 2 barley flour | cauldron 4 | 25 / 74 / 0 |
 
 - They last 25 minutes, Honeyberry Mash 20.
+- They are only made at a food station, never by hand in the plain crafting window.
 - The last three need meat from Therzie's Monstrum. Without that mod they can't be made, and nothing else changes
   (`MonstrumFoods`).
 - The game's cook-everything and eat-everything achievements don't count these foods.

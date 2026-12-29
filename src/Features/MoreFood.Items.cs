@@ -97,17 +97,16 @@ namespace TheGodsForgotten
             recipe.m_enabled = false;
             if (!enabled.Value || !food.On.Value || food.Monstrum && !monstrumFoods.Value) return;
 
+            // Without a station the game would list the food in the plain crafting window. The first version saved an empty
+            // station for Honeyberry Mash in the config file, so empty has to mean the cauldron.
             string stationName = food.Station.Value.Trim();
-            CraftingStation station = null;
-            if (stationName.Length > 0)
+            if (stationName.Length == 0) stationName = Cauldron;
+            GameObject at = ZNetScene.instance.GetPrefab(stationName);
+            CraftingStation station = at != null ? at.GetComponent<CraftingStation>() : null;
+            if (station == null)
             {
-                GameObject at = ZNetScene.instance.GetPrefab(stationName);
-                station = at != null ? at.GetComponent<CraftingStation>() : null;
-                if (station == null)
-                {
-                    Plugin.Log.LogWarning("MoreFood: there is no station called '" + stationName + "', so " + food.Name + " can't be made.");
-                    return;
-                }
+                Plugin.Log.LogWarning("MoreFood: there is no station called '" + stationName + "', so " + food.Name + " can't be made.");
+                return;
             }
 
             var parts = new List<Piece.Requirement>();

@@ -1,8 +1,8 @@
 # Changelog
 
 ## 0.52.0
-- New: fifteen more foods to cook (`[MoreFood]`). Twelve use the game's own ingredients, from Honeyberry Mash in the
-  Meadows, made by hand, to Cinderroot Chowder in the Ashlands.
+- New: fifteen more foods to cook (`[MoreFood]`). Twelve use the game's own ingredients, from Honeyberry Mash to
+  Cinderroot Chowder in the Ashlands. All are made at the cauldron, never by hand.
 - Three of them use meat from Therzie's Monstrum and can only be made with that mod installed. It is never required.
 - Every food has its own switch, ingredients, station and numbers in the config.
 

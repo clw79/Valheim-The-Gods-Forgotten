@@ -61,9 +61,9 @@ namespace TheGodsForgotten
             // Cauldron levels: 2 = spice rack, 3 = butcher's table, 4 = pots and pans, 5 = mortar and pestle, 6 = rolling pins.
             // The numbers at the end: health, stamina, eitr, healing.
 
-            // Meadows. By hand, because the cauldron needs tin from the Black Forest.
+            // Meadows ingredients, but the cauldron needs tin from the Black Forest.
             Add(config, new Food("HoneyberryMash", "Honeyberry Mash", "Raspberries crushed into honey. Sticky fingers are part of it.", "QueensJam"),
-                "Raspberry:4,Honey:2", "", 1, 12, 38, 0, 2);
+                "Raspberry:4,Honey:2", Cauldron, 1, 12, 38, 0, 2);
             // Black Forest
             Add(config, new Food("HearthkeepersHash", "Hearthkeeper's Hash", "Whatever was left by the fire, fried until nobody asks.", "MinceMeatSauce"),
                 "RawMeat:1,Mushroom:2,Carrot:1", Cauldron, 1, 28, 28, 0, 2);
@@ -114,9 +114,9 @@ namespace TheGodsForgotten
             food.Ingredients = config.Bind(section, "Ingredients", ingredients,
                 "What it is made of, as Item:Amount with commas between them. The names are the game's own prefab names.");
             food.Station = config.Bind(section, "Station", station,
-                "Where it is made, by prefab name (piece_cauldron, piece_preptable, piece_workbench). Empty = by hand.");
+                "Where it is made, by prefab name (piece_cauldron, piece_preptable). Food is never made by hand: empty = the cauldron.");
             food.StationLevel = config.Bind(section, "StationLevel", level,
-                new ConfigDescription("The level that station needs. By hand this does nothing.", new AcceptableValueRange<int>(1, 10)));
+                new ConfigDescription("The level that station needs.", new AcceptableValueRange<int>(1, 10)));
             food.Makes = config.Bind(section, "Makes", 1,
                 new ConfigDescription("How many you get each time.", new AcceptableValueRange<int>(1, 10)));
             const string later = " Food you already carry changes the next time you enter a world.";
