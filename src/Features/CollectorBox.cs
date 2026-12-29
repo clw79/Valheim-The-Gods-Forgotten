@@ -179,6 +179,7 @@ namespace TheGodsForgotten
                 if (made <= 0 || !root.Drain(made)) return;
             }
             zdo.Set(StoredKey, stored + made);
+            if (made >= room) zdo.Set(ProgressKey, 0f);   // full: start fresh once there is room again
         }
 
         // ---------------------------------------------------------------- what you see
