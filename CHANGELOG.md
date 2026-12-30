@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.59.0
+- New feature **CreatureStars** (`[CreatureStars]`): creatures can have up to 5 stars instead of 2.
+  - The limit starts at 2 and goes up by one for every two bosses beaten (`BossesPerStar`, `MaxStars`). The chance per
+    star rises from 10% in the middle of the map to 40% at its edge (`CenterChance`, `EdgeChance`).
+  - Each star above 2 adds 40% health, 10% damage and one normal helping of loot, instead of the game's much bigger steps.
+    Creatures get 10% bigger per star.
+  - Creatures with 3 or more stars have one power, shown in their name: Frost, Fiery, Venom, Storm, Swift, Armoured,
+    Regenerating, Vampiric, Splitting or Thorned (`[CreatureStars.Powers]`).
+  - Creatures with 4 or more stars can drop gear with a good quality tier (`[CreatureStars.Gear]`).
+  - Stars over health bars are rune blue. Bosses never get stars or powers.
+
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
