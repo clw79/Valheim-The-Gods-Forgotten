@@ -270,9 +270,11 @@ namespace TheGodsForgotten
             float bestArea = 400f;
             foreach (Image img in sel.GetComponentsInChildren<Image>(false))
             {
-                if (!img.enabled || img.sprite == null || img.color.a < 0.05f || IsOrnateSprite(img.sprite) || IsUiPicture(img.sprite)) continue;
+                if (!img.enabled || img.sprite == null || img.color.a < 0.05f || IsOrnateSprite(img.sprite)) continue;
                 if (toggle != null && toggle.graphic != null && img.transform.IsChildOf(toggle.graphic.transform)) continue;
                 string n = img.name.ToLowerInvariant();
+                // The raven's picture is called texts_button, which sounds like a button plate, so trust an object named "Icon".
+                if (n != "icon" && IsUiPicture(img.sprite)) continue;
                 // "Background" (picture point3) is the glow behind the icon, bigger than the icon itself.
                 if (n == "background" || img.sprite.name.StartsWith("point") || n.Contains("hint") || n.Contains("gamepad")) continue;
                 Rect r = img.rectTransform.rect;
