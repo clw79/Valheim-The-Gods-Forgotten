@@ -287,6 +287,20 @@ from the stump after both times. Stumps cut before you had this feature grow bac
 
 Config section `[RegrowTrees]`.
 
+### Recipe Book
+Look up any item or building piece in the game: what it takes to make it, where, what each upgrade costs, and what it is
+used in. Press **J** (`OpenKey`), or click **Recipes** beside your character panel, above the crafting window. It is only a
+reference: you still craft at your stations.
+- **Everything from the start**, also what you haven't found or unlocked, and also what other mods add. Search by name or
+  pick a group.
+- **Click a material** to see how that is made, and **Back** (or Backspace) to return. Click a station to see how to build it.
+- **Smelting, cooking and brewing** are in it too, with the fuel and the time.
+- **Point at an item** in your bag, a chest or the crafting list and press J to open its page.
+- **You have** counts your bag and the chests within 20 m (`CountChests`, `ChestRange`).
+
+Esc closes it. `IncludeBuilding` off leaves out building pieces. The book needs a mouse; a controller can only close it.
+Config section `[RecipeBook]`.
+
 ### Craft several at once
 Config section `[CraftSeveral]`.
 - Beside the Craft button you choose how many to make: `-`, `+` and `Max`, with the most you can make right now shown

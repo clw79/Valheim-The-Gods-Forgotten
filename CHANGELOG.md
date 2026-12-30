@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.58.0
+- New feature **RecipeBook** (`[RecipeBook]`): look up any item or building piece, what it takes to make and upgrade it,
+  at which station, and what it is used in. Also covers smelting, cooking and brewing, and items from other mods. Opens
+  with J or the Recipes button above the crafting window; J while pointing at an item opens that item's page.
+
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
