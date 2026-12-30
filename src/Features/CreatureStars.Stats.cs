@@ -126,9 +126,20 @@ namespace TheGodsForgotten
                             ? UnityEngine.Random.Range(drop.m_amountMin, drop.m_amountMax)
                             : Game.instance.ScaleDrops(drop.m_prefab, drop.m_amountMin, drop.m_amountMax);
                     }
-                    // The game's own limit of 100 per item.
-                    if (total > 0) __result.Add(new KeyValuePair<GameObject, int>(drop.m_prefab, Mathf.Min(100, total)));
+                    if (total > 0) AddLoot(__result, drop.m_prefab, total);
                 }
+            }
+
+            // On top of what the game already put in the list, up to its own limit of 100 per item.
+            private static void AddLoot(List<KeyValuePair<GameObject, int>> list, GameObject item, int amount)
+            {
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i].Key != item) continue;
+                    list[i] = new KeyValuePair<GameObject, int>(item, Mathf.Max(list[i].Value, Mathf.Min(100, list[i].Value + amount)));
+                    return;
+                }
+                list.Add(new KeyValuePair<GameObject, int>(item, Mathf.Min(100, amount)));
             }
 
             // Runs even if something went wrong, so a creature never keeps the wrong level.

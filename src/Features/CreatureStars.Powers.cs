@@ -165,15 +165,17 @@ namespace TheGodsForgotten
             {
                 if (!Enabled.Value || hit == null) return;
                 float lost = __state - Mathf.Max(0f, __instance.GetHealth());
-                // Only real hits: burning and poison come through here too, without weapon damage.
-                if (lost <= 0f || hit.GetTotalPhysicalDamage() <= 0f) return;
+                // Only real hits. Burning and poison come through here too, as pure fire, spirit or poison damage.
+                if (lost <= 0f || hit.GetTotalPhysicalDamage() + hit.m_damage.m_frost + hit.m_damage.m_lightning <= 0f) return;
+                ZNetView view = View(__instance);
+                if (view == null || !view.IsValid() || !view.IsOwner()) return;
                 Character attacker = hit.GetAttacker();
                 if (attacker == null || attacker == __instance) return;
 
                 if (PowerOf(attacker) == Power.Vampiric && !attacker.IsDead())
                     attacker.Heal(lost * VampiricShare.Value / 100f);
 
-                if (!hit.m_ranged && attacker.IsPlayer() && PowerOf(__instance) == Power.Thorned)
+                if (!hit.m_ranged && attacker.IsPlayer() && PowerOf(__instance) == Power.Thorned && UpClose(attacker, __instance))
                 {
                     float back = Mathf.Min(lost * ThornedShare.Value / 100f, ThornedMax.Value);
                     if (back <= 0f) return;
@@ -186,6 +188,13 @@ namespace TheGodsForgotten
                     attacker.Damage(thorn);
                 }
             }
+        }
+
+        // Some magic hits aren't marked as shots, so the distance counts too.
+        private static bool UpClose(Character a, Character b)
+        {
+            float reach = 5f + b.GetRadius();
+            return (a.transform.position - b.transform.position).sqrMagnitude <= reach * reach;
         }
 
         // ---------------------------------------------------------------- splitting
@@ -247,25 +256,30 @@ namespace TheGodsForgotten
         private CreatureStars.Power _power;
         private float _lastHealth = -1f;
         private float _lastHurt;
+        private float _faster = 1f;  // what its speeds are multiplied by now
 
         internal void Begin(Character c, CreatureStars.Power power)
         {
             _creature = c;
             _power = power;
-            if (power == CreatureStars.Power.Swift)
-            {
-                float faster = 1f + CreatureStars.SwiftSpeed.Value / 100f;
-                c.m_walkSpeed *= faster;
-                c.m_speed *= faster;
-                c.m_runSpeed *= faster;
-                c.m_swimSpeed *= faster;
-                c.m_flySlowSpeed *= faster;
-                c.m_flyFastSpeed *= faster;
-            }
-            else
-            {
-                InvokeRepeating("Heal", 1f, 1f);
-            }
+            if (power == CreatureStars.Power.Swift) CheckSpeed();
+            InvokeRepeating(power == CreatureStars.Power.Swift ? "CheckSpeed" : "Heal", 1f, 1f);
+        }
+
+        // Once a second: back to normal speed when it is tamed or the power is switched off, and faster again after.
+        private void CheckSpeed()
+        {
+            if (_creature == null) return;
+            float faster = CreatureStars.PowerOf(_creature) == _power ? 1f + CreatureStars.SwiftSpeed.Value / 100f : 1f;
+            if (faster == _faster) return;
+            float change = faster / _faster;
+            _faster = faster;
+            _creature.m_walkSpeed *= change;
+            _creature.m_speed *= change;
+            _creature.m_runSpeed *= change;
+            _creature.m_swimSpeed *= change;
+            _creature.m_flySlowSpeed *= change;
+            _creature.m_flyFastSpeed *= change;
         }
 
         // Once a second, only in the game that runs the creature.

@@ -245,7 +245,8 @@ namespace TheGodsForgotten
             if (s.NoStars || (s.MaxLevel <= 1 && !AllCreatures.Value)) return;
 
             Vector3 pos = c.transform.position;
-            int level = RollLevel(s.MinLevel, Mathf.Max(StarLimit() + 1, s.MaxLevel), ChancePerStar(pos, s.GameChance));
+            // Some places in the game always have stronger creatures. Their minimum stays, even above our limits.
+            int level = RollLevel(s.MinLevel, StarLimit() + 1, ChancePerStar(pos, s.GameChance));
             if (AreaCount.Value > 0 && level - 1 >= AreaStars.Value && level > s.MinLevel && AreaIsFull(c, pos))
                 level = Mathf.Max(s.MinLevel, AreaStars.Value);  // level = stars + 1, so this is one star less
 
