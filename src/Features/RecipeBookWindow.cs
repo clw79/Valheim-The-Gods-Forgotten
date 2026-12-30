@@ -156,6 +156,10 @@ namespace TheGodsForgotten
 
         private void Search()
         {
+            bool building = RecipeBook.IncludeBuilding.Value;   // can change while you play
+            if (!building && _group == Group.Building) _group = Group.All;
+            foreach (KeyValuePair<Group, Button> g in _groups)
+                if (g.Key == Group.Building) g.Value.gameObject.SetActive(building);
             List<Entry> found = RecipeBook.Find(_search.text, _group);
             _found = found.Count;
             _grid.Show(found);
@@ -307,7 +311,8 @@ namespace TheGodsForgotten
             {
                 Label(_content, 14f, y, have + 60f, 28f, 16f, _font, Dim, TextAlignmentOptions.MidlineLeft).text = "Station level";
                 for (int i = 0; i < n; i++)
-                    Label(_content, first + i * column, y, column, 28f, 16f, _font, Dim, TextAlignmentOptions.Midline).text = way.Levels[i].ToString();
+                    Label(_content, first + i * column, y, column, 28f, 16f, _font, Dim, TextAlignmentOptions.Midline).text =
+                        way.Levels[i] > 0 ? way.Levels[i].ToString() : "-";
                 y += 30f;
             }
             if (!string.IsNullOrEmpty(way.Note))
@@ -380,7 +385,6 @@ namespace TheGodsForgotten
             float x = Left;
             foreach (Group g in new[] { Group.All, Group.Weapons, Group.Armour, Group.Food, Group.Materials, Group.Building })
             {
-                if (g == Group.Building && !RecipeBook.IncludeBuilding.Value) continue;
                 Group mine = g;
                 float w = g == Group.All ? 54f : 100f;
                 _groups.Add(new KeyValuePair<Group, Button>(g, SmallButton(_window, g.ToString(), x, 162f, w, 32f, 16f, () =>

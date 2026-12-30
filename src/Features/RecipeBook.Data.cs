@@ -338,18 +338,22 @@ namespace TheGodsForgotten
             int first = r.m_noCraftOnlyUpgrade && max > 1 ? 2 : 1;
             int columns = Mathf.Min(max - first + 1, MaxColumns);
             CraftingStation station = r.GetRequiredStation(first);
+            // Some simple things are made by hand, but upgrading them takes a station.
+            CraftingStation better = station == null && columns > 1 ? r.GetRequiredStation(first + 1) : null;
             var way = new Way
             {
                 Station = station != null ? station.m_name : null, Makes = r.m_amount, AnyOne = r.m_requireOnlyOneIngredient,
-                Columns = new string[columns], Levels = station != null ? new int[columns] : null
+                Columns = new string[columns], Levels = station != null || better != null ? new int[columns] : null
             };
             for (int i = 0; i < columns; i++)
             {
                 way.Columns[i] = first + i == 1 ? (columns == 1 ? "Needs" : "Make") : "Level " + (first + i);
-                if (way.Levels != null) way.Levels[i] = r.GetRequiredStationLevel(first + i);
+                // 0 = no station needed
+                if (way.Levels != null) way.Levels[i] = r.GetRequiredStation(first + i) != null ? r.GetRequiredStationLevel(first + i) : 0;
             }
 
             var notes = new List<string>();
+            if (better != null) notes.Add("Upgrades need: " + Shown(better.m_name) + ".");
             foreach (Piece.Requirement q in r.m_resources)
             {
                 if (q == null) continue;
@@ -399,7 +403,7 @@ namespace TheGodsForgotten
             if (e.Piece != null)
             {
                 foreach (Recipe r in ObjectDB.instance.m_recipes)
-                    if (r != null && r.m_enabled && r.m_craftingStation != null && r.m_craftingStation.m_name == e.Raw)
+                    if (r != null && r.m_enabled && MadeAt(r, e.Raw))
                         Add(found, seen, Of(r.m_item));
                 foreach (Change c in Changes) if (c.Station == e.Raw) Add(found, seen, Of(c.To));
                 foreach (Entry p in Entries)
@@ -410,6 +414,14 @@ namespace TheGodsForgotten
             found.Sort((a, b) => (a.Piece != null) != (b.Piece != null) ? (a.Piece != null ? 1 : -1)
                 : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
             return found;
+        }
+
+        // Also true for the station that upgrades something you first make by hand, like a club.
+        private static bool MadeAt(Recipe r, string station)
+        {
+            bool upgrades = r.m_item != null && r.m_item.m_itemData.m_shared.m_maxQuality > 1;
+            CraftingStation s = r.GetRequiredStation(upgrades ? 2 : 1);
+            return s != null && s.m_name == station;
         }
 
         private static void Add(List<Entry> list, HashSet<Entry> seen, Entry e) { if (e != null && seen.Add(e)) list.Add(e); }
