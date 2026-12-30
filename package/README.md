@@ -310,7 +310,7 @@ Config section `[HearthSizes]`.
 ### Collectors
 Config sections `[Collectors]`, `[GuckCollector]`, `[SapExtractor]`, `[TarPump]` and `[ResinTap]`.
 - Four machines that collect on their own. Build one near a workbench (Crafting tab), right beside its source: the piece
-  stays red until it is close enough, and a channel shows what it connects to. Models are stand-ins for now.
+  stays red until it is close enough, and a channel shows what it connects to. `DetailedModels` off switches to simpler models.
 
 | Machine | Stands beside | Collects | Holds | Cost |
 |---|---|---|---|---|

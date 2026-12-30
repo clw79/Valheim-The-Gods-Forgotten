@@ -32,6 +32,7 @@ namespace TheGodsForgotten
         // Saved with the prefab copy, because the game makes new machines by copying ours.
         public string KindId;
         public GameObject Channel, Drip, Gauge;
+        public Vector3 GaugeSize;      // the gauge's size when the machine is full
 
         private Collectors.Kind _kind;
         private ZNetView _view;
@@ -69,7 +70,7 @@ namespace TheGodsForgotten
 
         // ---------------------------------------------------------------- the source
 
-        private Vector3 IntakePoint { get { return transform.TransformPoint(_kind.Intake); } }
+        private Vector3 IntakePoint { get { return Channel.transform.position; } }
 
         private Collectors.Found Look()
         {
@@ -191,7 +192,7 @@ namespace TheGodsForgotten
         {
             float full = Mathf.Clamp01((float)Stored / _kind.Storage.Value);
             Gauge.SetActive(full > 0f);
-            Vector3 size = _kind.GaugeSize;
+            Vector3 size = GaugeSize;
             size.y *= Mathf.Max(0.02f, full);
             Gauge.transform.localScale = size;
             Drip.SetActive(_problem == null && full < 1f);

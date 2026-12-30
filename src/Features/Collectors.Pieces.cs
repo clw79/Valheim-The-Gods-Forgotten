@@ -11,8 +11,8 @@ namespace TheGodsForgotten
     // Each starts as a copy of the game's wood chest ("piece_chest_wood"), which already saves in the world, takes damage
     // and has build sounds. Its look and its Container script (the chest part) come off, and our model and script go on.
     //
-    // A world saves the names (TGF_GuckCollector and so on) and not the models, so the finished models can replace the
-    // stand-ins later and everything already built changes with them.
+    // A world saves the names (TGF_GuckCollector and so on) and not the models, so a machine built with another model gets
+    // the new one by itself.
     internal static partial class Collectors
     {
         private const string BasePiece = "piece_chest_wood";
@@ -48,7 +48,7 @@ namespace TheGodsForgotten
 
                     CollectorBox box = go.AddComponent<CollectorBox>();
                     box.KindId = k.Id;
-                    SetUpWear(go.GetComponent<WearNTear>(), MakeModel(k, box, baseMaterial));
+                    SetUpWear(go.GetComponent<WearNTear>(), MakeLook(k, box, baseMaterial));
                     SetUpPiece(k, go.GetComponent<Piece>());
                     k.Made = go;
                 }

@@ -29,8 +29,8 @@ namespace TheGodsForgotten
             internal string Id, Name, Description, Item, ItemWord, SourceWord;
             internal Source From;
             internal Color Colour;                // of the stored stuff
-            internal Bounds[] Boxes;              // what you walk into
-            internal Vector3 Intake;              // where the channel to the source starts
+            internal Bounds[] Boxes;              // what you walk into (simple model only)
+            internal Vector3 Intake;              // where the channel to the source starts (this and the next line: simple model only)
             internal Vector3 Gauge, GaugeSize;    // the strip on the vessel that shows how full it is: bottom middle, and size when full
             internal GameObject Made;
 
@@ -88,6 +88,7 @@ namespace TheGodsForgotten
 
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> ShowTimer;
+        internal static ConfigEntry<bool> DetailedModels;
         internal static ConfigEntry<float> TarDepth;
         internal static ConfigEntry<string> ResinTrees;
         internal static int Rules;   // goes up when a setting changes what counts as a source
@@ -98,6 +99,9 @@ namespace TheGodsForgotten
                 "Turn the four collectors (guck, sap, tar and resin) on or off. When off they leave the hammer, and the ones you " +
                 "built stop working but still let you take what is in them.");
             ShowTimer = config.Bind("Collectors", "ShowTimer", true, "Show how long until the next item when you look at a collector.");
+
+            DetailedModels = config.Bind("Collectors", "DetailedModels", true,
+                "Use the finished models. Off = simple ones, which need about 19 MB less graphics memory. Restart the game after changing it.");
 
             Bind(config, Kinds[0], "ElderBark:20,Iron:5", 120f, 1, 100, 8f);
             Bind(config, Kinds[1], "YggdrasilWood:20,BlackMetal:10,DvergrNeedle:1", 60f, 1, 150, 2f);

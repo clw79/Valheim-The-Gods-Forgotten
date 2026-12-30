@@ -4,10 +4,18 @@ using UnityEngine;
 
 namespace TheGodsForgotten
 {
-    // Collectors, part 4: the models (src/Assets/collector_*.obj).
+    // Collectors, part 4: the models.
     //
-    // These are simple STAND-INS until the finished models are ready. They use pictures the mod already has, and all four
-    // machines share the same few materials, so they cost next to nothing in graphics memory.
+    // The finished ones are asset bundles in src/Assets (tgf_guck_collector and so on), made in Unity by ChatGPT (kit V09)
+    // and made a little smaller by us. Each holds one object with these parts:
+    //   Visual     the machine, in three levels of detail: the further away you are, the simpler the one that is drawn
+    //   Colliders  simple shapes to walk into and aim at
+    //   Channel    1 m of pipe or chute, starting where it leaves the machine. CollectorBox turns and stretches it
+    //   Gauge      the strip that shows how full it is, at the size for a full machine
+    //   Drip       what drips from the spout while it works (empty on the sap extractor and the tar pump)
+    //
+    // The simple ones (src/Assets/collector_*.obj) are used when DetailedModels is off or a finished one can't be loaded.
+    // They use pictures the mod already has, so they cost next to nothing in graphics memory.
     internal static partial class Collectors
     {
         private static readonly Dictionary<string, Material> Materials = new Dictionary<string, Material>();
@@ -19,6 +27,134 @@ namespace TheGodsForgotten
                 foreach (Material m in r.sharedMaterials)
                     if (m != null && m.shader != null && m.shader.name == "Custom/Piece") return m;
             throw new Exception("the wood chest's material was not found");
+        }
+
+        // The bundle of each machine.
+        private static readonly Dictionary<string, string> Bundles = new Dictionary<string, string>
+        {
+            { "GuckCollector", "tgf_guck_collector" }, { "SapExtractor", "tgf_sap_extractor" },
+            { "TarPump", "tgf_tar_pump" }, { "ResinTap", "tgf_resin_tap" },
+        };
+
+        private static GameObject MakeLook(Kind k, CollectorBox box, Material baseMaterial)
+        {
+            if (DetailedModels.Value)
+            {
+                try { return LoadModel(k, box, baseMaterial); }
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogWarning("Collectors: the detailed model of the " + k.Name + " can't be used, so the simple one is.\n" + ex);
+                    for (int i = box.transform.childCount - 1; i >= 0; i--)
+                        UnityEngine.Object.DestroyImmediate(box.transform.GetChild(i).gameObject);
+                }
+            }
+            return MakeModel(k, box, baseMaterial);
+        }
+
+        private static GameObject LoadModel(Kind k, CollectorBox box, Material baseMaterial)
+        {
+            string file = Bundles[k.Id];
+            byte[] data = Util.ReadAsset(file);
+            if (data == null) throw new Exception(file + " is missing from the mod");
+            AssetBundle bundle = AssetBundle.LoadFromMemory(data);
+            if (bundle == null) throw new Exception(file + " can't be read by this version of the game");
+            try
+            {
+                var prefab = bundle.LoadAsset<GameObject>(k.Prefab);
+                if (prefab == null) throw new Exception(k.Prefab + " is not in " + file);
+                // The whole object stays together: the part that picks the level of detail sits on it and also hides the
+                // channel, gauge and drip far away.
+                GameObject model = UnityEngine.Object.Instantiate(prefab, box.transform, false);
+                model.name = "New";
+                Find(model, "Visual");
+
+                // Plain boxes the size of the delivered shapes: the game works best with those for support and building.
+                Transform shapes = Find(model, "Colliders");
+                var solids = new List<Bounds>();
+                foreach (MeshFilter shape in shapes.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    // These shapes are never turned or stretched, so moving the box is enough.
+                    Bounds b = shape.sharedMesh.bounds;
+                    solids.Add(new Bounds(box.transform.InverseTransformPoint(shape.transform.TransformPoint(b.center)), b.size));
+                }
+                if (solids.Count == 0) throw new Exception("the model has nothing to walk into");
+                UnityEngine.Object.DestroyImmediate(shapes.gameObject);
+                foreach (Bounds b in solids)
+                {
+                    var solid = model.AddComponent<BoxCollider>();
+                    solid.center = b.center;
+                    solid.size = b.size;
+                }
+
+                GameObject channel = Find(model, "Channel").gameObject, gauge = Find(model, "Gauge").gameObject,
+                    drip = Find(model, "Drip").gameObject;
+                Dress(model, baseMaterial);
+                foreach (Transform t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = LayerMask.NameToLayer("piece");
+                foreach (GameObject part in new[] { channel, gauge, drip }) part.SetActive(false);
+
+                box.Channel = channel;
+                box.Drip = drip;
+                box.Gauge = gauge;
+                box.GaugeSize = gauge.transform.localScale;
+                return model;
+            }
+            finally { bundle.Unload(false); }   // closes the file, but keeps the meshes and pictures we use
+        }
+
+        private static Transform Find(GameObject model, string name)
+        {
+            Transform t = model.transform.Find(name);
+            if (t == null) throw new Exception("the model has no part called " + name);
+            return t;
+        }
+
+        // Puts the model's pictures on copies of the game's building material, so it gets the same light, rain and snow. A
+        // material's name says what it is: Opaque, Emissive (gives light) or Glass (see-through).
+        private static void Dress(GameObject model, Material baseMaterial)
+        {
+            var made = new Dictionary<Material, Material>();
+            foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
+            {
+                Material from = r.sharedMaterial;
+                if (from == null) throw new Exception("part " + r.name + " has no material");
+                bool glass = from.name.EndsWith("_Glass"), glows = from.name.EndsWith("_Emissive");
+                if (glass || glows) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (glass)
+                {
+                    // The game's building material can't be see-through. If the card can't draw the glass, leave it out: solid
+                    // glass would hide the gauge behind it.
+                    if (from.shader == null || !from.shader.isSupported) r.enabled = false;
+                    continue;
+                }
+                Material to;
+                if (!made.TryGetValue(from, out to)) made[from] = to = Redo(from, baseMaterial, glows);
+                r.sharedMaterial = to;
+            }
+        }
+
+        private static Material Redo(Material from, Material baseMaterial, bool glows)
+        {
+            var m = new Material(baseMaterial) { name = "TheGodsForgotten_" + from.name };
+            CopyPicture(from, "_MainTex", m, "_MainTex");
+            CopyPicture(from, "_BumpMap", m, "_BumpMap");
+            CopyPicture(from, "_MetallicGlossMap", m, "_MetallicTex");   // how metallic and how shiny each spot is
+            if (m.HasProperty("_Color")) m.SetColor("_Color", Color.white);
+            if (glows && m.HasProperty("_EmissionColor"))
+            {
+                CopyPicture(from, "_EmissionMap", m, "_EmissionMap");
+                m.EnableKeyword("_EMISSION");
+                // The picture holds the colours: blue runes, and the green, amber or dark stuff in the gauge.
+                m.SetColor("_EmissionColor", (m.HasProperty("_EmissionMap") ? Color.white : new Color(0.47f, 0.86f, 1f)) * 2f);
+            }
+            return m;
+        }
+
+        private static void CopyPicture(Material from, string slot, Material to, string toSlot)
+        {
+            if (!from.HasProperty(slot) || !to.HasProperty(toSlot)) return;
+            to.SetTexture(toSlot, from.GetTexture(slot));
+            to.SetTextureScale(toSlot, Vector2.one);
+            to.SetTextureOffset(toSlot, Vector2.zero);
         }
 
         private static GameObject MakeModel(Kind k, CollectorBox box, Material baseMaterial)
@@ -48,6 +184,7 @@ namespace TheGodsForgotten
             box.Channel = channel;
             box.Drip = drip;
             box.Gauge = gauge;
+            box.GaugeSize = k.GaugeSize;
             return model;
         }
 
