@@ -11,7 +11,7 @@ namespace TheGodsForgotten
     //  - The rack holds 500 wood, and picks up wood you throw on the ground in front of it. It puts that into one kiln, the closest in range, by itself. Up to 2 racks can feed the
     //    same kiln. The logs you see on it show how full it is.
     //  - The rack feeds the game's own charcoal kiln too.
-    // The models were made by ChatGPT and Codex (workshop issue 18).
+    // The models were made by ChatGPT and Codex (workshop issues 18 and 54). The wood on the rack is the game's own.
     //
     // The code is in five files:
     //  - CharcoalKiln.cs (this one): settings, and the rule for what may go in a rack.
@@ -27,7 +27,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> KilnEnabled, RackEnabled, FeedKilns, FeedGameKiln, WoodOnly, ShowLogs, PickUpThrown, OnlyThrown, PickUpMessage;
         internal static ConfigEntry<string> KilnName, KilnRecipe, RackName, RackRecipe, Accepts, HoverColor;
         internal static ConfigEntry<int> MaxWood, RacksPerKiln;
-        internal static ConfigEntry<float> LinkRange, PickUpDelay, PickUpRange;
+        internal static ConfigEntry<float> FireLight, StoneShine, LinkRange, PickUpDelay, PickUpRange;
 
         internal static bool Feeds { get { return RackEnabled.Value && FeedKilns.Value; } }
 
@@ -38,6 +38,12 @@ namespace TheGodsForgotten
             KilnName = config.Bind(KilnSection, "Name", "Brick Kiln", "The name shown in the game. Needs a restart.");
             KilnRecipe = config.Bind(KilnSection, "Recipe", "Stone:20,SurtlingCore:5",
                 "What it costs to build, as Item:Amount with commas between them. The default is the same as the game's charcoal kiln.");
+            FireLight = config.Bind(KilnSection, "FireLight", 0.5f,
+                new ConfigDescription("How bright the light of its fire is: 1 is as bright as the game's own kiln, 0 is no light. Needs a restart.",
+                    new AcceptableValueRange<float>(0f, 2f)));
+            StoneShine = config.Bind(KilnSection, "StoneShine", 0.05f,
+                new ConfigDescription("How shiny its stones are: 0 is dull, 1 is like a mirror. The game's stone walls are 0.15. Needs a restart.",
+                    new AcceptableValueRange<float>(0f, 1f)));
 
             RackEnabled = config.Bind(RackSection, "Enabled", true,
                 "Turn the wood rack on or off. When off it leaves the hammer, and racks you already built stay as plain chests.");

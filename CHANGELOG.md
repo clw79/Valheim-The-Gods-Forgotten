@@ -5,7 +5,7 @@
   of its own. Load it through the hatch in its side; the coal comes out at the front.
 - New building: the Wood Rack (`[WoodRack]`). It holds 500 wood (`MaxWood`) and feeds it to the closest kiln within 8 m
   (`LinkRange`), the brick one or the game's own (`FeedGameKiln`). Up to 2 racks feed the same kiln
-  (`MaxRacksPerKiln`). The logs on it show how full it is. It takes only plain wood unless you add more to `Accepts`.
+  (`MaxRacksPerKiln`). The wood on it shows how full it is. It takes only plain wood unless you add more to `Accepts`.
 - Wood you throw on the ground in front of a Wood Rack goes onto it by itself after 2 seconds (`PickUpThrown`,
   `PickUpDelay`, `PickUpRange`).
 

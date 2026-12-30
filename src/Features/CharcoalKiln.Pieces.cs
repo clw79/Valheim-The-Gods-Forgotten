@@ -14,13 +14,16 @@ namespace TheGodsForgotten
     //
     // The models are asset bundles made in Unity (the same version as the game's), one object in each:
     //   LOD0, LOD1, LOD2     the model in three levels of detail: the further away, the simpler the one that is drawn
-    //   Collision_ArtOnly    rough shapes from the model maker. We make our own simple ones instead.
+    //                        (the rack has them in an object called Visual)
+    //   Collision_ArtOnly    shapes to walk into, from the model maker. We make our own simple ones instead. (Rack: Colliders)
     //   WoodInput and such   empty objects that mark places on the kiln
+    //   NativeWoodFillAnchors   on the rack: 32 empty objects, one for each piece of wood
     internal static partial class CharcoalKiln
     {
         // Saved in the world, so never change these.
         internal const string KilnPrefab = "TGF_piece_charcoal_kiln", RackPrefab = "TGF_piece_wood_rack";
         private const int PieceLayer = 10;   // the game's "piece" layer: solid, and the hammer can aim at it
+        private const int AimLayer = 16;     // its "piece_nonsolid" layer: you can aim at it, and walk through it
 
         private class Built
         {
@@ -41,6 +44,7 @@ namespace TheGodsForgotten
         };
 
         private static int _woodPile = 50;   // how much wood fits in one slot
+        private static GameObject _wood;     // the game's wood item
 
         // ---------------------------------------------------------------- making them
 
@@ -87,7 +91,7 @@ namespace TheGodsForgotten
             smelter.m_name = KilnName.Value;
 
             if (!withModel) return;
-            GameObject model = LoadModel(go, "tgf_kiln", "TGF_Kiln", new[] { 0.30f, 0.12f, 0.045f });
+            GameObject model = LoadModel(go, "tgf_kiln", "TGF_Kiln", StoneShine.Value, new[] { 0.30f, 0.12f, 0.045f });
 
             // The game's own parts that stay: the fire, light, sound and smoke while it burns ("_enabled"), the spot you
             // aim at to add wood, the spot where coal comes out, the zone that keeps monsters from spawning, and the
@@ -104,7 +108,14 @@ namespace TheGodsForgotten
                 if (c != null) UnityEngine.Object.DestroyImmediate(c);   // the game's hatch
             output.localPosition = mouth + new Vector3(0f, 0.15f, 0.1f);
             smelter.m_smokeSpawner.transform.localPosition = top + Vector3.up * 0.45f;
-            Move(fire, "Point light", hearth + new Vector3(0f, 0.2f, 0.55f), 1f);
+            // The light sits inside the hearth, as in the game's own kiln. Outside, or level with the wall, it shines along the
+            // stones and lights up all their edges.
+            Move(fire, "Point light", hearth + new Vector3(0f, 0.2f, 0.2f), 1f);
+            foreach (Light light in fire.GetComponentsInChildren<Light>(true))
+            {
+                light.intensity *= FireLight.Value;
+                light.range *= 0.65f;   // our kiln is about that much smaller
+            }
             Move(fire, "flames", hearth + new Vector3(0f, -0.1f, 0.15f), 0.55f);
             Move(fire, "flare", hearth + new Vector3(0f, 0.15f, 0.9f), 0.7f);
             Move(fire, "smoke (1)", top + Vector3.down * 0.3f, 0.8f);
@@ -131,7 +142,8 @@ namespace TheGodsForgotten
             go.AddComponent<WoodRackBox>();
 
             if (!withModel) return;
-            GameObject model = LoadModel(go, "tgf_wood_rack", "TGF_WoodRack", new[] { 0.30f, 0.12f, 0.04f });
+            GameObject model = LoadModel(go, "tgf_wood_rack", "TGF_WoodRack", 0.12f, new[] { 0.30f, 0.12f, 0.04f });
+            AddWood(model);
             container.m_open = container.m_closed = null;
             RemoveLook(go, new HashSet<Transform> { model.transform });
             foreach (List<GameObject> log in WoodRackBox.FindLogs(model))
@@ -144,19 +156,95 @@ namespace TheGodsForgotten
             Transform solid = Child(go.transform, "Colliders");
             foreach (float x in new[] { -1.05f, 1.05f })
             {
-                AddBox(solid, new Vector3(x, 1.09f, -0.48f), new Vector3(0.19f, 2.18f, 0.19f));
-                AddBox(solid, new Vector3(x, 0.905f, 0.48f), new Vector3(0.19f, 1.81f, 0.19f));
+                AddBox(solid, new Vector3(x, 1.101f, -0.48f), new Vector3(0.27f, 2.202f, 0.27f));
+                AddBox(solid, new Vector3(x, 0.916f, 0.48f), new Vector3(0.27f, 1.832f, 0.27f));
             }
-            AddBox(solid, new Vector3(0f, 0.26f, 0f), new Vector3(2.1f, 0.12f, 1.03f));
-            AddBox(solid, new Vector3(0f, 1.02f, 0f), new Vector3(2.1f, 0.12f, 1.03f));
-            AddBox(solid, new Vector3(0f, 0.99f, -0.48f), new Vector3(2.12f, 1.5f, 0.12f));
+            AddBox(solid, new Vector3(0f, 0.302f, 0f), new Vector3(2.1f, 0.13f, 1.04f));      // the shelves
+            AddBox(solid, new Vector3(0f, 1.062f, 0f), new Vector3(2.1f, 0.13f, 1.04f));
+            AddBox(solid, new Vector3(0f, 0.732f, -0.49f), new Vector3(2.1f, 0.14f, 0.14f));  // the beams at the back
+            AddBox(solid, new Vector3(0f, 1.462f, -0.49f), new Vector3(2.1f, 0.14f, 0.14f));
             Transform roof = Child(solid, "Roof");
-            roof.localPosition = new Vector3(0f, 2.11f, 0f);
-            roof.localRotation = Quaternion.Euler(21.08f, 0f, 0f);   // it slopes down to the front
-            AddBox(roof, Vector3.zero, new Vector3(2.69f, 0.11f, 1.55f));
+            roof.localPosition = new Vector3(0f, 2.152f, 0f);
+            roof.localRotation = Quaternion.Euler(21.07f, 0f, 0f);   // it slopes down to the front
+            AddBox(roof, Vector3.zero, new Vector3(2.66f, 0.09f, 1.68f));
+            // The back is open. This box fills the space above the shelves, so you can also open the rack by aiming at the wood.
+            Transform aim = Child(solid, "Aim");
+            aim.gameObject.layer = AimLayer;
+            AddBox(aim, new Vector3(0f, 0.98f, 0f), new Vector3(1.9f, 1.3f, 0.95f));
+            aim.GetComponent<BoxCollider>().isTrigger = true;
             SetUpWear(go, model);
-            // When it breaks, the frame and the logs you see fall apart. One level of detail is enough for that.
-            go.GetComponent<WearNTear>().m_fragmentRoots = new[] { model.transform.Find("LOD0").gameObject };
+            // When it breaks, the frame and the wood you see fall apart. One level of detail is enough for that.
+            go.GetComponent<WearNTear>().m_fragmentRoots =
+                new[] { Part(model, "Visual/LOD0").gameObject, Part(model, WoodPlaces).gameObject };
+        }
+
+        // ---------------------------------------------------------------- the wood on the rack
+
+        private const string WoodPlaces = "NativeWoodFillAnchors";
+        private const float WoodWidth = 0.235f, WoodHeight = 0.235f, WoodLength = 0.94f;   // the most room there is for one piece
+
+        // Puts the look of the game's wood item in every place for it. Only the look: the mesh and the material are the game's
+        // own, so this takes no extra graphics memory, and nothing on the rack can be picked up or falls.
+        private static void AddWood(GameObject model)
+        {
+            MeshFilter from = null;
+            if (_wood != null)
+                foreach (MeshFilter f in _wood.GetComponentsInChildren<MeshFilter>(true))
+                    if (from == null && f.sharedMesh != null && f.GetComponent<MeshRenderer>() != null) from = f;
+            if (from == null) throw new Exception("the look of the game's wood was not found");
+
+            Bounds box = from.sharedMesh.bounds;
+            Vector3 scale;
+            float height;
+            int along = FitWood(box.size, out scale, out height);
+            Quaternion lie = along == 0 ? Quaternion.Euler(0f, 90f, 0f) : along == 1 ? Quaternion.Euler(90f, 0f, 0f) : Quaternion.identity;
+
+            var renderers = new List<Renderer>();
+            for (int i = 0; i < WoodRackBox.Logs; i++)
+            {
+                Transform place = Part(model, WoodPlaces + "/" + WoodRackBox.LogName(i));
+                // The game's wood is flatter than the room left for it, so the top layer goes down until it lies on the bottom one.
+                if (WoodRackBox.IsTopLayer(i))
+                {
+                    Vector3 p = place.localPosition;
+                    p.y = Part(model, WoodPlaces + "/" + WoodRackBox.LogName(i - 8)).localPosition.y + height;
+                    place.localPosition = p;
+                }
+                // They are all the same piece, so turn some of them end to end or upside down.
+                Quaternion turn = Quaternion.Euler(0f, i % 2 * 180f, i % 3 == 0 ? 180f : 0f) * lie;
+                Transform wood = Child(place, "Wood");
+                wood.localRotation = turn;
+                wood.localScale = scale;
+                wood.localPosition = Vector3.up * (height / 2f) - turn * Vector3.Scale(box.center, scale);
+                wood.gameObject.AddComponent<MeshFilter>().sharedMesh = from.sharedMesh;
+                var r = wood.gameObject.AddComponent<MeshRenderer>();
+                r.sharedMaterials = from.GetComponent<MeshRenderer>().sharedMaterials;
+                renderers.Add(r);
+            }
+
+            // The same wood is shown in every level of detail.
+            LODGroup group = model.GetComponent<LODGroup>();
+            LOD[] levels = group.GetLODs();
+            for (int i = 0; i < levels.Length; i++)
+            {
+                var all = new List<Renderer>(levels[i].renderers);
+                all.AddRange(renderers);
+                levels[i].renderers = all.ToArray();
+            }
+            group.SetLODs(levels);
+        }
+
+        // How to scale a mesh of this size so it fits in its place with its longest side along the shelf's depth. Returns
+        // which side is the longest (0 = x, 1 = y, 2 = z). The other two keep their shape. Height is how high it is then.
+        internal static int FitWood(Vector3 size, out Vector3 scale, out float height)
+        {
+            int along = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+            float up = along == 1 ? size.z : size.y, across = along == 0 ? size.z : size.x;
+            float thick = Mathf.Min(WoodWidth / Mathf.Max(across, 0.001f), WoodHeight / Mathf.Max(up, 0.001f));
+            scale = new Vector3(thick, thick, thick);
+            scale[along] = WoodLength / Mathf.Max(size[along], 0.001f);
+            height = up * thick;
+            return along;
         }
 
         // How many slots hold this much wood: one row up to 8 piles, and above that as many rows of at
@@ -200,7 +288,7 @@ namespace TheGodsForgotten
         // ---------------------------------------------------------------- the models
 
         // Puts the model from an asset bundle in the piece, as a part called "New".
-        private static GameObject LoadModel(GameObject go, string file, string name, float[] switchAt)
+        private static GameObject LoadModel(GameObject go, string file, string name, float shine, float[] switchAt)
         {
             Material material = GameMaterial(go);
             byte[] data = Util.ReadAsset(file);
@@ -216,9 +304,12 @@ namespace TheGodsForgotten
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
 
-                Transform shapes = model.transform.Find("Collision_ArtOnly");
-                if (shapes != null) UnityEngine.Object.DestroyImmediate(shapes.gameObject);
-                Dress(model, material);
+                foreach (string part in new[] { "Collision_ArtOnly", "Colliders" })
+                {
+                    Transform shapes = model.transform.Find(part);
+                    if (shapes != null) UnityEngine.Object.DestroyImmediate(shapes.gameObject);
+                }
+                Dress(model, material, shine);
                 foreach (Transform t in model.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = PieceLayer;
 
                 // When to switch to a simpler model, as a part of the screen's height. Below the last one it isn't drawn:
@@ -247,7 +338,7 @@ namespace TheGodsForgotten
         }
 
         // The bundle's material uses Unity's standard shader. Put its pictures on a copy of the game's material instead.
-        private static void Dress(GameObject model, Material game)
+        private static void Dress(GameObject model, Material game, float shine)
         {
             var made = new Dictionary<Material, Material>();
             foreach (Renderer r in model.GetComponentsInChildren<Renderer>(true))
@@ -261,6 +352,9 @@ namespace TheGodsForgotten
                     SetPicture(to, "_BumpMap", from.GetTexture("_BumpMap"));
                     SetPicture(to, "_MetallicTex", from.GetTexture("_MetallicGlossMap"));   // how metallic each spot is
                     SetPicture(to, "_EmissionMap", Texture2D.blackTexture);                 // nothing on it glows
+                    // The game's material has one number for how shiny everything on it is that isn't metal. It doesn't read
+                    // that from a picture, so without this ours would shine like the piece the material came from.
+                    if (to.HasProperty("_Glossiness")) to.SetFloat("_Glossiness", shine);
                     if (to.HasProperty("_BumpScale")) to.SetFloat("_BumpScale", 1f);
                     if (to.HasProperty("_Color")) to.SetColor("_Color", Color.white);
                     made[from] = to;
@@ -281,9 +375,14 @@ namespace TheGodsForgotten
 
         private static Vector3 Place(GameObject model, string name)
         {
+            return Part(model, name).localPosition;
+        }
+
+        private static Transform Part(GameObject model, string name)
+        {
             Transform t = model.transform.Find(name);
-            if (t == null) throw new Exception("the kiln's model has no place called " + name);
-            return t.localPosition;
+            if (t == null) throw new Exception("the model has no part called " + name);
+            return t;
         }
 
         private static void Move(Transform parent, string name, Vector3 to, float scale)
@@ -399,6 +498,7 @@ namespace TheGodsForgotten
             private static void SceneStart(ZNetScene __instance)
             {
                 GameObject wood = __instance.m_prefabs.Find(p => p != null && p.name == "Wood");
+                _wood = wood;
                 ItemDrop drop = wood != null ? wood.GetComponent<ItemDrop>() : null;
                 if (drop != null) _woodPile = Mathf.Max(1, drop.m_itemData.m_shared.m_maxStackSize);
                 foreach (Built p in Pieces)

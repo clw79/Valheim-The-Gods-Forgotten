@@ -246,7 +246,8 @@ Two separate buildings on the hammer, with their own models. Config sections `[C
   also feed the game's own kiln (`FeedGameKiln`).
 - Throw wood on the ground in front of a rack, up to 4 m away (`PickUpRange`), and the rack takes it after 2 seconds
   (`PickUpDelay`). It leaves wood that fell from trees, unless you turn off `OnlyThrown`. `PickUpThrown` turns this off.
-- The logs on the rack show how full it is (`ShowLogs`), and a glowing line shows which kiln it feeds.
+- `FireLight` and `StoneShine` set how bright the kiln's fire shines and how shiny its stones are. Both need a restart.
+- The wood on the rack is the game's own wood and shows how full it is (`ShowLogs`), and a glowing line shows which kiln it feeds.
 - A rack takes and feeds only plain wood, so fine wood and core wood aren't burned by accident. Add them to `Accepts` if
   you want that.
 - Change the costs with `Recipe`. `Enabled` takes a building off the hammer. Kilns you built keep working then, and racks

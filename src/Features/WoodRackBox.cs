@@ -10,7 +10,7 @@ namespace TheGodsForgotten
     // and never counts as a real rack.
     internal class WoodRackBox : MonoBehaviour
     {
-        private const int Logs = 32;
+        internal const int Logs = 32;
 
         private static readonly AccessTools.FieldRef<Inventory, int> InventoryWidth = AccessTools.FieldRefAccess<Inventory, int>("m_width");
         private static readonly AccessTools.FieldRef<Inventory, int> InventoryHeight = AccessTools.FieldRefAccess<Inventory, int>("m_height");
@@ -125,6 +125,9 @@ namespace TheGodsForgotten
             return "Wood_" + (i < Logs / 2 ? "Lower_" : "Upper_") + i % 8 + "_" + i / 8 % 2;
         }
 
+        // There are two layers of 8 on each shelf. The piece under this one is 8 earlier.
+        internal static bool IsTopLayer(int i) { return i / 8 % 2 == 1; }
+
         private List<GameObject>[] _logs;
         private int _shown = -1;
 
@@ -137,7 +140,7 @@ namespace TheGodsForgotten
                 foreach (GameObject log in _logs[i]) log.SetActive(i < count);
         }
 
-        // The model has three levels of detail, and every log is in all three.
+        // Finds every place for a log by its name.
         internal static List<GameObject>[] FindLogs(GameObject rack)
         {
             var number = new Dictionary<string, int>();
