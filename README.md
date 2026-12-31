@@ -243,13 +243,17 @@ how many and press Extract. There is one kind of essence for everything:
 | Mistlands | 12, 18, 24 | 36 |
 | Ashlands | 16, 24, 32 | 48 |
 
+With the mod Monstrum installed, its trophies work too: Snarler 1, Razorback 3, Black Bear 4, Rotting Elk and Rotmaw 5, Bloodgill
+and Grizzly Bear 8, Obsidian Golem 10, Prowler 12, Frozen Soul 36, Snowmauler 48. Monstrum isn't needed for anything.
+
 Boss trophies, quest trophies and any trophy that isn't in the lists can't be used. Only trophies in your own inventory
 count. Locking in is free. Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on. For now the
 table takes the same ages as the Reforging Station (its `HighestAge`). The table's model is a simple one for now.
 
 Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `ImbueTime`, `AlwaysChange`, `EnchantmentsPerStar`,
 `FullSetIsImmune`, `WindowScale`), `[ImbuingTable.EssenceCost]` (price per age), `[ImbuingTable.Trophies]` (which trophies count
-and what each gives), `[ImbuingTable.Essence]` (`StackSize`, `Weight`) and one per enchantment, for example
+and what each gives), `[ImbuingTable.MonstrumTrophies]` (the same for Monstrum),
+`[ImbuingTable.Essence]` (`StackSize`, `Weight`) and one per enchantment, for example
 `[ImbuingTable.Looting]`, with its `Chance`, `Power` and `Colour`. In multiplayer, everyone needs the mod to see the table
 and the glow, and for Looting, Fortune and Projectile Protection to always work.
 

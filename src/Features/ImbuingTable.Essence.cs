@@ -21,7 +21,7 @@ namespace TheGodsForgotten
         private const string EssencePrefab = "TGF_RunicEssence", EssenceName = "Runic Essence";
 
         // One line of the settings: the trophies of one land.
-        private class Land { public string Name, Colour; public ConfigEntry<string> Trophies; }
+        private class Land { public string Name, Colour; public ConfigEntry<string> Trophies, Monstrum; }
 
         // What one trophy is worth.
         private class Worth { public Land Land; public int Each; }
@@ -29,6 +29,7 @@ namespace TheGodsForgotten
         private static readonly List<Land> Lands = new List<Land>();
         private static readonly Dictionary<ReforgingStation.Age, ConfigEntry<int>> EssenceCosts =
             new Dictionary<ReforgingStation.Age, ConfigEntry<int>>();
+        private static ConfigEntry<bool> _monstrum;
         private static ConfigEntry<int> _essenceStack;
         private static ConfigEntry<float> _essenceWeight;
         private static ItemDrop _essence;            // the item, once the game has made its item list
@@ -36,19 +37,26 @@ namespace TheGodsForgotten
 
         private static void InitEssence(ConfigFile config)
         {
-            // A common trophy gives the land's number, an uncommon one 1.5 times that and a rare one twice.
-            AddLand(config, "Meadows", "Meadows", "8FE36B", "TrophyDeer:1,TrophyBoar:1,TrophyNeck:1");
+            _monstrum = config.Bind(Section + ".MonstrumTrophies", "Enabled", true,
+                "Trophies from the mod Monstrum can be turned into Runic Essence too. Without Monstrum this does nothing.");
+
+            // A common trophy gives the land's number, an uncommon one 1.5 times that and a rare one twice. The second list
+            // has the trophies of the mod Monstrum (names from version 1.7.4). It is only a list of names, so nothing here
+            // needs Monstrum. Its three bosses, Asmodeus, Svalt and Vrykolathas, are left out like the game's own.
+            AddLand(config, "Meadows", "Meadows", "8FE36B", "TrophyDeer:1,TrophyBoar:1,TrophyNeck:1", "TrophyFox_TW:1");
             AddLand(config, "BlackForest", "Black Forest", "F0A040", "TrophyGreydwarf:2,TrophySkeleton:2,TrophyGreydwarfBrute:3," +
-                "TrophyGreydwarfShaman:3,TrophyGhost:3,TrophyForestTroll:4,TrophySkeletonPoison:4");
+                "TrophyGreydwarfShaman:3,TrophyGhost:3,TrophyForestTroll:4,TrophySkeletonPoison:4", "TrophyRazorback_TW:3,TrophyBlackBear_TW:4");
             AddLand(config, "Swamp", "Swamp", "B5C95A", "TrophyDraugr:3,TrophyBlob:3,TrophyLeech:3,TrophyDraugrElite:5,TrophySurtling:5," +
-                "TrophyWraith:5,TrophyAbomination:6");
+                "TrophyWraith:5,TrophyAbomination:6", "TrophyRottingElk_TW:5,TrophyRotmaw_TW:5");
             AddLand(config, "Mountains", "Mountains", "78DBFF", "TrophyWolf:5,TrophyHatchling:5,TrophyUlv:8,TrophyFenring:8," +
-                "TrophyCultist:10,TrophySGolem:10");
+                "TrophyCultist:10,TrophySGolem:10", "TrophyGrizzlyBear_TW:8,TrophyObsidianGolem_TW:10");
+            AddLand(config, "Ocean", "Ocean", "5AA0E6", "", "TrophyShark_TW:8");
             AddLand(config, "Plains", "Plains", "F2DC8C", "TrophyGoblin:8,TrophyDeathsquito:8,TrophyGoblinShaman:12,TrophyGrowth:12," +
-                "TrophyGoblinBrute:16,TrophyLox:16");
-            AddLand(config, "Mistlands", "Mistlands", "C79BFF", "TrophySeeker:12,TrophyTick:12,TrophyHare:12,TrophySeekerBrute:18,TrophyGjall:24");
+                "TrophyGoblinBrute:16,TrophyLox:16", "TrophyProwler_TW:12");
+            AddLand(config, "Mistlands", "Mistlands", "C79BFF", "TrophySeeker:12,TrophyTick:12,TrophyHare:12,TrophySeekerBrute:18,TrophyGjall:24", "");
             AddLand(config, "Ashlands", "Ashlands", "FF7050", "TrophyCharredMelee:16,TrophyCharredArcher:16,TrophyVolture:16," +
-                "TrophyCharredMage:24,TrophyAsksvin:24,TrophyMorgen:32,TrophyFallenValkyrie:32");
+                "TrophyCharredMage:24,TrophyAsksvin:24,TrophyMorgen:32,TrophyFallenValkyrie:32", "");
+            AddLand(config, "DeepNorth", "Deep North", "DCEBFF", "", "TrophyFrozenSoul_TW:36,TrophyBearDeepNorth_TW:48");
 
             // Three common trophies from the land the gear belongs to.
             AddEssenceCost(config, ReforgingStation.Age.Stone, 3);
@@ -65,7 +73,7 @@ namespace TheGodsForgotten
                 "What one Runic Essence weighs. Restart the game after changing this.", new AcceptableValueRange<float>(0f, 10f)));
         }
 
-        private static void AddLand(ConfigFile config, string key, string name, string colour, string trophies)
+        private static void AddLand(ConfigFile config, string key, string name, string colour, string trophies, string monstrum)
         {
             Lands.Add(new Land
             {
@@ -73,6 +81,8 @@ namespace TheGodsForgotten
                 Trophies = config.Bind(Section + ".Trophies", key, trophies,
                     "Trophies from the " + name + " that can be turned into Runic Essence, and how much one gives, as Trophy:amount " +
                     "pairs (prefab names). A trophy that is in none of these lists can't be used, so bosses are safe."),
+                Monstrum = config.Bind(Section + ".MonstrumTrophies", key, monstrum,
+                    "The same for Monstrum's trophies from the " + name + ". A trophy that is also in [" + Section + ".Trophies] gives what it says there."),
             });
         }
 
@@ -92,24 +102,31 @@ namespace TheGodsForgotten
         private static Worth WorthOf(string trophy)
         {
             string text = "";
-            foreach (Land land in Lands) text += land.Trophies.Value + "|";
+            foreach (Land land in Lands) text += land.Trophies.Value + "|" + (_monstrum.Value ? land.Monstrum.Value : "") + "|";
             if (text != _worthsText)
             {
                 _worthsText = text;
                 Worths.Clear();
-                foreach (Land land in Lands)
-                    foreach (string part in (land.Trophies.Value ?? "").Split(','))
-                    {
-                        if (part.Trim().Length == 0) continue;
-                        string[] kv = part.Split(':');
-                        int each;
-                        if (kv.Length == 2 && int.TryParse(kv[1].Trim(), out each) && each > 0 && each <= 9999)
-                            Worths[kv[0].Trim()] = new Worth { Land = land, Each = each };
-                        else Plugin.Log.LogWarning("ImbuingTable: '" + part.Trim() + "' in the " + land.Name + " trophies is not a trophy and amount, left out.");
-                    }
+                // Monstrum first, so your own number in the main lists wins.
+                if (_monstrum.Value)
+                    foreach (Land land in Lands) ReadTrophies(land, land.Monstrum.Value);
+                foreach (Land land in Lands) ReadTrophies(land, land.Trophies.Value);
             }
             Worth worth;
             return trophy != null && Worths.TryGetValue(trophy, out worth) ? worth : null;
+        }
+
+        private static void ReadTrophies(Land land, string list)
+        {
+            foreach (string part in (list ?? "").Split(','))
+            {
+                if (part.Trim().Length == 0) continue;
+                string[] kv = part.Split(':');
+                int each;
+                if (kv.Length == 2 && int.TryParse(kv[1].Trim(), out each) && each > 0 && each <= 9999)
+                    Worths[kv[0].Trim()] = new Worth { Land = land, Each = each };
+                else Plugin.Log.LogWarning("ImbuingTable: '" + part.Trim() + "' in the " + land.Name + " trophies is not a trophy and amount, left out.");
+            }
         }
 
         private static bool IsTrophy(ItemDrop.ItemData item)
