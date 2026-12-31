@@ -27,6 +27,8 @@ namespace TheGodsForgotten
     //     favour: that skill learns MilestoneXpBonus % faster, forever. After ChooseAfter stones of one
     //     god, their next stone lets you choose the skill yourself (Shift + E on the stone to change it).
     //     Once its gift is yours the stone can't be read again (ReadOnce).
+    //     With the SkillPoints feature on, a stone gives skill points instead of a level, so there is nothing to choose on
+    //     the stone. The favours stay: practising that skill gives more experience.
     //  4. What each character has read is saved in the character file (Player.m_customData), so every
     //     stone pays out once per character, on any world or server.
     //
@@ -69,7 +71,8 @@ namespace TheGodsForgotten
             SkillRewards = config.Bind(Section, "SkillRewards", true,
                 "Reading a runestone for the first time raises a skill. Each stone pays out once per character.");
             LevelsPerStone = config.Bind(Section, "LevelsPerStone", 1f, new ConfigDescription(
-                "Skill levels gained from each new stone (skills go up to 100).", new AcceptableValueRange<float>(0f, 10f)));
+                "Skill levels gained from each new stone (skills go up to 100). With [SkillPoints] on you get PointsPerRunestone skill " +
+                "points instead, unless this is 0.", new AcceptableValueRange<float>(0f, 10f)));
             MilestoneEvery = config.Bind(Section, "MilestoneEvery", 5, new ConfigDescription(
                 "Every this many stones read, the god of that stone grants a lasting favour (faster learning of that skill). 0 = off.",
                 new AcceptableValueRange<int>(0, 100)));

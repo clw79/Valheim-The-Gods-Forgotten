@@ -89,6 +89,7 @@ namespace TheGodsForgotten
             // since the last choice (so every (ChooseAfter + 1)th stone of a god is a choice stone).
             private static bool IsChoiceStone(Skills.SkillType god)
             {
+                if (SkillPoints.Active) return false;   // every stone gives points you place yourself
                 int every = ChooseAfter.Value;
                 return every > 0 && GodCount(god) % (every + 1) == every;
             }
@@ -141,6 +142,9 @@ namespace TheGodsForgotten
                     string key = StoneKey(stone);
                     if (_read.Contains(key))
                         sb.Append("\n<color=#9a9a9a>").Append(GodName(god)).Append("'s gift is already yours</color>");
+                    else if (SkillPoints.Active)
+                        sb.Append("\nGift: <color=#").Append(blue).Append(">").Append(PointsGift() > 0 ? SkillPoints.PointsText(PointsGift()) : "nothing")
+                          .Append("</color>");
                     else if (IsChoiceStone(god))
                         sb.Append("\nGift: choose a skill, <color=#").Append(blue).Append(">")
                           .Append(SkillName(ChosenSkill(key, god))).Append(" +").Append(LevelsText()).Append("</color>");
@@ -156,6 +160,12 @@ namespace TheGodsForgotten
                 if (SkillRewards.Value && p != null && !_read.Contains(StoneKey(stone)) && IsChoiceStone(god))
                     sb.Append(Localization.instance.Localize("\n[<color=yellow><b>$KEY_AltPlace + $KEY_Use</b></color>] change gift"));
                 return sb.ToString();
+            }
+
+            // Skill points per stone, when the SkillPoints feature is on. Someone who had turned the gift off keeps it off.
+            private static int PointsGift()
+            {
+                return LevelsPerStone.Value > 0f ? SkillPoints.PointsPerRunestone.Value : 0;
             }
 
             private static string LevelsText()
@@ -197,8 +207,19 @@ namespace TheGodsForgotten
                 var s = GetSkillMethod.Invoke(skills, new object[] { skill }) as Skills.Skill;
                 Sprite icon = s != null && s.m_info != null ? s.m_info.m_icon : null;
 
+                if (SkillPoints.Active)
+                {
+                    int points = PointsGift();
+                    if (points > 0)
+                    {
+                        SkillPoints.AddPoints(p, points);
+                        p.OnSkillLevelup(skill, 0f);   // only the glow and the sound
+                        p.Message(MessageHud.MessageType.Center, godName + ", " + GodTitle(god) + ", gives you\n" +
+                            SkillPoints.PointsText(points) + " (to spend: " + SkillPoints.Read(p).Points + ")");
+                    }
+                }
                 // Raise the skill straight away (like the game's raiseskill command, but with the level-up effect).
-                if (s != null && LevelsPerStone.Value > 0f)
+                else if (s != null && LevelsPerStone.Value > 0f)
                 {
                     float before = s.m_level;
                     s.m_level = Mathf.Clamp(s.m_level + LevelsPerStone.Value, 0f, Skills.c_MaxSkillLevel);
@@ -222,7 +243,8 @@ namespace TheGodsForgotten
                     {
                         _favour[skill] = next;
                         p.Message(MessageHud.MessageType.TopLeft,
-                            "Favour of " + godName + ": " + SkillName(skill) + " learns " + next.ToString("0") + "% faster", 0, icon);
+                            "Favour of " + godName + ": " + SkillName(skill) + (SkillPoints.Active
+                                ? " gives " + next.ToString("0") + "% more experience" : " learns " + next.ToString("0") + "% faster"), 0, icon);
                     }
                 }
 

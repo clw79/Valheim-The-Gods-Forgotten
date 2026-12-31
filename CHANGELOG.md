@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.60.0
+- New feature **SkillPoints** (`[SkillPoints]`): everything you do gives experience, a full bar gives a skill point, and
+  you choose which skill it goes into in the new Skills window (N, or the Skills button in the inventory). Skills no
+  longer rise by using them (`SkillsRiseFromUse` brings that back). Characters keep every rank they have.
+- Runestones give a skill point instead of a level in a set skill (`PointsPerRunestone`). The gods' favours stay and
+  now give more experience for practising that skill. Stones you have already read stay read.
+
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits

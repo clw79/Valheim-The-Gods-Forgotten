@@ -107,6 +107,8 @@ shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives
   skill learns 5% faster (`MilestoneXpBonus`), up to 25% per skill (`MaxXpBonus`).
 - **Choose your gift:** after reading 3 stones of one god (`ChooseAfter`), their next stone lets you pick the
   skill yourself: press Shift + E on the stone to change it, then read it.
+- With `[SkillPoints]` on, every stone gives a skill point to spend as you like, so there is no gift to choose. The
+  favours stay: practising that skill gives more experience.
 - Only the lore stones give gifts. Vegvisirs (the stones that mark a boss) and the start temple's boss stones
   just turn blue.
 - Console (with `devcommands`): `tgf_runestones info` (what you have read), `tgf_runestones reset` (forget it
@@ -114,6 +116,22 @@ shows its god, such as "Stone of Hrafnir, Keeper of Axes", and the gift it gives
 - Only the player needs the feature on, not the server.
 
 Config sections `[Runestones]` and `[Runestones.Skills]`.
+
+### Skill points
+Config sections `[SkillPoints]`, `[SkillPoints.Cost]` and `[SkillPoints.Experience]`.
+- Everything you do fills one experience bar. 100 experience (`XpPerPoint`) is a skill point, and you choose which skill it
+  goes into. Skills don't rise by using them any more, unless you turn `SkillsRiseFromUse` on.
+- **The Skills window:** press N (`OpenKey`) or the Skills button in the inventory. Plan ranks with + and +5, then Confirm.
+  Points you have spent don't come back.
+- **What a rank costs:** 1 point up to rank 30, 2 up to rank 60 and 3 above that.
+- **What gives experience:** practice (hits, chopping, blocking, crafting, harvesting, a little for running and swimming),
+  kills (more for health and stars, for everyone who hit it), bosses, new items, new lands, the first time you craft or
+  build each thing, and uncovering the map. Each has its own amount.
+- Doing the same thing for long gives less and less. Half of that is gone after 10 minutes (`RestMinutes`).
+- A new runestone gives 1 skill point (`PointsPerRunestone`) instead of a level in a set skill.
+- Your character keeps the ranks it has. With `Enabled` off, skills work as in the normal game again and saved points wait.
+- Console (with `devcommands`): `tgf_skills info`, `tgf_skills xp <amount>`, `tgf_skills points <amount>`, `tgf_skills reset`.
+- Only the player needs the feature, not the server.
 
 ### Creature factions
 Creatures keep to their own kind instead of following the game's fixed factions.
