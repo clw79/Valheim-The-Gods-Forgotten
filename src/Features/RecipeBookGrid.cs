@@ -142,6 +142,7 @@ namespace TheGodsForgotten
             int top = Mathf.RoundToInt((1f - value) * _lastTop);
             if (top == _top) return;
             _top = top;
+            if (Pointed != null) Pointed(null);
             // Fill the boxes, but leave the bar where the mouse holds it.
             float held = _bar.value;
             Fill();
@@ -157,7 +158,8 @@ namespace TheGodsForgotten
             if (top == _top) return;
             _top = top;
             Fill();
-            // Another item slid under the mouse.
+            // Another item slid under the mouse, or none.
+            if (Pointed != null) Pointed(null);
             foreach (Box box in _boxes)
                 if (box.Shows != null && Pointed != null &&
                     RectTransformUtility.RectangleContainsScreenPoint((RectTransform)box.Root.transform, data.position)) Pointed(box.Shows);
