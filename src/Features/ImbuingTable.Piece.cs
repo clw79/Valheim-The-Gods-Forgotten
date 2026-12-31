@@ -123,7 +123,7 @@ namespace TheGodsForgotten
 
             Piece piece = go.GetComponent<Piece>();
             piece.m_name = TableName;
-            piece.m_description = "Pay a few magic materials to put a random magic effect on your gear.";
+            piece.m_description = "Turn trophies into Runic Essence and use it to put random enchantments on your gear.";
             piece.m_icon = icon;
             piece.m_category = Piece.PieceCategory.Crafting;
             piece.m_usage = Piece.UsageTagFlags.Crafting;

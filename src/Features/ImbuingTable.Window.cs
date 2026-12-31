@@ -11,20 +11,23 @@ namespace TheGodsForgotten
     // inventory screen, and while the table is your current station our window takes the place of the crafting panel. You
     // click gear in your bag to choose it, and it never leaves the bag. Which enchantment you
     // get stays hidden until it's done. Then you lock it in, or imbue again for another one.
+    //
+    // The window has two pages with a tab for each: Imbue (this file) and Trophies (ImbuingTable.Window.Trophies.cs).
     internal static partial class ImbuingTable
     {
-        private const float W = 1190f, H = 800f;      // the window's size in UI pixels
-        private const int MaxCosts = 5;
+        private const float W = 1190f, H = 856f;      // the window's size in UI pixels
+        private const float PageDown = 56f;           // how far the pages sit below the tabs
 
-        private class CostSlot { public GameObject Root; public Image Icon; public TMP_Text Name, Count; }
         private class Row { public TMP_Text Name, Chance, What; }
 
         private static StationWindow _window;
         private static bool _open;
-        private static Image _itemIcon, _itemRing, _resultIcon, _resultRing;
-        private static TMP_Text _itemText, _itemHint, _costHint, _resultTitle, _resultText, _buttonText, _lockText, _listHint;
+        private static Image _itemIcon, _itemRing, _resultIcon, _resultRing, _costIcon, _imbueTabRing, _trophyTabRing;
+        private static TMP_Text _itemText, _itemHint, _costHint, _resultTitle, _resultText, _buttonText, _lockText, _listHint, _costText, _imbueTab, _trophyTab;
         private static Button _button, _lockButton;
-        private static readonly List<CostSlot> CostSlots = new List<CostSlot>();
+        private static RectTransform _imbuePage, _trophyPage;
+        private static GameObject _costBox;
+        private static bool _onTrophies;              // the Trophies page is showing
         private static readonly List<Row> Rows = new List<Row>();
 
         // What's chosen, and what it takes.
@@ -48,6 +51,8 @@ namespace TheGodsForgotten
                 if (want && gone) Build(gui);
                 _open = want;
                 Choose(null);
+                PickTrophy(null);
+                if (want) ShowPage(false);
                 if (_window != null && _window.Root != null) _window.Root.gameObject.SetActive(want);
                 StationWindow.HideGamePanels(gui, want);
                 if (!want) return;
@@ -60,6 +65,14 @@ namespace TheGodsForgotten
             if (_item != null && !player.GetInventory().ContainsItem(_item)) Choose(null);
 
             if (_doneAt >= 0f && Time.time >= _doneAt) Finish(player, station);
+            if (_onTrophies)
+            {
+                TrophyKeys(gui);
+                if (Time.unscaledTime < _nextRefresh) return;
+                _nextRefresh = Time.unscaledTime + 0.25f;
+                RefreshTrophies(player);
+                return;
+            }
             // Controller: A imbues and X locks in while the window (and not the bag) has the focus.
             if (ZInput.IsExclusiveGamepadActive() && gui.ActiveGroup == 3 && Time.unscaledTime > _openedAt + 0.3f &&
                 ZInput.GetButtonDown("JoyButtonA")) StartImbue();
@@ -68,6 +81,23 @@ namespace TheGodsForgotten
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + 0.25f;
             Refresh(player);
+        }
+
+        private static void ShowPage(bool trophies)
+        {
+            if (_doneAt >= 0f) return;   // not while an imbue is running
+            _onTrophies = trophies;
+            _confirm.SetActive(false);
+            _imbuePage.gameObject.SetActive(!trophies);
+            _trophyPage.gameObject.SetActive(trophies);
+            Color on = MenuColors.Accent.Value, off = on;
+            off.a = 0.3f;
+            _imbueTabRing.color = trophies ? off : on;
+            _trophyTabRing.color = trophies ? on : off;
+            _imbueTab.color = trophies ? StationWindow.Dim : on;
+            _trophyTab.color = trophies ? on : StationWindow.Dim;
+            _sureUntil = 0f;
+            _nextRefresh = 0f;
         }
 
         // ---------------------------------------------------------------- choosing and imbuing
@@ -154,25 +184,21 @@ namespace TheGodsForgotten
             }
 
             // What it costs.
-            for (int i = 0; i < CostSlots.Count; i++)
+            bool pays = _cost.Count > 0, enough = HasMaterials(player, _cost), free = ReforgingStation.IsFree(player);
+            _costBox.SetActive(pays);
+            _costText.enabled = pays;
+            if (pays)
             {
-                CostSlot slot = CostSlots[i];
-                bool used = i < _cost.Count;
-                slot.Root.SetActive(used);
-                if (!used) continue;
-                Cost c = _cost[i];
-                int have = Materials.Count(player.GetInventory(), c.Name);
-                slot.Icon.sprite = c.Item.m_itemData.GetIcon();
-                slot.Name.text = Localization.instance.Localize(c.Name);
-                slot.Count.text = have + " / " + c.Amount;
-                slot.Count.color = have >= c.Amount || ReforgingStation.IsFree(player) ? StationWindow.Text : StationWindow.Bad;
+                int need = _cost[0].Amount, have = Materials.Count(player.GetInventory(), EssenceName);
+                _costIcon.sprite = _essence.m_itemData.GetIcon();
+                _costText.text = "<size=110%>" + EssenceName + "</size>\nCost: " + need + "\n<color=#" +
+                    ColorUtility.ToHtmlStringRGB(enough ? StationWindow.Text : StationWindow.Bad) + ">You have: " + have + "</color>";
             }
-            bool enough = HasMaterials(player, _cost);
-            _costHint.text = !has ? "" : _refusal ?? (ReforgingStation.IsFree(player) || _cost.Count == 0 ? "Free"
-                : enough ? "You have everything you need." : "You don't have enough materials.");
+            _costHint.text = !has ? "" : _refusal ?? (free || !pays ? "Free"
+                : enough ? "Paid for each imbue and reroll." : "Not enough. Make more on the Trophies page.");
             _costHint.color = _refusal != null || !enough ? StationWindow.Bad : StationWindow.Dim;
-            // With no materials to show, the line moves up into their place.
-            ((RectTransform)_costHint.transform).anchoredPosition = new Vector2(48f, _cost.Count > 0 ? -516f : -440f);
+            // With no price to show, the line moves up into its place.
+            ((RectTransform)_costHint.transform).anchoredPosition = new Vector2(48f, pays ? -510f : -440f);
 
             // What it just became. Before that it stays a surprise.
             bool done = has && _result != null;
@@ -215,10 +241,13 @@ namespace TheGodsForgotten
 
         private static void Build(InventoryGui gui)
         {
-            CostSlots.Clear();
             Rows.Clear();
             var w = _window = new StationWindow(gui, "ImbueWindow", TableName, W, H);
-            RectTransform root = w.Root;
+            w.SmallButton(345f, 112f, 245f, 44f, "Imbue", 24f, () => ShowPage(false), out _imbueTab, out _imbueTabRing);
+            w.SmallButton(600f, 112f, 245f, 44f, "Trophies", 24f, () => ShowPage(true), out _trophyTab, out _trophyTabRing);
+            _trophyPage = w.Page("TrophyPage", PageDown);
+            BuildTrophies(_trophyPage);
+            RectTransform root = _imbuePage = w.Page("ImbuePage", PageDown);
 
             // Left: the item.
             w.Section("Item", "Equipment", 30f, 112f, 340f, 226f);
@@ -228,9 +257,13 @@ namespace TheGodsForgotten
             _itemHint.text = "Click a weapon, bow, shield or piece of armour in your inventory.";
 
             // Left: what it costs.
-            w.Section("Cost", "Materials", 30f, 350f, 340f, 206f);
-            for (int i = 0; i < MaxCosts; i++) CostSlots.Add(MakeCostSlot(44f + i * 63f, 408f));
-            _costHint = w.Label("CostHint", root, 48f, 516f, 304f, 30f, 18f, StationWindow.Dim, TextAlignmentOptions.Top);
+            w.Section("Cost", "Price", 30f, 350f, 340f, 206f);
+            Image costRing;
+            _costIcon = w.ItemBox(root, 48f, 404f, 96f, 8f, null, out costRing);
+            costRing.enabled = false;
+            _costBox = _costIcon.transform.parent.gameObject;
+            _costText = w.Label("CostText", root, 160f, 408f, 200f, 92f, 19f, StationWindow.Text, TextAlignmentOptions.TopLeft);
+            _costHint = w.Label("CostHint", root, 48f, 510f, 304f, 44f, 17f, StationWindow.Dim, TextAlignmentOptions.Top);
 
             // Middle: the rune disc, and the two buttons.
             StationWindow.Picture("Art", root, 384f, 112f, 422f, 339.5f).sprite = Util.LoadSprite("Imbue_art.jpg");
@@ -250,7 +283,7 @@ namespace TheGodsForgotten
 
             // Right: how it works.
             w.Section("Info", "Imbuing", 820f, 350f, 340f, 206f);
-            w.Label("InfoText", root, 838f, 402f, 308f, 148f, 17f, StationWindow.Text, TextAlignmentOptions.TopLeft).text =
+            w.Label("InfoText", root, 838f, 402f, 308f, 148f, 16f, StationWindow.Text, TextAlignmentOptions.TopLeft).text =
                 "\u2022 Each star on an item holds one enchantment.\n\u2022 Imbue gives a random one. Imbue again to change it.\n" +
                 "\u2022 Lock it in to keep it, then start on the next.\n\u2022 Four pieces of armour with the same protection make you immune to it.";
 
@@ -276,19 +309,7 @@ namespace TheGodsForgotten
                 StationWindow.Shrink(row.What, 10f);
                 Rows.Add(row);
             }
-        }
-
-        private static CostSlot MakeCostSlot(float x, float y)
-        {
-            RectTransform root = StationWindow.NewUi("Material", _window.Root);
-            StationWindow.Put(root, x, y, 60f, 100f);
-            Image ring;
-            var slot = new CostSlot { Root = root.gameObject, Icon = _window.ItemBox(root, 1f, 20f, 58f, 6f, null, out ring) };
-            ring.enabled = false;
-            slot.Name = _window.Label("Name", root, 0f, 0f, 60f, 20f, 13f, StationWindow.Dim, TextAlignmentOptions.Center);
-            StationWindow.Shrink(slot.Name, 8f);
-            slot.Count = _window.Label("Count", root, 0f, 78f, 60f, 22f, 16f, StationWindow.Text, TextAlignmentOptions.Center);
-            return slot;
+            BuildConfirm();   // last, so it lies over both pages
         }
 
         // ---------------------------------------------------------------- hooks
@@ -313,15 +334,20 @@ namespace TheGodsForgotten
                 }
             }
 
-            // A plain click on gear in your own bag chooses it. Anything you're already carrying with the mouse is put
+            // A plain click on gear in your own bag chooses it, and a click on a trophy picks that on its own page. Anything you're already carrying with the mouse is put
             // down as usual.
             [HarmonyPatch(typeof(InventoryGui), "OnSelectedItem")]
             [HarmonyPrefix]
             private static bool ClickItem(InventoryGui __instance, InventoryGrid grid, ItemDrop.ItemData item, InventoryGrid.Modifier mod)
             {
                 if (!_open || item == null || mod != InventoryGrid.Modifier.Select || Dragging(__instance) != null) return true;
-                if (grid != __instance.m_playerGrid || KindOf(item) == Kind.None) return true;
-                if (_doneAt < 0f && item != _item) Choose(item);
+                if (grid != __instance.m_playerGrid) return true;
+                bool trophy = IsTrophy(item);
+                if (!trophy && KindOf(item) == Kind.None) return true;
+                if (_doneAt >= 0f) return false;   // an imbue is running
+                if (_onTrophies != trophy) ShowPage(trophy);
+                if (trophy) PickTrophy(item);
+                else if (item != _item) Choose(item);
                 return false;
             }
 

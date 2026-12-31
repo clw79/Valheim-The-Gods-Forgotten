@@ -230,12 +230,26 @@ enchantments and makes room for one more. No enchantment comes twice on the same
 projectiles, you are immune to it. A piece can only have one of these five, so a set is immune to one type. A shield
 helps with the 25% steps, but isn't part of the set.
 
-An imbue or reroll costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). Locking
-in is free. Materials in nearby chests count too, with crafting from chests (`[CraftFromChests]`) on. For now the
+**Runic Essence** is what you pay with, and it only comes from trophies. Open the table's Trophies page, pick a trophy, choose
+how many and press Extract. There is one kind of essence for everything:
+
+| Land | Essence for a common, uncommon and rare trophy | Imbue or reroll for gear of that land |
+|---|---|---|
+| Meadows (wood, stone, flint, leather) | 1 | 3 |
+| Black Forest (bronze) | 2, 3, 4 | 6 |
+| Swamp (iron) | 3, 5, 6 | 9 |
+| Mountains (silver) | 5, 8, 10 | 15 |
+| Plains (black metal) | 8, 12, 16 | 24 |
+| Mistlands | 12, 18, 24 | 36 |
+| Ashlands | 16, 24, 32 | 48 |
+
+Boss trophies, quest trophies and any trophy that isn't in the lists can't be used. Only trophies in your own inventory
+count. Locking in is free. Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on. For now the
 table takes the same ages as the Reforging Station (its `HighestAge`). The table's model is a simple one for now.
 
 Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `ImbueTime`, `AlwaysChange`, `EnchantmentsPerStar`,
-`FullSetIsImmune`, `WindowScale`), `[ImbuingTable.Cost]` (materials per age) and one per enchantment, for example
+`FullSetIsImmune`, `WindowScale`), `[ImbuingTable.EssenceCost]` (price per age), `[ImbuingTable.Trophies]` (which trophies count
+and what each gives), `[ImbuingTable.Essence]` (`StackSize`, `Weight`) and one per enchantment, for example
 `[ImbuingTable.Looting]`, with its `Chance`, `Power` and `Colour`. In multiplayer, everyone needs the mod to see the table
 and the glow, and for Looting, Fortune and Projectile Protection to always work.
 
