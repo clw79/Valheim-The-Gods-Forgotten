@@ -320,6 +320,17 @@ Config sections `[StoragePieces]`, `[StoragePieces.Coal]` and `[StoragePieces.Pi
 - Coal that lies within 4 m for 5 seconds is picked up (`PickUpFromGround`, `Range`, `Delay`, `ScanInterval`).
 - `CoalBinEnabled` turns it off. Bins you built then stay as plain chests. In multiplayer, everyone needs the mod.
 
+### Smelter look
+Config section `[SmelterLook]`. Changes show after you leave the world and come back.
+- The game's smelter gets a new model: the same tapering oven, with dark weathered stones, iron frames around the ore and
+  coal openings and a tray where the bars come out. Smelters you already built get it too.
+- Only the look changes. Cost, speed, contents and where you use it stay the game's own, and your saved world isn't
+  touched. With `Enabled` off, or without the mod, every smelter looks as before.
+- `NewIcon` also changes its picture in the hammer's menu. `FireLight` sets how bright its fire is and `StoneShine` how shiny
+  its stones are.
+- It looks the same when damaged, and it has no layer of snow on top.
+- In multiplayer, players without the mod see the game's smelter.
+
 ### HUD panel
 One carved steel panel in the lower left instead of the game's separate health, stamina, eitr, adrenaline, food and
 Forsaken power displays. Config section `[HudPanel]`; changes apply right away.

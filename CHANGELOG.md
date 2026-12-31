@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.61.0
+- New feature **SmelterLook** (`[SmelterLook]`): the game's smelter gets a new model with dark weathered stones, iron
+  frames around the ore and coal openings and a tray for the bars. Only the look changes: cost, speed, contents and your
+  saved world stay as they are. Smelters you already built get it too.
+
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
