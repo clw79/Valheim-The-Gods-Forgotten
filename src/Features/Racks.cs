@@ -121,17 +121,6 @@ namespace TheGodsForgotten
         private static void FitIngotRack(Transform model)
         {
             TurnAround(model);
-            // Each steel band is wrapped around the two uprights, but its collision box runs right across the shelf.
-            // Make it two boxes, one around each upright.
-            foreach (Transform part in model)
-            {
-                if (!part.name.StartsWith("Collider_SteelBand")) continue;
-                var left = part.GetComponent<BoxCollider>();
-                var right = part.gameObject.AddComponent<BoxCollider>();
-                left.size = right.size = new Vector3(0.195f, left.size.y, left.size.z);
-                left.center = new Vector3(-0.61f, 0f, 0f);
-                right.center = new Vector3(0.61f, 0f, 0f);
-            }
             // The shelves are open at the back and the bars have no collision, so you would look straight through the
             // rack. This box lets you aim at the bars. The layer is the one the game uses for plants: you can aim at it,
             // but it isn't solid.

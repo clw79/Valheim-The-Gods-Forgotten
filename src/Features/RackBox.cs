@@ -13,9 +13,17 @@ namespace TheGodsForgotten
         private static readonly AccessTools.FieldRef<Inventory, int> InventoryHeight = AccessTools.FieldRefAccess<Inventory, int>("m_height");
 
         internal abstract Racks.Rack Rack { get; }
-        protected abstract Vector3[] Places { get; }        // parts of a bin or shelf: the middle of each floor
-        protected abstract int PiecesPerPlace { get; }      // ore lumps or bars in a full one
-        protected abstract void Fill(ItemLook look, Vector3 place, int count, System.Random random);
+        // Where things lie, when this many kinds are stored. All places in one answer hold the same number of pieces.
+        protected abstract Place[] PlacesFor(int kinds);
+        protected abstract void Fill(ItemLook look, Place place, int count, System.Random random);
+
+        // A bin or shelf, or a part of one.
+        internal class Place
+        {
+            internal Vector3 Floor;      // the middle of the floor
+            internal int Pieces;         // ore lumps or bars when it is full
+            internal Vector3[] Spots;    // ore only: where each lump lies: x, layer (1 lies on top of 0), z
+        }
 
         internal Container Container;
         private ZNetView _view;
@@ -214,8 +222,9 @@ namespace TheGodsForgotten
             if (Rack.Enabled.Value && Rack.ShowContents.Value && Rack.Piece.Detailed)   // the places only fit the detailed model
                 piles = PilesIn(Container.GetInventory()).FindAll(p => p.Prefab != null && !ItemLook.Of(p.Prefab).Empty);
             Inventory inventory = Container.GetInventory();
+            Place[] places = PlacesFor(piles.Count);
             int[] pileAt, countAt;
-            Divide(piles.ConvertAll(p => p.Stacks), inventory.GetWidth() * inventory.GetHeight(), Places.Length, PiecesPerPlace, out pileAt, out countAt);
+            Divide(piles.ConvertAll(p => p.Stacks), inventory.GetWidth() * inventory.GetHeight(), places.Length, places[0].Pieces, out pileAt, out countAt);
 
             var key = new System.Text.StringBuilder();
             for (int i = 0; i < pileAt.Length; i++)
@@ -230,7 +239,7 @@ namespace TheGodsForgotten
             _look.layer = gameObject.layer;
             _look.transform.SetParent(transform, false);
             for (int i = 0; i < pileAt.Length; i++)
-                if (pileAt[i] >= 0) Fill(ItemLook.Of(piles[pileAt[i]].Prefab), Places[i], countAt[i], new System.Random(i * 31 + 7));
+                if (pileAt[i] >= 0) Fill(ItemLook.Of(piles[pileAt[i]].Prefab), places[i], countAt[i], new System.Random(i * 31 + 7));
         }
 
         protected Transform Look { get { return _look.transform; } }
@@ -238,38 +247,57 @@ namespace TheGodsForgotten
         protected static float Between(System.Random random, float low, float high) { return low + (high - low) * (float)random.NextDouble(); }
     }
 
-    // Three bins beside each other, each divided in four, so there is room to show twelve kinds. The left bin fills first,
+    // Three bins beside each other. With up to three kinds of ore, each gets a whole bin. With more, the bins are split in
+    // two (left and right) or three (back, middle and front), so there is room for up to nine. The left bin fills first,
     // from the back, because the front board hides the bottom of the bin. The front of the rack is on the -z side.
     internal class OreRackBox : RackBox
     {
-        private static readonly Vector3[] Parts = MakeParts();
-        // Where each lump lies in its part of the bin: x, layer (1 lies on top of 0), z.
-        private static readonly Vector3[] Spots =
-        {
-            new Vector3(-0.075f, 0f, 0.11f), new Vector3(0.075f, 0f, 0.11f), new Vector3(-0.075f, 0f, -0.11f), new Vector3(0.075f, 0f, -0.11f),
-            new Vector3(0f, 0f, 0f), new Vector3(0f, 1f, 0.1f), new Vector3(0f, 1f, -0.1f), new Vector3(-0.07f, 1f, 0f),
-            new Vector3(0.07f, 1f, 0f), new Vector3(0f, 2f, 0.05f), new Vector3(0.02f, 2f, -0.06f),
-        };
+        // Lumps keep their own size when it is between these. Smaller or bigger ones are scaled.
+        private const float Smallest = 0.27f, Biggest = 0.33f;
+        // From the middle of a bin to its walls.
+        private const float HalfWidth = 0.34f, HalfDepth = 0.43f;
+
+        private static readonly Place[] Whole = Split(
+            new[] { Lump(-0.17f, 0, 0.28f), Lump(0.17f, 0, 0.28f), Lump(-0.17f, 0, 0f), Lump(0.17f, 0, 0f), Lump(-0.17f, 0, -0.28f),
+                    Lump(0.17f, 0, -0.28f), Lump(0.03f, 1, 0.22f), Lump(-0.04f, 1, -0.06f), Lump(0.04f, 1, -0.27f) });
+        private static readonly Place[] Halves = Split(
+            new[] { Lump(-0.17f, 0, 0.28f), Lump(-0.17f, 0, 0f), Lump(-0.17f, 0, -0.28f), Lump(-0.17f, 1, 0.14f), Lump(-0.17f, 1, -0.14f) },
+            new[] { Lump(0.17f, 0, 0.28f), Lump(0.17f, 0, 0f), Lump(0.17f, 0, -0.28f), Lump(0.17f, 1, 0.14f), Lump(0.17f, 1, -0.14f) });
+        private static readonly Place[] Thirds = Split(
+            new[] { Lump(-0.17f, 0, 0.28f), Lump(0.17f, 0, 0.28f), Lump(0f, 1, 0.28f) },
+            new[] { Lump(-0.17f, 0, 0f), Lump(0.17f, 0, 0f), Lump(0f, 1, 0f) },
+            new[] { Lump(-0.17f, 0, -0.28f), Lump(0.17f, 0, -0.28f), Lump(0f, 1, -0.28f) });
 
         internal override Racks.Rack Rack { get { return Racks.Ore; } }
-        protected override Vector3[] Places { get { return Parts; } }
-        protected override int PiecesPerPlace { get { return Spots.Length; } }
+        protected override Place[] PlacesFor(int kinds) { return kinds <= 3 ? Whole : kinds <= 6 ? Halves : Thirds; }
 
-        private static Vector3[] MakeParts()
+        private static Vector3 Lump(float x, int layer, float z) { return new Vector3(x, layer, z); }
+
+        // Every bin, split in these parts.
+        private static Place[] Split(params Vector3[][] parts)
         {
-            var parts = new List<Vector3>();
+            var places = new List<Place>();
             foreach (float bin in new[] { -0.79f, 0f, 0.79f })
-                foreach (float z in new[] { 0.21f, -0.19f })
-                    foreach (float x in new[] { -0.165f, 0.165f }) parts.Add(new Vector3(bin + x, 0.36f, z));
-            return parts.ToArray();
+                foreach (Vector3[] spots in parts)
+                    places.Add(new Place { Floor = new Vector3(bin, 0.36f, 0.01f), Pieces = spots.Length, Spots = spots });
+            return places.ToArray();
         }
 
-        protected override void Fill(ItemLook look, Vector3 place, int count, System.Random random)
+        protected override void Fill(ItemLook look, Place place, int count, System.Random random)
         {
-            float scale = Mathf.Min(0.17f / look.Longest, 2f), height = look.Size.y * scale;
+            float scale = Mathf.Clamp(look.Longest, Smallest, Biggest) / look.Longest;
+            Vector3 size = look.Size * scale;
             for (int i = 0; i < count; i++)
-                look.Place(Look, place + new Vector3(Spots[i].x, height * (0.5f + 0.8f * Spots[i].y), Spots[i].z),
-                    Quaternion.Euler(0f, Between(random, 0f, 360f), 0f), scale);
+            {
+                float turn = Between(random, 0f, 360f), sin = Mathf.Abs(Mathf.Sin(turn * Mathf.Deg2Rad)), cos = Mathf.Abs(Mathf.Cos(turn * Mathf.Deg2Rad));
+                // How far a turned lump may be from the middle of the bin without sticking through a wall.
+                float maxX = Mathf.Max(0f, HalfWidth - (cos * size.x + sin * size.z) / 2f);
+                float maxZ = Mathf.Max(0f, HalfDepth - (sin * size.x + cos * size.z) / 2f);
+                Vector3 spot = place.Spots[i];
+                // The second layer sinks a little into the gaps of the first.
+                look.Place(Look, place.Floor + new Vector3(Mathf.Clamp(spot.x, -maxX, maxX), size.y * (0.5f + 0.7f * spot.y), Mathf.Clamp(spot.z, -maxZ, maxZ)),
+                    Quaternion.Euler(0f, turn, 0f), scale);
+            }
         }
     }
 
@@ -277,23 +305,23 @@ namespace TheGodsForgotten
     internal class IngotRackBox : RackBox
     {
         private const float Width = 0.32f, Depth = 0.6f, Room = 0.44f, BarLength = 0.26f;
-        private static readonly Vector3[] Piles = MakePiles();
+        private static readonly Place[] Piles = MakePiles();
 
         internal override Racks.Rack Rack { get { return Racks.Ingots; } }
-        protected override Vector3[] Places { get { return Piles; } }
-        protected override int PiecesPerPlace { get { return 20; } }
+        protected override Place[] PlacesFor(int kinds) { return Piles; }
 
-        private static Vector3[] MakePiles()
+        private static Place[] MakePiles()
         {
-            var piles = new List<Vector3>();
+            var piles = new List<Place>();
             foreach (float y in new[] { 1.62f, 1f, 0.38f })
-                foreach (float x in new[] { -0.335f, 0f, 0.335f }) piles.Add(new Vector3(x, y, -0.0575f));
+                foreach (float x in new[] { -0.335f, 0f, 0.335f })
+                    piles.Add(new Place { Floor = new Vector3(x, y, -0.0575f), Pieces = 20 });
             return piles.ToArray();
         }
 
         private static Vector3 Axis(int i) { return i == 0 ? Vector3.right : i == 1 ? Vector3.up : Vector3.forward; }
 
-        protected override void Fill(ItemLook look, Vector3 place, int count, System.Random random)
+        protected override void Fill(ItemLook look, Place place, int count, System.Random random)
         {
             // Lay the bar down: its longest side along x, its shortest side up.
             Vector3 size = look.Size;
@@ -313,7 +341,7 @@ namespace TheGodsForgotten
                     for (int j = 0; j < across && placed < count; j++, placed++)
                     {
                         float a = (i - (along - 1) / 2f) * longStep, c = (j - (across - 1) / 2f) * wide;
-                        Vector3 spot = place + new Vector3(alongX ? a : c, high * (layer + 0.5f), alongX ? c : a);
+                        Vector3 spot = place.Floor + new Vector3(alongX ? a : c, high * (layer + 0.5f), alongX ? c : a);
                         look.Place(Look, spot, Quaternion.Euler(0f, (alongX ? 0f : 90f) + Between(random, -2f, 2f), 0f) * flat, scale);
                     }
             }

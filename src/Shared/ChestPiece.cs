@@ -172,20 +172,25 @@ namespace TheGodsForgotten
                 {
                     Material from = materials[i];
                     if (from == null) throw new Exception("part " + r.name + " has no material");
-                    materials[i] = MakeMaterial(wood, PrefabName + "_" + from.name, from.GetTexture("_MainTex"));
-                    if (from.GetFloat("_Metallic") > 0f && materials[i].HasProperty("_MetallicTex"))
-                        materials[i].SetTexture("_MetallicTex", Metal(from.GetFloat("_Metallic"), from.GetFloat("_Glossiness")));
+                    Material to = materials[i] = MakeMaterial(wood, PrefabName + "_" + from.name, from.GetTexture("_MainTex"));
+                    SetPicture(to, "_BumpMap", from.GetTexture("_BumpMap"));   // the grain and dents
+                    Texture metal = from.GetTexture("_MetallicGlossMap");      // how metallic and how shiny each spot is
+                    if (metal != null) SetPicture(to, "_MetallicTex", metal);
+                    // The game's material has one number for how shiny everything that isn't metal is. Without this, ours
+                    // would shine like the chest.
+                    if (to.HasProperty("_Glossiness")) to.SetFloat("_Glossiness", from.GetFloat("_Glossiness"));
+                    if (to.HasProperty("_BumpScale")) to.SetFloat("_BumpScale", 1f);
                 }
                 r.sharedMaterials = materials;
             }
         }
 
-        // The game reads how metallic (red) and how shiny (alpha) something is from a picture. This is one plain one.
-        private static Texture2D Metal(float metallic, float shine)
+        private static void SetPicture(Material m, string slot, Texture picture)
         {
-            var pixels = new Color32[16];
-            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(metallic, 0f, 0f, shine);
-            return Finish(new Texture2D(4, 4, TextureFormat.RGBA32, true, true), pixels);
+            if (!m.HasProperty(slot)) return;
+            m.SetTexture(slot, picture);
+            m.SetTextureScale(slot, Vector2.one);
+            m.SetTextureOffset(slot, Vector2.zero);
         }
 
         private GameObject MakeModel(GameObject go, Material wood)
@@ -234,9 +239,7 @@ namespace TheGodsForgotten
             foreach (string slot in new[] { "_BumpMap", "_EmissionMap" })
                 if (m.HasProperty(slot)) m.SetTexture(slot, null);
             if (m.HasProperty("_MetallicTex")) m.SetTexture("_MetallicTex", Texture2D.blackTexture);
-            m.SetTexture("_MainTex", tex);
-            m.SetTextureScale("_MainTex", Vector2.one);
-            m.SetTextureOffset("_MainTex", Vector2.zero);
+            SetPicture(m, "_MainTex", tex);
             if (m.HasProperty("_Color")) m.SetColor("_Color", Color.white);
             return m;
         }
