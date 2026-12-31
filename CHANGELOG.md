@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.62.0
+- New feature **CharcoalHearth** (`[CharcoalHearth]`): the game's charcoal kiln looks like a round hearth of rough stones,
+  with an arched doorway you can see the fire through. Only the look changes: cost, speed, contents and saved kilns stay
+  as they are. The model was made with ChatGPT.
+
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits

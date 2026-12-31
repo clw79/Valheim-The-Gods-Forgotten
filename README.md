@@ -320,6 +320,16 @@ Config sections `[StoragePieces]`, `[StoragePieces.Coal]` and `[StoragePieces.Pi
 - Coal that lies within 4 m for 5 seconds is picked up (`PickUpFromGround`, `Range`, `Delay`, `ScanInterval`).
 - `CoalBinEnabled` turns it off. Bins you built then stay as plain chests. In multiplayer, everyone needs the mod.
 
+### Charcoal Hearth
+Config section `[CharcoalHearth]`.
+- The game's charcoal kiln gets a new look: a round dome of rough stones with an arched doorway you can see the fire
+  through. Kilns you built earlier get it too.
+- Only the look changes. Cost, speed, contents and what is saved stay the game's, so you can switch it off at any time
+  (`Enabled`, after leaving the world and coming back).
+- `Footing` lets the stones go on below the ground, so you can't look under it on a slope. `FireLight` sets how bright its
+  fire lights things up, `StoneShine` how shiny the stones are.
+- Everyone sees the look their own game is set to. The server doesn't need it.
+
 ### HUD panel
 One carved steel panel in the lower left instead of the game's separate health, stamina, eitr, adrenaline, food and
 Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
