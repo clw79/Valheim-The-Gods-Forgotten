@@ -35,7 +35,7 @@ namespace TheGodsForgotten
             AccessTools.MethodDelegate<Action<InventoryGui, bool>>(AccessTools.Method(typeof(InventoryGui), "UpdateCraftingPanel"));
 
         private static bool _asking;   // the game is answering a question for the book, or making its item
-        private static bool _making;
+        private static bool _making, _made;
 
         // ---------------------------------------------------------------- can you make it?
 
@@ -206,7 +206,7 @@ namespace TheGodsForgotten
             CraftingStation station;
             string why;
             // Asked again each time: the station may be gone, or a friend took the wood from the chest.
-            if (Possible(r, out station, out why) < 1) { StopCrafting(null); return true; }
+            if (!MayCraft(r) || Possible(r, out station, out why) < 1) { StopCrafting(null); return true; }
             bool made;
             try { made = MakeOne(r, station); }
             catch (Exception ex)
@@ -242,12 +242,11 @@ namespace TheGodsForgotten
         {
             Player player = Player.m_localPlayer;
             InventoryGui gui = InventoryGui.instance;
-            string name = r.m_item.m_itemData.m_shared.m_name;
             Recipe recipe = GameRecipe(gui);
             ItemDrop.ItemData upgrade = GameUpgrade(gui);
             int variant = GameVariant(gui);
             bool several = GameSeveral(gui);
-            int before = player.GetInventory().CountItems(name);
+            _made = false;
             _making = true;
             try
             {
@@ -267,8 +266,7 @@ namespace TheGodsForgotten
             }
             // The crafting window behind the book shows amounts too.
             if (InventoryGui.IsVisible()) RedrawCrafting(gui, false);
-            // The game doesn't say whether it made something, so count.
-            return player.GetInventory().CountItems(name) > before;
+            return _made;
         }
 
         [HarmonyPatch]
@@ -280,10 +278,15 @@ namespace TheGodsForgotten
             private static void AnyStation(ref bool __result) { if (_asking && !NeedStation.Value) __result = true; }
 
             // The game redraws its crafting window at the end of a craft, for the station it was made at. That isn't the
-            // one in the window, so we leave it out and do it ourselves after everything is put back.
+            // one in the window, so we leave it out and do it ourselves after everything is put back. It only gets here when it
+            // really made the item, which it tells us in no other way.
             [HarmonyPatch(typeof(InventoryGui), "UpdateCraftingPanel")]
             [HarmonyPrefix]
-            private static bool NotNow() { return !_making; }
+            private static bool NotNow()
+            {
+                if (_making) _made = true;
+                return !_making;
+            }
         }
     }
 }
