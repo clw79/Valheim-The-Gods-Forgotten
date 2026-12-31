@@ -9,7 +9,8 @@ namespace TheGodsForgotten
 {
     // Runic Imbuing Table, part 5: the window. It works like the Reforging Station's: using the table opens the game's
     // inventory screen, and while the table is your current station our window takes the place of the crafting panel. You
-    // click gear in your bag to choose it, and it never leaves the bag. Which effect you get stays hidden until it's done.
+    // click gear in your bag to choose it, and it never leaves the bag. Which enchantment you
+    // get stays hidden until it's done. Then you lock it in, or imbue again for another one.
     internal static partial class ImbuingTable
     {
         private const float W = 1190f, H = 800f;      // the window's size in UI pixels
@@ -21,8 +22,8 @@ namespace TheGodsForgotten
         private static StationWindow _window;
         private static bool _open;
         private static Image _itemIcon, _itemRing, _resultIcon, _resultRing;
-        private static TMP_Text _itemText, _itemHint, _costHint, _resultTitle, _resultText, _buttonText, _listHint;
-        private static Button _button;
+        private static TMP_Text _itemText, _itemHint, _costHint, _resultTitle, _resultText, _buttonText, _lockText, _listHint;
+        private static Button _button, _lockButton;
         private static readonly List<CostSlot> CostSlots = new List<CostSlot>();
         private static readonly List<Row> Rows = new List<Row>();
 
@@ -33,7 +34,8 @@ namespace TheGodsForgotten
         private static List<Cost> _cost = new List<Cost>();
         private static float _doneAt = -1f;           // when the running imbue finishes, -1 when none is running
         private static float _nextRefresh, _openedAt;
-        private static Imbue _result;                 // what the last imbue gave; empty until you imbue
+        private static Effect _result;                // what the last imbue gave; null until you imbue
+        private static float _sureUntil;              // Lock in was pressed once; pressing again before this does it
 
         private static void Tick(InventoryGui gui)
         {
@@ -58,9 +60,10 @@ namespace TheGodsForgotten
             if (_item != null && !player.GetInventory().ContainsItem(_item)) Choose(null);
 
             if (_doneAt >= 0f && Time.time >= _doneAt) Finish(player, station);
-            // Controller: A imbues while the window (and not the bag) has the focus.
+            // Controller: A imbues and X locks in while the window (and not the bag) has the focus.
             if (ZInput.IsExclusiveGamepadActive() && gui.ActiveGroup == 3 && Time.unscaledTime > _openedAt + 0.3f &&
                 ZInput.GetButtonDown("JoyButtonA")) StartImbue();
+            if (ZInput.IsExclusiveGamepadActive() && gui.ActiveGroup == 3 && ZInput.GetButtonDown("JoyButtonX")) LockPressed();
 
             if (Time.unscaledTime < _nextRefresh) return;
             _nextRefresh = Time.unscaledTime + 0.25f;
@@ -73,7 +76,8 @@ namespace TheGodsForgotten
         {
             _item = item;
             _doneAt = -1f;
-            _result = new Imbue();
+            _result = null;
+            _sureUntil = 0f;
             _recipe = ReforgingStation.RecipeOf(item);
             _refusal = item != null ? Refusal(item, _recipe) : null;
             _nextRefresh = 0f;
@@ -95,7 +99,8 @@ namespace TheGodsForgotten
             if (!Ready(player)) return;
             CraftingStation station = player.GetCurrentCraftingStation();
             if (station != null) station.m_craftItemEffects.Create(player.transform.position, Quaternion.identity);
-            _result = new Imbue();   // the last result makes way for the new one
+            _sureUntil = 0f;
+            _result = null;   // the last result makes way for the new one
             _doneAt = Time.time + ImbueTime.Value;
             _nextRefresh = 0f;
         }
@@ -108,6 +113,17 @@ namespace TheGodsForgotten
             if (!Ready(player)) return;   // the materials went somewhere else in the meantime
             _result = DoImbue(player, _item, _cost);
             station.m_craftItemDoneEffects.Create(player.transform.position, Quaternion.identity);
+        }
+
+        // Locking in can't be undone and the button is next to Imbue, so it asks once more.
+        private static void LockPressed()
+        {
+            if (!_open || _item == null || _doneAt >= 0f || !OpenOf(_item).Any) return;
+            _nextRefresh = 0f;
+            if (Time.unscaledTime > _sureUntil) { _sureUntil = Time.unscaledTime + 3f; return; }
+            _sureUntil = 0f;
+            LockIn(_item);
+            _result = null;
         }
 
         // ---------------------------------------------------------------- filling it in
@@ -125,13 +141,16 @@ namespace TheGodsForgotten
             _itemHint.enabled = !has;
             if (has)
             {
-                Imbue now = ImbueOf(_item);
+                Imbue[] on = ImbuesOf(_item);
                 _itemIcon.sprite = _item.GetIcon();
-                MenuColors.StyleRing(_itemRing, now.Any ? ColourOf(now.Effect) : plain);
+                MenuColors.StyleRing(_itemRing, on.Length > 0 ? ColourOf(on[on.Length - 1].Effect) : plain);
                 QualityTiers.Tier tier = QualityTiers.Enabled.Value ? QualityTiers.TierOf(_item) : null;
-                _itemText.text = "<size=125%>" + Localization.instance.Localize(_item.m_shared.m_name) + "</size>" +
-                    (tier != null ? "\n" + QualityTiers.ColouredName(tier) : "") + "\n\n<size=90%>Imbued with:</size>\n" +
-                    (now.Any ? ColouredName(now) + "\n<size=85%>" + Describe(now.Effect, kind, now.Ward) + "</size>" : "nothing yet");
+                int slots = SlotsOf(_item);
+                var text = new System.Text.StringBuilder("<size=115%>" + Localization.instance.Localize(_item.m_shared.m_name) + "</size>");
+                if (tier != null) text.Append("\n" + QualityTiers.ColouredName(tier));
+                text.Append("\n<size=85%>Locked in: " + LockedCount(_item) + " of " + slots + "</size>");
+                foreach (Imbue i in on) text.Append("\n<size=90%>" + ColouredName(i) + (i.Locked ? "" : " <size=70%>(open)</size>") + "</size>");
+                _itemText.text = text.ToString();
             }
 
             // What it costs.
@@ -156,19 +175,20 @@ namespace TheGodsForgotten
             ((RectTransform)_costHint.transform).anchoredPosition = new Vector2(48f, _cost.Count > 0 ? -516f : -440f);
 
             // What it just became. Before that it stays a surprise.
-            bool done = has && _result.Any;
+            bool done = has && _result != null;
             _resultIcon.enabled = _resultRing.enabled = done;
-            _resultTitle.text = done ? "Your new effect" : has && _refusal == null ? "Unknown until you imbue" : "";
-            _resultText.text = done ? "<size=125%>" + ColouredName(_result) + "</size>\n" + Describe(_result.Effect, kind, _result.Ward) : "";
+            _resultTitle.text = done ? "Your new enchantment" : has && _refusal == null ? "Unknown until you imbue" : "";
+            _resultText.text = done ? "<size=125%>" + Coloured(_result, _result.Name) + "</size>\n" + Describe(_result, kind) +
+                "\n\n<size=85%>Lock it in, or imbue again.</size>" : "";
             if (done)
             {
                 _resultIcon.sprite = _item.GetIcon();
-                MenuColors.StyleRing(_resultRing, ColourOf(_result.Effect));
+                MenuColors.StyleRing(_resultRing, ColourOf(_result));
             }
 
             // What it can become.
             List<KeyValuePair<Effect, float>> list = has ? Possible(_item) : new List<KeyValuePair<Effect, float>>();
-            _listHint.text = has ? "" : "Weapons and bows get other effects than shields and armour.";
+            _listHint.text = has ? "" : "Swords, axes, bows, pickaxes, shields and armour each have their own list.";
             for (int i = 0; i < Rows.Count; i++)
             {
                 bool used = i < list.Count;
@@ -178,7 +198,10 @@ namespace TheGodsForgotten
             }
 
             _button.interactable = Ready(player);
-            _buttonText.text = _doneAt >= 0f ? "Imbuing..." : "Imbue";
+            _buttonText.text = _doneAt >= 0f ? "Imbuing..." : has && OpenOf(_item).Any ? "Reroll" : "Imbue";
+            _lockButton.interactable = has && _doneAt < 0f && OpenOf(_item).Any;
+            _lockText.text = Time.unscaledTime < _sureUntil ? "Sure?" : "Lock in";
+            _lockText.color = _lockButton.interactable ? plain : StationWindow.Dim;
             _buttonText.color = _button.interactable || _doneAt >= 0f ? plain : StationWindow.Dim;
         }
 
@@ -200,7 +223,7 @@ namespace TheGodsForgotten
             // Left: the item.
             w.Section("Item", "Equipment", 30f, 112f, 340f, 226f);
             _itemIcon = w.ItemBox(root, 48f, 170f, 104f, 10f, () => { if (_doneAt < 0f) Choose(null); }, out _itemRing);
-            _itemText = w.Label("ItemText", root, 166f, 164f, 196f, 166f, 19f, StationWindow.Text, TextAlignmentOptions.TopLeft);
+            _itemText = w.Label("ItemText", root, 166f, 160f, 198f, 172f, 19f, StationWindow.Text, TextAlignmentOptions.TopLeft);
             _itemHint = w.Label("ItemHint", root, 166f, 164f, 190f, 150f, 19f, StationWindow.Dim, TextAlignmentOptions.TopLeft);
             _itemHint.text = "Click a weapon, bow, shield or piece of armour in your inventory.";
 
@@ -209,12 +232,15 @@ namespace TheGodsForgotten
             for (int i = 0; i < MaxCosts; i++) CostSlots.Add(MakeCostSlot(44f + i * 63f, 408f));
             _costHint = w.Label("CostHint", root, 48f, 516f, 304f, 30f, 18f, StationWindow.Dim, TextAlignmentOptions.Top);
 
-            // Middle: the rune disc, and the button.
+            // Middle: the rune disc, and the two buttons.
             StationWindow.Picture("Art", root, 384f, 112f, 422f, 339.5f).sprite = Util.LoadSprite("Imbue_art.jpg");
             Color ring = MenuColors.Accent.Value;
             ring.a = 0.5f;
             MenuColors.StyleRing(StationWindow.Picture("ArtRing", root, 382f, 110f, 426f, 343.5f), ring);
-            _button = w.ActionButton(390f, 470f, 410f, 78f, StartImbue, out _buttonText);
+            _button = w.ActionButton(390f, 470f, 200f, 78f, StartImbue, out _buttonText);
+            _lockButton = w.ActionButton(600f, 470f, 200f, 78f, LockPressed, out _lockText);
+            StationWindow.Shrink(_buttonText, 16f);
+            StationWindow.Shrink(_lockText, 16f);
 
             // Right: what you got.
             w.Section("Result", "Imbue result", 820f, 112f, 340f, 226f);
@@ -225,15 +251,18 @@ namespace TheGodsForgotten
             // Right: how it works.
             w.Section("Info", "Imbuing", 820f, 350f, 340f, 206f);
             w.Label("InfoText", root, 838f, 402f, 308f, 148f, 17f, StationWindow.Text, TextAlignmentOptions.TopLeft).text =
-                "\u2022 Puts one random effect on your item.\n\u2022 It never fails, and no effect is bad.\n" +
-                "\u2022 A new effect takes the place of the old one.\n\u2022 Quality, level and wear stay the same.";
+                "\u2022 Each star on an item holds one enchantment.\n\u2022 Imbue gives a random one. Imbue again to change it.\n" +
+                "\u2022 Lock it in to keep it, then start on the next.\n\u2022 Four pieces of armour with the same protection make you immune to it.";
 
             // Bottom: everything this item can get, in two columns.
-            w.Section("Effects", "Possible effects", 30f, 568f, 1130f, 208f);
+            w.Section("Effects", "Possible enchantments", 30f, 568f, 1130f, 208f);
             _listHint = w.Label("ListHint", root, 48f, 640f, 1094f, 40f, 19f, StationWindow.Dim, TextAlignmentOptions.Center);
-            int half = (Effects.Count + 1) / 2;   // room for all of them, whatever the settings say
+            int most = 0;   // the longest of the lists
+            foreach (Kind kind in new[] { Kind.Weapon, Kind.Axe, Kind.Bow, Kind.Armour, Kind.Shield, Kind.Pick })
+                most = Mathf.Max(most, Effects.FindAll(e => (e.For & kind) != 0).Count);
+            int half = (most + 1) / 2;
             float step = Mathf.Min(30f, 150f / half);
-            for (int i = 0; i < Effects.Count; i++)
+            for (int i = 0; i < most; i++)
             {
                 float x = i < half ? 52f : 612f, y = 618f + (i % half) * step;
                 var row = new Row

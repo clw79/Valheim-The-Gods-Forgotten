@@ -2,13 +2,14 @@
 
 ## 0.54.0
 - New feature: the Runic Imbuing Table (`[ImbuingTable]`). Build it with the hammer, use it, click a piece of gear in your
-  inventory and press Imbue: the item gets one random magic effect that suits it.
-  - 14 effects. Weapons and bows: Flameforged, Venomous, Frostbound, Stormbound, Spiritbound, Vampiric, Berserker,
-    Necromancer, Goliath Killer, Torchlit. Shields and armour: Guardian, Enduring, Windwalker, Warded, Torchlit.
-  - It never fails, no effect is bad, and imbuing again always gives a different effect (`AlwaysChange`).
-  - An imbue costs magic materials, set per age in `[ImbuingTable.Cost]`. Every effect has its own chance and strength.
+  inventory and press Imbue: the item gets a random enchantment.
+  - An item holds one enchantment per star, so gear without a star can't be imbued.
+  - Reroll as often as you like, then lock the enchantment in and start on the next one. Upgrading keeps them.
+  - Swords and other weapons, axes, bows and crossbows, armour, shields and pickaxes each have their own list, with 26
+    enchantments in all. The README lists them.
+  - Helmet, cape, chest and legs with the same protection make you immune to fire, frost, poison, lightning or projectiles.
+  - An imbue costs magic materials, set per age in `[ImbuingTable.Cost]`. Every enchantment has its own chance and strength.
   - Materials in nearby chests count too, with crafting from chests (`[CraftFromChests]`) on.
-  - The effect works beside the quality tier and stays on the item when you upgrade it.
   - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
   - The model is a simple stand-in for now.
 
