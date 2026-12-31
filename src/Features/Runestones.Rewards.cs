@@ -163,7 +163,7 @@ namespace TheGodsForgotten
             }
 
             // Skill points per stone, when the SkillPoints feature is on. Someone who had turned the gift off keeps it off.
-            private static int PointsGift()
+            internal static int PointsGift()
             {
                 return LevelsPerStone.Value > 0f ? SkillPoints.PointsPerRunestone.Value : 0;
             }

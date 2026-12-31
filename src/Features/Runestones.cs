@@ -257,6 +257,12 @@ namespace TheGodsForgotten
             return string.IsNullOrEmpty(stone.m_locationName);
         }
 
+        // Skill points a new stone gives with the settings as they are, for the Skills window.
+        internal static int PointsNow
+        {
+            get { return Enabled.Value && SkillRewards.Value ? Rewards.PointsGift() : 0; }
+        }
+
         // ---------------------------------------------------------------- stone patches
 
         [HarmonyPatch]

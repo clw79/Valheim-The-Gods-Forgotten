@@ -104,7 +104,8 @@ namespace TheGodsForgotten
             float xp;
             int points, earned, spent;
             CultureInfo plain = CultureInfo.InvariantCulture;
-            if (part.Length >= 5 && float.TryParse(part[1], NumberStyles.Float, plain, out xp) && IsNumber(xp) &&
+            // The 1 in front is the version of this text. A newer one is not ours to change.
+            if (part.Length >= 5 && part[0] == "1" && float.TryParse(part[1], NumberStyles.Float, plain, out xp) && IsNumber(xp) &&
                 int.TryParse(part[2], NumberStyles.Integer, plain, out points) &&
                 int.TryParse(part[3], NumberStyles.Integer, plain, out earned) &&
                 int.TryParse(part[4], NumberStyles.Integer, plain, out spent))
@@ -239,12 +240,17 @@ namespace TheGodsForgotten
             if (UseSkillCap(skills) && skills.GetTotalSkill() + total > skills.GetTotalSkillCap())
                 return "All your skills together can't go above " + (int)skills.GetTotalSkillCap() + ".";
 
+            // First get hold of every skill, then change them: if one is missing, nothing has been changed yet.
+            var raise = new List<KeyValuePair<Skills.Skill, int>>();
             foreach (KeyValuePair<Skills.SkillType, int> r in ranks)
             {
                 if (r.Value == 0) continue;
                 Skills.Skill skill = GetSkill(skills, r.Key);
-                skill.m_level = Mathf.Min(skill.m_level + r.Value, Skills.c_MaxSkillLevel);
+                if (skill == null) return "That skill can't be raised.";
+                raise.Add(new KeyValuePair<Skills.Skill, int>(skill, r.Value));
             }
+            foreach (KeyValuePair<Skills.Skill, int> r in raise)
+                r.Key.m_level = Mathf.Min(r.Key.m_level + r.Value, Skills.c_MaxSkillLevel);
             purse.Points -= (int)cost;
             purse.Spent = Mathf.Min(purse.Spent, Most) + (int)cost;
             Write(p, purse);

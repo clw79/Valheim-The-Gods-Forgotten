@@ -16,7 +16,8 @@ namespace TheGodsForgotten
     //  - Exploring: uncovering the map, on foot or by ship.
     //
     // Doing one and the same thing over and over gives less and less (see Tired), and it recovers with time. First times and
-    // map pieces can only be earned once anyway, so nothing is gained by building and breaking the same wall.
+    // map pieces can only be earned once anyway, so nothing is gained by building and breaking the same wall. The lists of
+    // first times start empty, also for a character you already had: its next Club and its next Eikthyr count as the first.
     internal static partial class SkillPoints
     {
         private const string MadeKey = "TGF.SkillPoints.Made";       // things made and built at least once, "name;name;..."
@@ -72,6 +73,8 @@ namespace TheGodsForgotten
         }
 
         // ---------------------------------------------------------------- the same thing over and over
+
+        // Only remembered while you play: restarting the game or changing character makes everything fresh again.
 
         private struct Tiredness { public float Amount, At, Limit; }
         private static readonly Dictionary<string, Tiredness> _tired = new Dictionary<string, Tiredness>();
@@ -173,9 +176,37 @@ namespace TheGodsForgotten
         }
 
         private static Character _dying;                 // the creature dying right now, when this PC runs it
-        private static string _lastHit;                  // the last creature you hit, for when another player's PC runs it
-        private static int _lastHitLevel;
-        private static float _lastHitAt = -1000f;
+
+        // When another player's PC runs the creature, we only hear its name. So we remember what you hit in the last minute.
+        private struct Hit { public string Name; public int Level; public bool Tamed; public float At; }
+        private static readonly Dictionary<ZDOID, Hit> _hits = new Dictionary<ZDOID, Hit>();
+
+        private static void RememberHit(ZDOID id, string name, int level, bool tamed)
+        {
+            if (_hits.Count > 50) ForgetOldHits();
+            _hits[id] = new Hit { Name = name, Level = level, Tamed = tamed, At = Time.time };
+        }
+
+        private static void ForgetOldHits()
+        {
+            foreach (ZDOID id in new List<ZDOID>(_hits.Keys)) if (Time.time - _hits[id].At >= 60f) _hits.Remove(id);
+        }
+
+        // The level of the creature with this name that died elsewhere. If you hit several, we can't know which one it was, so
+        // the one with the fewest stars counts. 0 = everything with this name you hit was tame.
+        private static int LevelFromHits(string name)
+        {
+            ForgetOldHits();
+            int level = int.MaxValue;
+            bool tame = false;
+            foreach (Hit hit in _hits.Values)
+            {
+                if (hit.Name != name) continue;
+                if (hit.Tamed) tame = true;
+                else level = Mathf.Min(level, hit.Level);
+            }
+            return level != int.MaxValue ? level : tame ? 0 : 1;
+        }
 
         private static void Killed(Player p, string name, bool boss)
         {
@@ -188,7 +219,11 @@ namespace TheGodsForgotten
                 level = _dying.GetLevel();
                 creature.Health = _dying.m_health;
             }
-            else if (_lastHit == name && Time.time - _lastHitAt < 60f) level = _lastHitLevel;
+            else
+            {
+                level = LevelFromHits(name);
+                if (level == 0) return;
+            }
 
             if (boss || creature.Boss)
             {
@@ -208,15 +243,16 @@ namespace TheGodsForgotten
         private static bool _uncovering;
         private static int _uncovered;
 
-        // An error here must never stop the game's own function, so every hook goes through this.
-        private static void Safely(Action what)
+        // An error here must never stop the game's own function, so every hook goes through this. False = it went wrong.
+        private static bool Safely(Action what)
         {
-            try { what(); }
+            try { what(); return true; }
             catch (Exception ex)
             {
-                if (_told) return;   // once is enough, some of these run every second
+                if (_told) return false;   // once is enough, some of these run every second
                 _told = true;
                 Plugin.Log.LogError("SkillPoints: giving experience failed.\n" + ex);
+                return false;
             }
         }
         private static bool _told;
@@ -240,8 +276,8 @@ namespace TheGodsForgotten
             private static bool InsteadOfRaising(Skills __instance, Skills.SkillType skillType, float factor, bool __runOriginal)
             {
                 if (!__runOriginal || skillType == Skills.SkillType.None || !Local(SkillsPlayer(__instance))) return true;
-                Safely(() => Practised(Player.m_localPlayer, skillType, factor));
-                return SkillsRiseFromUse.Value;
+                // If giving experience went wrong, the skill rises as in the normal game, so your practice is never lost.
+                return !Safely(() => Practised(Player.m_localPlayer, skillType, factor)) || SkillsRiseFromUse.Value;
             }
 
             // Picking berries, mushrooms, stones and branches: the game has no skill for those.
@@ -275,9 +311,7 @@ namespace TheGodsForgotten
             private static void YouHit(Character __instance, HitData hit)
             {
                 if (!Active || hit == null || Player.m_localPlayer == null || hit.m_attacker != Player.m_localPlayer.GetZDOID()) return;
-                _lastHit = __instance.m_name;
-                _lastHitLevel = __instance.GetLevel();
-                _lastHitAt = Time.time;
+                Safely(() => RememberHit(__instance.GetZDOID(), __instance.m_name, __instance.GetLevel(), __instance.IsTamed()));
             }
 
             [HarmonyPatch(typeof(Game), nameof(Game.RPC_RegisterKill))]
@@ -301,7 +335,8 @@ namespace TheGodsForgotten
             [HarmonyPostfix]
             private static void NewItem(Player __instance, ItemDrop.ItemData item, bool __state)
             {
-                if (__state) Safely(() => AddXp(__instance, NewItemXp.Value, "found " + Shown(item.m_shared.m_name)));
+                if (!__state || !KnownItems(__instance).Contains(item.m_shared.m_name)) return;   // really written down now?
+                Safely(() => AddXp(__instance, NewItemXp.Value, "found " + Shown(item.m_shared.m_name)));
             }
 
             [HarmonyPatch(typeof(Player), "AddKnownBiome")]
@@ -327,9 +362,9 @@ namespace TheGodsForgotten
 
             [HarmonyPatch(typeof(Player), nameof(Player.PlacePiece))]
             [HarmonyPostfix]
-            private static void Built(Player __instance, Piece piece)
+            private static void Built(Player __instance, Piece piece, bool __runOriginal)
             {
-                if (!Local(__instance) || piece == null) return;
+                if (!__runOriginal || !Local(__instance) || piece == null) return;   // another mod may have stopped the building
                 Safely(() => { if (FirstTime(__instance, MadeKey, piece.gameObject.name)) AddXp(__instance, FirstBuildXp.Value, "first " + Shown(piece.m_name)); });
             }
 

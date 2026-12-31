@@ -121,13 +121,16 @@ Config sections `[Runestones]` and `[Runestones.Skills]`.
 Config sections `[SkillPoints]`, `[SkillPoints.Cost]` and `[SkillPoints.Experience]`.
 - Everything you do fills one experience bar. 100 experience (`XpPerPoint`) is a skill point, and you choose which skill it
   goes into. Skills don't rise by using them any more, unless you turn `SkillsRiseFromUse` on.
-- **The Skills window:** press N (`OpenKey`) or the Skills button in the inventory. Plan ranks with + and +5, then Confirm.
-  Points you have spent don't come back.
+- **The Skills window:** press N (`OpenKey`) or the Skills button in the inventory. Pick a skill, plan ranks
+  with +1 and +5, then Confirm. Points you have spent don't come back.
 - **What a rank costs:** 1 point up to rank 30, 2 up to rank 60 and 3 above that.
 - **What gives experience:** practice (hits, chopping, blocking, crafting, harvesting, a little for running and swimming),
   kills (more for health and stars, for everyone who hit it), bosses, new items, new lands, the first time you craft or
   build each thing, and uncovering the map. Each has its own amount.
-- Doing the same thing for long gives less and less. Half of that is gone after 10 minutes (`RestMinutes`).
+- Doing the same thing for long gives less and less. Half of that is gone after 10 minutes (`RestMinutes`),
+  and all of it when you restart the game.
+- First times count from when you start using this feature, also for a character you already had.
+- In multiplayer, if you hit several creatures of one kind with different stars, the fewest stars may count.
 - A new runestone gives 1 skill point (`PointsPerRunestone`) instead of a level in a set skill.
 - Your character keeps the ranks it has. With `Enabled` off, skills work as in the normal game again and saved points wait.
 - Console (with `devcommands`): `tgf_skills info`, `tgf_skills xp <amount>`, `tgf_skills points <amount>`, `tgf_skills reset`.
