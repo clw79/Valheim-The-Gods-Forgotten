@@ -20,6 +20,7 @@ namespace TheGodsForgotten
         private const float Edge = 30f;               // gap to the right side of the screen
 
         internal readonly RectTransform Root;
+        internal RectTransform Into;                  // where sections, lines and buttons go: the window, or one of its pages
         private readonly TMP_FontAsset _titleFont, _font;
         private readonly float _w, _h;
 
@@ -31,7 +32,7 @@ namespace TheGodsForgotten
             _font = gui.m_recipeDecription.font;
 
             // Beside the inventory's own panels, not inside them: their colour pass would turn orange names blue.
-            Root = NewUi("TheGodsForgotten_" + name, gui.transform);
+            Root = Into = NewUi("TheGodsForgotten_" + name, gui.transform);
             Root.anchorMin = Root.anchorMax = Root.pivot = new Vector2(0.5f, 0.5f);
             Root.sizeDelta = new Vector2(w, h);
             if (gui.m_inventoryRoot.parent == gui.transform) Root.SetSiblingIndex(gui.m_inventoryRoot.GetSiblingIndex() + 1);
@@ -72,17 +73,28 @@ namespace TheGodsForgotten
             }
         }
 
+        // A page: a see-through sheet over the whole window, moved down to leave room for tabs. What you add next lands on
+        // it. Switch pages by switching their objects on and off.
+        internal RectTransform Page(string name, float down)
+        {
+            Into = NewUi(name, Root);
+            Into.anchorMin = Into.anchorMax = Into.pivot = new Vector2(0.5f, 0.5f);
+            Into.sizeDelta = new Vector2(_w, _h);
+            Into.anchoredPosition = new Vector2(0f, -down);
+            return Into;
+        }
+
         // A stone section with its title and a thin line under it.
         internal void Section(string name, string title, float x, float y, float w, float h)
         {
-            MenuColors.AddSectionOutline(Root, "TheGodsForgotten_Section" + name, new Rect(x - _w / 2f, _h / 2f - y - h, w, h));
-            Title(name + "Title", Root, x, y + 8f, w, 32f, 24f).text = title;
+            MenuColors.AddSectionOutline(Into, "TheGodsForgotten_Section" + name, new Rect(x - _w / 2f, _h / 2f - y - h, w, h));
+            Title(name + "Title", Into, x, y + 8f, w, 32f, 24f).text = title;
             Line(x + 18f, y + 43f, w - 36f);
         }
 
         internal void Line(float x, float y, float w)
         {
-            Image line = Picture("Line", Root, x, y, w, 1f);
+            Image line = Picture("Line", Into, x, y, w, 1f);
             Color c = MenuColors.Accent.Value;
             c.a = 0.25f;
             line.color = c;
@@ -121,14 +133,7 @@ namespace TheGodsForgotten
         {
             Image box = Picture("Slot", parent, x, y, size, size);
             MenuColors.StyleSlotBox(box);
-            box.raycastTarget = click != null;
-            if (click != null)
-            {
-                var button = box.gameObject.AddComponent<Button>();
-                button.transition = Selectable.Transition.None;
-                NoKeys(button);
-                button.onClick.AddListener(() => click());
-            }
+            if (click != null) Clickable(box, click);
             Image icon = Picture("Icon", box.transform, margin, margin, size - margin * 2f, size - margin * 2f);
             icon.preserveAspect = true;
             ring = Picture("Ring", box.transform, 0f, 0f, size, size);
@@ -137,7 +142,7 @@ namespace TheGodsForgotten
 
         internal Button ActionButton(float x, float y, float w, float h, Action click, out TMP_Text label)
         {
-            Image plate = Picture("Button", Root, x, y, w, h);
+            Image plate = Picture("Button", Into, x, y, w, h);
             plate.raycastTarget = true;
             Button button = plate.gameObject.AddComponent<Button>();
             button.targetGraphic = plate;
@@ -145,6 +150,30 @@ namespace TheGodsForgotten
             MenuColors.StyleActionButton(button);
             button.onClick.AddListener(() => click());
             label = Title("Label", plate.transform, 0f, 0f, w, h - 2f, 36f);
+            return button;
+        }
+
+        // A smaller, plain button: a stone plate with a coloured edge. For tabs and for + and -.
+        internal Button SmallButton(float x, float y, float w, float h, string text, float size, Action click, out TMP_Text label, out Image ring)
+        {
+            Image plate = Picture("SmallButton", Into, x, y, w, h);
+            MenuColors.StyleSlotBox(plate);
+            Button button = Clickable(plate, click);
+            ring = Picture("Ring", plate.transform, 0f, 0f, w, h);
+            MenuColors.StyleRing(ring, MenuColors.Accent.Value);
+            label = Title("Label", plate.transform, 0f, 0f, w, h - 2f, size);
+            label.text = text;
+            return button;
+        }
+
+        // Makes a picture react to a click, and to nothing else.
+        internal static Button Clickable(Image picture, Action click)
+        {
+            picture.raycastTarget = true;
+            var button = picture.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            NoKeys(button);
+            button.onClick.AddListener(() => click());
             return button;
         }
 

@@ -21,8 +21,11 @@
   - Swords and other weapons, axes, bows and crossbows, armour, shields and pickaxes each have their own list, with 26
     enchantments in all. The README lists them.
   - Helmet, cape, chest and legs with the same protection make you immune to fire, frost, poison, lightning or projectiles.
-  - An imbue costs magic materials, set per age in `[ImbuingTable.Cost]`. Every enchantment has its own chance and strength.
-  - Materials in nearby chests count too, with crafting from chests (`[CraftFromChests]`) on.
+  - You pay with Runic Essence, a new item that only comes from trophies. The table's Trophies page turns trophies from your
+    inventory into essence, and asks before it uses them. Trophies from harder lands give more, and newer gear costs more
+    (`[ImbuingTable.Trophies]`, `[ImbuingTable.EssenceCost]`). Boss and quest trophies can't be used.
+  - Every enchantment has its own chance and strength.
+  - Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on.
   - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
 
 ## 0.37.0

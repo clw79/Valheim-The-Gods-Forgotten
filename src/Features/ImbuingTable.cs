@@ -9,8 +9,8 @@ namespace TheGodsForgotten
     // Feature: the Runic Imbuing Table, a station you build that puts magic enchantments on your gear.
     //
     // An item has room for one enchantment per star: none without a star, one with one star, two with two, and so on.
-    // You use the table, click the item in your inventory and press Imbue. That costs a few magic materials (which ones
-    // depends on the item's age) and gives a random enchantment that suits the item. Don't like it? Imbue again for a
+    // You use the table, click the item in your inventory and press Imbue. That costs Runic Essence, which you make from
+    // trophies at the same table (how much depends on the item's age), and gives a random enchantment that suits the item. Don't like it? Imbue again for a
     // different one. Like it? Lock it in. It then stays for good, and you can start on the next one if there's a star left.
     //
     // It works beside the quality tiers: a tier is how well the item is made, an enchantment is the magic on it. An item
@@ -24,8 +24,8 @@ namespace TheGodsForgotten
     // (StationUpgrades.cs).
     //
     // This file: the settings, the list of effects and the roll. ImbuingTable.Effects.cs makes the effects work,
-    // ImbuingTable.Glow.cs is the torch light, ImbuingTable.Piece.cs is the thing you build, and
-    // ImbuingTable.Window.cs is the window.
+    // ImbuingTable.Glow.cs is the torch light, ImbuingTable.Piece.cs is the thing you build,
+    // ImbuingTable.Essence.cs is what you pay with, and ImbuingTable.Window.cs and .Window.Trophies.cs are the window.
     [Feature(940)]
     internal static partial class ImbuingTable
     {
@@ -73,8 +73,6 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> PickStamina;
         internal static ConfigEntry<string> GlowColour;
         internal static ConfigEntry<float> GlowBrightness;
-        private static readonly Dictionary<ReforgingStation.Age, ConfigEntry<string>> AgeCosts =
-            new Dictionary<ReforgingStation.Age, ConfigEntry<string>>();
 
         internal static readonly List<Effect> Effects = new List<Effect>();
         private static readonly Dictionary<string, Effect> ById = new Dictionary<string, Effect>();
@@ -86,8 +84,8 @@ namespace TheGodsForgotten
         internal static void Init(ConfigFile config)
         {
             Enabled = config.Bind(Section, "Enabled", true,
-                "The Runic Imbuing Table: build it with the hammer, then pay some magic materials to put random enchantments on " +
-                "your gear. When off, the table leaves the build menu and the enchantments do nothing, but tables already built stay " +
+                "The Runic Imbuing Table: build it with the hammer, turn trophies into Runic Essence and pay with that to " +
+                "put random enchantments on your gear. When off, the table leaves the build menu and the enchantments do nothing, but tables already built stay " +
                 "standing and items keep theirs for when you turn it on again. Restart the game after changing this.");
             BuildCost = config.Bind(Section, "BuildCost", "Stone:20,FineWood:10,SurtlingCore:2",
                 "What the table costs to build, as Item:amount pairs (prefab names). Restart the game after changing this.");
@@ -108,14 +106,7 @@ namespace TheGodsForgotten
                 new ConfigDescription("Size of the window. 1 = as big as fits beside your inventory.",
                     new AcceptableValueRange<float>(0.5f, 1f)));
 
-            // What one imbue costs, by the age of the item. The ages are those of the Reforging Station.
-            BindCost(config, ReforgingStation.Age.Stone, "GreydwarfEye:5");
-            BindCost(config, ReforgingStation.Age.Bronze, "SurtlingCore:3");
-            BindCost(config, ReforgingStation.Age.Iron, "Bloodbag:5");
-            BindCost(config, ReforgingStation.Age.Silver, "FreezeGland:5");
-            BindCost(config, ReforgingStation.Age.BlackMetal, "Needle:5");
-            BindCost(config, ReforgingStation.Age.Mistlands, "Softtissue:5");
-            BindCost(config, ReforgingStation.Age.Ashlands, "CharredBone:5");
+            InitEssence(config);
 
             const string ofDamage = "% of the weapon's own damage added as ";
             // Weapons, axes and bows.
@@ -171,6 +162,7 @@ namespace TheGodsForgotten
             // The table's prefab is always registered, also when the feature is off: the game deletes built pieces it
             // doesn't know from a world. Upgrading keeps the effect either way.
             Plugin.Harmony.PatchAll(typeof(PiecePatches));
+            Plugin.Harmony.PatchAll(typeof(EssencePatches));
             Plugin.Harmony.PatchAll(typeof(CarryPatches));
             if (!Enabled.Value) return;
             Plugin.Harmony.PatchAll(typeof(WindowPatches));
@@ -181,13 +173,6 @@ namespace TheGodsForgotten
             Plugin.Harmony.PatchAll(typeof(FortuneDrops));
             Plugin.Harmony.PatchAll(typeof(HitPatches));
             Plugin.Harmony.PatchAll(typeof(GlowPatches));
-        }
-
-        private static void BindCost(ConfigFile config, ReforgingStation.Age age, string cost)
-        {
-            AgeCosts[age] = config.Bind(Section + ".Cost", age.ToString(), cost,
-                "What one imbue costs for " + ReforgingStation.AgeLabel(age).ToLowerInvariant() +
-                " gear, as Item:amount pairs (prefab names, up to 5). Empty = free.");
         }
 
         private static Effect Add(ConfigFile config, string id, string name, Kind gear, bool needsDamage, float power, string colour,
@@ -464,11 +449,13 @@ namespace TheGodsForgotten
             list.Add(new Cost { Item = drop, Amount = amount });
         }
 
+        // Runic Essence, more of it for newer gear. An empty list means free.
         private static List<Cost> CostOf(Recipe recipe)
         {
-            if (recipe == null) return new List<Cost>();
-            ReforgingStation.Age age = ReforgingStation.AgeOf(recipe);
-            return ParseCost(AgeCosts[age].Value, "Cost." + age);
+            var list = new List<Cost>();
+            int amount = recipe != null && _essence != null ? EssenceCosts[ReforgingStation.AgeOf(recipe)].Value : 0;
+            if (amount > 0) list.Add(new Cost { Item = _essence, Amount = amount });
+            return list;
         }
 
         private static bool HasMaterials(Player player, List<Cost> cost)
@@ -485,6 +472,7 @@ namespace TheGodsForgotten
         private static string Refusal(ItemDrop.ItemData item, Recipe recipe)
         {
             if (recipe == null) return "This can't be crafted, so it can't be imbued.";
+            if (_essence == null) return "Runic Essence is missing, see the log.";
             ReforgingStation.Age age = ReforgingStation.AgeOf(recipe);
             string closed = StationUpgrades.Refusal(age);
             if (closed != null) return closed;
