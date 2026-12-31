@@ -186,36 +186,58 @@ everyone needs the mod to see the station.
 
 ### Runic Imbuing Table
 Put magic on your gear. Build the table with the hammer (Crafting tab, 20 stone, 10 fine wood and 2 surtling cores, near a
-workbench), use it, click a weapon, bow, shield or armour piece in your inventory and press Imbue. The item gets one
-random effect that suits it. It never fails, no effect is bad, and imbuing again always gives a different effect.
-Quality tier, upgrade level and wear stay the same, and upgrading the item keeps its effect.
+workbench).
 
-| Weapons and bows | |
+- **One enchantment per star.** An item without a star can't be imbued. One star holds one enchantment, two stars two, and
+  so on.
+- **Reroll until you like it.** Use the table, click an item in your inventory and press Imbue. It gets a random enchantment
+  from the list for that kind of item. Press Reroll for another one.
+- **Lock it in** (press twice) to keep it for good. Then you can start on the next one if the item has another star.
+
+An enchantment works right away, locked in or not. Quality tier and wear stay the same, and upgrading an item keeps its
+enchantments and makes room for one more. No enchantment comes twice on the same item.
+
+| Item | Enchantments |
 |---|---|
-| Flameforged, Frostbound, Stormbound | +10% of the weapon's damage as fire, frost or lightning |
-| Venomous | +30% as poison (poison doesn't add up in the game, so it needs more) |
-| Spiritbound | +15% as spirit |
-| Vampiric | heals you for 3% of the damage you deal |
-| Berserker | +20% damage while you are below 30% health |
-| Necromancer | +25% damage to the dead: skeletons, draugr, ghosts, wraiths and charred |
+| Swords and other weapons | Sharpness, Fire Aspect, Knockback, Looting, Smite, Poison, Lightning, Frost, Goliath Killer, Torchlight, Unbreaking |
+| Axes | The same, and Efficiency and Fortune |
+| Bows and crossbows | Power, Punch, Flame, Looting, Smite, Poison, Lightning, Frost, Goliath Killer, Torchlight, Unbreaking, and Faster Reload on crossbows |
+| Helmet, cape, chest, legs | Protection, Fire, Projectile, Poison, Frost and Lightning Protection, Less Stamina Use, More HP, Torchlight, Unbreaking |
+| Shields | The same as armour, and Blocking |
+| Pickaxes | Efficiency, Fortune, Less Stamina Use, Torchlight, Unbreaking |
+
+| Enchantment | What it does |
+|---|---|
+| Sharpness, Power | +10% damage (Power counts the arrow too) |
+| Fire Aspect, Flame, Frost, Lightning | +10% of the weapon's damage as fire, frost or lightning |
+| Poison | +30% as poison (poison doesn't add up in the game, so it needs more) |
+| Knockback, Punch | pushes 60% or 100% harder |
+| Looting | +25% loot from creatures you kill |
+| Smite | +25% damage to skeletons, draugr, ghosts, wraiths and charred |
 | Goliath Killer | +20% damage to creatures at least 1.5 times your size |
-| Torchlit | glows like a torch while you hold it |
+| Faster Reload | crossbows reload 25% faster |
+| Efficiency | +25% damage to trees (axe) or to stone and ore (pickaxe) |
+| Fortune | +25% wood (axe) or stone and ore (pickaxe) |
+| Blocking | +10% block power |
+| Protection | 4% less damage from everything, for each piece |
+| Fire, Projectile, Poison, Frost, Lightning Protection | 25% less of that damage for each piece, at most 75% |
+| Less Stamina Use | 3% less for each piece you wear. On a pickaxe, 15% less for each swing |
+| More HP | +10 health for each piece |
+| Unbreaking | +50% durability |
+| Torchlight | glows like a torch while you hold or wear it |
 
-| Shields and armour | |
-|---|---|
-| Guardian | +10% block power on a shield, +5% armour on armour |
-| Enduring | 3% less stamina used, for each piece |
-| Windwalker | +2% movement speed, for each piece |
-| Warded | resists one damage type. Pieces with the same type add up: 25%, 50%, 75%, then immune with four. Blunt, slash and pierce stop at 50%, frost at 75% |
-| Torchlit | glows like a torch while you wear it |
+**Armour sets:** when helmet, cape, chest and legs all have the same protection against fire, frost, poison, lightning or
+projectiles, you are immune to it. A piece can only have one of these five, so a set is immune to one type. A shield
+helps with the 25% steps, but isn't part of the set.
 
-An imbue costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). Materials in
-nearby chests count too, with crafting from chests (`[CraftFromChests]`) on. The table opens later ages the same way as
-the Reforging Station, with the same [upgrades](#station-upgrades).
+An imbue or reroll costs a few magic materials, depending on the item's age (greydwarf eyes for wood and stone gear). Locking
+in is free. Materials in nearby chests count too, with crafting from chests (`[CraftFromChests]`) on. The table
+opens later ages the same way as the Reforging Station, with the same [upgrades](#station-upgrades).
 
-Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `DetailedModel`, `ImbueTime`, `AlwaysChange`, `WindowScale`),
-`[ImbuingTable.Cost]` (materials per age) and one per effect, for example `[ImbuingTable.Vampiric]`, with its `Chance`,
-`Power` and `Colour`. In multiplayer, everyone needs the mod to see the table and the glow.
+Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `DetailedModel`, `ImbueTime`, `AlwaysChange`, `EnchantmentsPerStar`,
+`FullSetIsImmune`, `WindowScale`), `[ImbuingTable.Cost]` (materials per age) and one per enchantment, for example
+`[ImbuingTable.Looting]`, with its `Chance`, `Power` and `Colour`. In multiplayer, everyone needs the mod to see the table
+and the glow, and for Looting, Fortune and Projectile Protection to always work.
 
 ### Station upgrades
 The Reforging Station and the Runic Imbuing Table start with wood, stone, flint and leather gear. Six pieces you build
