@@ -10,8 +10,8 @@ using UnityEngine.UI;
 
 namespace TheGodsForgotten
 {
-    // Feature: a small tag under each bow and crossbow on the hotbar (slots 1-8 on the main screen) with the
-    // arrow or bolt it will shoot next and how many of them you carry.
+    // Feature: under each bow and crossbow on the hotbar (slots 1-8 on the main screen), the arrow or bolt it will
+    // shoot next, lying flat against the slot, and how many of them you carry. We call the two together the tag.
     //
     // Which ammo: we ask the game itself. Attack.FindAmmo is the function the game uses when you shoot: the ammo
     // you have equipped if it fits the weapon, otherwise the first fitting one in your inventory. So the tag can't
@@ -19,11 +19,14 @@ namespace TheGodsForgotten
     //
     // When: the game refreshes the hotbar every frame in HotkeyBar.UpdateIcons, and we run right after it. The tag
     // is a child of its slot, so it moves, hides and disappears together with it.
+    //
+    // AmmoTag.Icon.cs turns and sizes the icon.
     [Feature(890)]
-    internal static class AmmoTag
+    internal static partial class AmmoTag
     {
         private const string Section = "AmmoTag";
-        private const float Height = 50f;   // the width comes from the slot
+        // A hotbar slot is 64 wide. These are in the same units.
+        private const float Height = 26f, ArrowLength = 54f, ArrowThickness = 12f, ArrowMiddle = -4f, NumberTop = 9f, NumberHeight = 17f;
 
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> ShowWhenEmpty;
@@ -43,12 +46,12 @@ namespace TheGodsForgotten
         internal static void Init(ConfigFile config)
         {
             Enabled = config.Bind(Section, "Enabled", true,
-                "Show a small tag under each bow and crossbow on the hotbar with the arrow or bolt it will shoot and how many you carry. " +
+                "Under each bow and crossbow on the hotbar, show the arrow or bolt it will shoot and how many you carry. " +
                 "Every setting here applies right away.");
             ShowWhenEmpty = config.Bind(Section, "ShowWhenEmpty", true,
                 "Keep the tag, with a 0, when you carry nothing the weapon can shoot. Off hides it then.");
             Scale = config.Bind(Section, "Scale", 1f, new ConfigDescription(
-                "Size of the tag. 1 is as wide as a hotbar slot. Above about 1.1, the tags of two bows side by side overlap.", new AcceptableValueRange<float>(0.5f, 2f)));
+                "Size of the arrow and the number. At 1 the arrow is nearly as wide as a hotbar slot. Above about 1.25, those of two bows side by side overlap.", new AcceptableValueRange<float>(0.5f, 2f)));
             Gap = config.Bind(Section, "Gap", 3f, new ConfigDescription(
                 "Space between the hotbar slot and the tag. Higher moves the tag down.", new AcceptableValueRange<float>(-40f, 100f)));
             NumberColor = config.Bind(Section, "NumberColor", new Color(0.95f, 0.97f, 1f, 1f), "Colour of the number.");
@@ -114,7 +117,11 @@ namespace TheGodsForgotten
             string kind = weapon.m_shared.m_ammoType;
             if (ammo != null) LastIcon[kind] = icon = ammo.GetIcon();
             else LastIcon.TryGetValue(kind, out icon);
-            if (h.Icon.sprite != icon) h.Icon.sprite = icon;
+            if (h.Icon.sprite != icon)
+            {
+                h.Icon.sprite = icon;
+                if (icon != null) LayFlat(h.Icon.rectTransform, icon, ArrowLength, ArrowThickness, ArrowMiddle);
+            }
             if (h.Icon.enabled != (icon != null)) h.Icon.enabled = icon != null;
             Color tint = ammo != null ? Color.white : new Color(1f, 1f, 1f, 0.35f);
             if (h.Icon.color != tint) h.Icon.color = tint;
@@ -130,36 +137,43 @@ namespace TheGodsForgotten
 
         private static Holder Make(GameObject slot)
         {
-            Image plate = MakeImage("TheGodsForgotten_AmmoTag", slot.transform, PlateSprite());
-            if (plate.sprite == null) plate.color = new Color(0.12f, 0.16f, 0.18f, 0.9f);   // picture missing: a plain dark box
-            RectTransform rt = plate.rectTransform;
-            // Hangs from the slot's lower edge and stretches with it, 1 in from each side: exactly as wide as the
-            // coloured tier edge that SlotMarks draws around the slot.
+            var rt = (RectTransform)new GameObject("TheGodsForgotten_AmmoTag", typeof(RectTransform)).transform;
+            rt.gameObject.layer = slot.layer;
+            rt.SetParent(slot.transform, false);
+            // Hangs from the slot's lower edge and is as wide as the slot.
             rt.anchorMin = new Vector2(0f, 0f);
             rt.anchorMax = new Vector2(1f, 0f);
             rt.pivot = new Vector2(0.5f, 1f);
-            rt.sizeDelta = new Vector2(-2f, Height);
+            rt.sizeDelta = new Vector2(0f, Height);
 
-            // Icon on top, number under it.
+            // The arrow, with a thin dark shadow so it shows against bright sky too.
             Image icon = MakeImage("Icon", rt, null);
-            icon.preserveAspect = true;
-            Place(icon.rectTransform, 4f, 28f);
+            var shadow = icon.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.6f);
+            shadow.effectDistance = new Vector2(1f, -1f);
 
             var go = new GameObject("Number", typeof(RectTransform));
             go.layer = slot.layer;
             go.transform.SetParent(rt, false);
             var number = go.AddComponent<TextMeshProUGUI>();
-            Transform amount = slot.transform.Find("amount");   // the game's own stack number, for its lettering
-            TMP_Text game = amount != null ? amount.GetComponent<TMP_Text>() : null;
-            if (game != null && game.font != null) number.font = game.font;
-            number.fontStyle = FontStyles.Bold;
+            Transform key = slot.transform.Find("binding");   // the slot's own number (1-8), for its lettering and dark outline
+            TMP_Text game = key != null ? key.GetComponent<TMP_Text>() : null;
+            if (game != null && game.font != null)
+            {
+                number.font = game.font;
+                number.fontSharedMaterial = game.fontSharedMaterial;
+            }
             number.alignment = TextAlignmentOptions.Center;
             number.textWrappingMode = TextWrappingModes.NoWrap;
-            number.enableAutoSizing = true;   // four digits still fit
-            number.fontSizeMin = 8f;
-            number.fontSizeMax = 15f;
+            number.overflowMode = TextOverflowModes.Overflow;
+            number.fontSize = 15f;
             number.raycastTarget = false;
-            Place(number.rectTransform, 30f, 16f);
+            RectTransform nr = number.rectTransform;
+            nr.anchorMin = new Vector2(0f, 1f);
+            nr.anchorMax = new Vector2(1f, 1f);
+            nr.pivot = new Vector2(0.5f, 1f);
+            nr.anchoredPosition = new Vector2(0f, -NumberTop);
+            nr.sizeDelta = new Vector2(0f, NumberHeight);
 
             Holder h = slot.AddComponent<Holder>();
             h.Tag = rt;
@@ -177,32 +191,6 @@ namespace TheGodsForgotten
             img.sprite = sprite;
             img.raycastTarget = false;   // never in the way of clicking
             return img;
-        }
-
-        // Puts a piece of the tag this far below the tag's upper edge, as wide as the space inside the steel rim.
-        private static void Place(RectTransform rt, float top, float height)
-        {
-            rt.anchorMin = new Vector2(0f, 1f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.pivot = new Vector2(0.5f, 1f);
-            rt.anchoredPosition = new Vector2(0f, -top);
-            rt.sizeDelta = new Vector2(-10f, height);
-        }
-
-        private static Sprite _plate;
-
-        // src/Assets/Ammo_tag.png, with smaller copies (mipmaps) because it is drawn at about a quarter of its size.
-        private static Sprite PlateSprite()
-        {
-            if (_plate != null) return _plate;
-            byte[] data = Util.ReadAsset("Ammo_tag.png");
-            if (data == null) return null;
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true);
-            if (!ImageConversion.LoadImage(tex, data)) return null;
-            tex.name = "TheGodsForgotten_AmmoTag";   // MenuColors leaves textures with this start alone
-            tex.wrapMode = TextureWrapMode.Clamp;
-            tex.filterMode = FilterMode.Trilinear;
-            return _plate = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
         }
 
         // ---------------------------------------------------------------- hook

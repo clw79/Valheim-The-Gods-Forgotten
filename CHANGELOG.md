@@ -1,8 +1,8 @@
 # Changelog
 
 ## 0.51.0
-- New: a small tag under each bow and crossbow on the hotbar (`[AmmoTag]`) shows the arrow or bolt it will shoot and how many
-  you carry. It turns into a red 0 when you run out.
+- New: under each bow and crossbow on the hotbar (`[AmmoTag]`) you see the arrow or bolt it will shoot and how many you
+  carry. The number turns into a red 0 when you run out.
 
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the

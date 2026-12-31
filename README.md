@@ -260,10 +260,10 @@ Config section `[OreSupport]`.
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
 ### Arrows and bolts on the hotbar
-A small steel tag under each bow and crossbow on the hotbar shows which arrow or bolt it will shoot, with
-how many you carry under it.
+Under each bow and crossbow on the hotbar you see the arrow or bolt it will shoot, lying flat against the slot, and
+how many you carry.
 - It is the ammo you have equipped if it fits the weapon, otherwise the first one in your inventory, the same as the game shoots.
-- All stacks of that ammo are counted together. When you have none left the tag shows a red 0 (`ShowWhenEmpty`).
+- All stacks of that ammo are counted together. When you have none left you see a red 0 (`ShowWhenEmpty`).
 - Size, distance from the slot and the colours can be changed (`Scale`, `Gap`, `NumberColor`, `EmptyColor`).
 
 Config section `[AmmoTag]`.
