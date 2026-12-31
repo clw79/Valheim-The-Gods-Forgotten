@@ -23,7 +23,7 @@ namespace TheGodsForgotten
     internal static class AmmoTag
     {
         private const string Section = "AmmoTag";
-        private const float Width = 64f, Height = 28f;   // as wide as a hotbar slot
+        private const float Width = 48f, Height = 50f;   // a hotbar slot is 64 wide
 
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<bool> ShowWhenEmpty;
@@ -48,7 +48,7 @@ namespace TheGodsForgotten
             ShowWhenEmpty = config.Bind(Section, "ShowWhenEmpty", true,
                 "Keep the tag, with a 0, when you carry nothing the weapon can shoot. Off hides it then.");
             Scale = config.Bind(Section, "Scale", 1f, new ConfigDescription(
-                "Size of the tag. 1 is as wide as a hotbar slot.", new AcceptableValueRange<float>(0.5f, 2f)));
+                "Size of the tag. 1 is three quarters as wide as a hotbar slot.", new AcceptableValueRange<float>(0.5f, 2f)));
             Gap = config.Bind(Section, "Gap", 3f, new ConfigDescription(
                 "Space between the hotbar slot and the tag. Higher moves the tag down.", new AcceptableValueRange<float>(-40f, 100f)));
             NumberColor = config.Bind(Section, "NumberColor", new Color(0.95f, 0.97f, 1f, 1f), "Colour of the number.");
@@ -137,10 +137,10 @@ namespace TheGodsForgotten
             rt.pivot = new Vector2(0.5f, 1f);
             rt.sizeDelta = new Vector2(Width, Height);
 
-            // Icon on the left, number on the right.
+            // Icon on top, number under it.
             Image icon = MakeImage("Icon", rt, null);
             icon.preserveAspect = true;
-            Place(icon.rectTransform, 5f, 21f);
+            Place(icon.rectTransform, 5f, 25f);
 
             var go = new GameObject("Number", typeof(RectTransform));
             go.layer = slot.layer;
@@ -156,7 +156,7 @@ namespace TheGodsForgotten
             number.fontSizeMin = 8f;
             number.fontSizeMax = 15f;
             number.raycastTarget = false;
-            Place(number.rectTransform, 27f, 32f);
+            Place(number.rectTransform, 29f, 16f);
 
             Holder h = slot.AddComponent<Holder>();
             h.Tag = rt;
@@ -176,14 +176,14 @@ namespace TheGodsForgotten
             return img;
         }
 
-        // Puts a piece of the tag at this distance from the tag's left edge, inside the steel rim.
-        private static void Place(RectTransform rt, float left, float width)
+        // Puts a piece of the tag this far below the tag's upper edge, as wide as the space inside the steel rim.
+        private static void Place(RectTransform rt, float top, float height)
         {
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 0.5f);
-            rt.anchoredPosition = new Vector2(left, 0f);
-            rt.sizeDelta = new Vector2(width, -8f);
+            rt.anchorMin = new Vector2(0f, 1f);
+            rt.anchorMax = new Vector2(1f, 1f);
+            rt.pivot = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -top);
+            rt.sizeDelta = new Vector2(-10f, height);
         }
 
         private static Sprite _plate;
