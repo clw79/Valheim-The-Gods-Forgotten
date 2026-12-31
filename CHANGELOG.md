@@ -24,6 +24,7 @@
   - You pay with Runic Essence, a new item that only comes from trophies. The table's Trophies page turns trophies from your
     inventory into essence, and asks before it uses them. Trophies from harder lands give more, and newer gear costs more
     (`[ImbuingTable.Trophies]`, `[ImbuingTable.EssenceCost]`). Boss and quest trophies can't be used.
+  - Trophies from the mod Monstrum give essence too, if you have it (`[ImbuingTable.MonstrumTrophies]`).
   - Every enchantment has its own chance and strength.
   - Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on.
   - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
