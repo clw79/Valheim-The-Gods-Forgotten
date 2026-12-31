@@ -137,6 +137,7 @@ namespace TheGodsForgotten
             Image icon = Picture("Icon", box.transform, margin, margin, size - margin * 2f, size - margin * 2f);
             icon.preserveAspect = true;
             ring = Picture("Ring", box.transform, 0f, 0f, size, size);
+            MenuColors.StyleRing(ring, Color.clear);   // without a style it would be a solid white square over the icon
             return icon;
         }
 

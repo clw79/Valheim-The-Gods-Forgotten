@@ -209,6 +209,7 @@ namespace TheGodsForgotten
             w.Line(666f, 420f, 470f);
             w.Label("ToTitle", page, 666f, 436f, 470f, 26f, 18f, StationWindow.Dim, TextAlignmentOptions.Left).text = "You get";
             _toIcon = w.ItemBox(page, 666f, 472f, 104f, 10f, null, out ring);
+            MenuColors.StyleRing(ring, MenuColors.Accent.Value);
             _toText = w.Label("To", page, 790f, 482f, 350f, 90f, 20f, StationWindow.Text, TextAlignmentOptions.TopLeft);
             _extractHint = w.Label("ExtractHint", page, 666f, 604f, 470f, 40f, 19f, StationWindow.Dim, TextAlignmentOptions.Center);
             _extractButton = w.ActionButton(781f, 664f, 240f, 86f, AskExtract, out _extractText);
@@ -225,6 +226,8 @@ namespace TheGodsForgotten
             Image dark = StationWindow.Picture("Dark", page, 8f, 8f, W - 16f, H - 16f);
             dark.color = new Color(0f, 0f, 0f, 0.7f);
             dark.raycastTarget = true;
+            // The board itself is a little see-through, so the page behind it would shine through the text.
+            StationWindow.Picture("Backing", page, 251f, 226f, 688f, 388f).color = new Color(0.03f, 0.04f, 0.05f, 1f);
             Image board = StationWindow.Picture("Board", page, 245f, 220f, 700f, 400f);
             MenuColors.StylePanel(board, true);
             w.Title("ConfirmTitle", page, 245f, 244f, 700f, 40f, 30f).text = "Use these trophies?";
@@ -232,6 +235,7 @@ namespace TheGodsForgotten
             _confirmFrom = w.ItemBox(page, 281f, 330f, 96f, 9f, null, out ring);
             ring.enabled = false;
             _confirmTo = w.ItemBox(page, 813f, 330f, 96f, 9f, null, out ring);
+            MenuColors.StyleRing(ring, MenuColors.Accent.Value);
             _confirmText = w.Label("ConfirmText", page, 389f, 306f, 412f, 190f, 20f, StationWindow.Text, TextAlignmentOptions.Center);
             TMP_Text label;
             w.ActionButton(295f, 508f, 260f, 80f, CancelExtract, out label);
