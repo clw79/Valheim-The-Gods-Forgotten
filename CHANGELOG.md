@@ -6,6 +6,75 @@
 - Both have their own models: three open bins for ore, and three shelves for bars. They show what they hold: a half
   full rack looks half full. Look at a rack to see the amounts.
 
+## 0.37.0
+- New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
+  ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
+  nobody has hit yet when the ground under them is dug away.
+
+## 0.36.0
+- New feature **CrossbowMemory** (`[CrossbowMemory]`): a loaded crossbow stays loaded until you fire it, even after
+  switching weapons, swimming, putting it away or logging out. Each crossbow remembers this for itself.
+
+## 0.35.0
+- New feature **InstantLoot** (`[InstantLoot]`): creatures drop their loot the moment they die, at the spot where they
+  died, instead of a few seconds later when the body vanishes. Amounts and chances stay the same.
+
+## 0.34.0
+- Quality tiers: a crafting station's Upgrade tab now shows each item's tier (`ShowWhenUpgrading`). The list has it
+  in colour under the item's name, and the selected item has it in front of its name. The stats there now include
+  the tier too, so they match what you get.
+
+## 0.33.0
+- New feature: the HUD panel (`[HudPanel]`), a carved steel panel in the lower left with new art. It replaces the game's
+  health, stamina, eitr, adrenaline, food and Forsaken power displays (`HideGameBars`).
+  - The big diamond shows the boss whose power you have, with a sweep and timer while it recharges.
+  - Health and stamina always show. The eitr and adrenaline bars only show while your food or gear gives you some.
+  - Six small diamonds: the three foods you have eaten with their time left, and up to three kinds of mead you carry.
+    `SmallDiamondSize` sets their size, and `TwoRows` off puts them in one long row.
+  - Position, size, text and each part can be changed in the config while playing. If anything goes wrong with the panel,
+    the game's own bars come back.
+- More of the HUD in the same steel art. Each piece has its own config section with an `Enabled` switch, and off gives
+  the game's own version back.
+  - **HudMinimap**: a carved frame around the small map.
+  - **HudClock**: the day and time on a plate under the small map (`TwelveHour`, `ShowDay`).
+  - **HudStatus**: Rested, Wet, Cold and other effects as rows with a name and time under the clock.
+  - **HudCompass**: a compass strip at the top of the screen. It hides while a boss bar or a raid's name shows there.
+  - **HudPickups**: picked up items on plates in the lower right corner. More of the same item adds to its plate.
+
+## 0.32.0
+- New feature: the Coal Bin (`[StoragePieces]`, `[StoragePieces.Coal]`, `[StoragePieces.Pickup]`), from Realms Reforged.
+  Build it from the Furniture tab for 25 wood and 4 bronze nails. It catches the coal of up to 4 kilns within 8 m and feeds
+  up to 4 smelters or blast furnaces, which also hold 10 more coal and work 10% faster. It only takes coal, picks up coal
+  from the ground, and shows how full it is. Unlike in Realms Reforged, dragging another item onto coal in the bin can't
+  destroy that item, and bins you built stay when the feature is off or the bin is made smaller in the config.
+
+## 0.31.0
+- New feature: more hearth sizes (`[HearthSizes]`). Build hearths of 4x4, 4x2 and 2x2 with the hammer, for 20, 10 and 5
+  stone, or list your own sizes and costs in `Sizes`. Flames, smoke and light fit the size (`FitFlames`). Placed hearths
+  stay when a size is taken off the list. Idea and default sizes from Hearth Sizes by Pechyvo (MIT licence).
+
+## 0.30.0
+- New feature: craft several at once (`[CraftSeveral]`). Choose the amount beside the Craft button with -, + and Max, and
+  see how many you can make. Shift+click changes it by 10, Ctrl+click goes to the most or back to 1. The items are made
+  one at a time, so Cancel keeps what is already made. It replaces the game's own "Craft x 5" (`ReplaceCraftX5`).
+- Fixed: crafting several weapons or armour pieces at once gave only the last one a quality tier. Each now gets its own.
+
+## 0.29.0
+- New feature: faster swimming (`[Swimming]`). Swim speed grows with the Swim skill, up to twice as fast at skill 100.
+  Hold the run key to swim faster for more stamina. Treading water gives stamina back, and the skill levels 1.5x faster.
+- New: diving (`[Diving]`). Hold Left Ctrl to go down and Space to go up. Being under water uses stamina, and at 0 you
+  start to drown.
+- New: the view under water is tinted and foggy (`[UnderwaterView]`).
+
+## 0.20.0
+- New feature: the Reforging Station (`[ReforgingStation]`). Build it with the hammer, use it, click a piece of gear in
+  your inventory and press Reforge: the item gets a new random quality tier, better or worse.
+  - A reforge costs 25% of what the item takes to make, each ingredient rounded up (`CostPercent`).
+  - The item keeps its upgrade level and how worn it is.
+  - For now it takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later version.
+    `HighestAge` opens later gear already.
+  - It has its own detailed model with glowing runes and a lit lantern. `DetailedModel` switches to a simpler one.
+
 ## 0.19.0
 - New feature: trees grow back (`[RegrowTrees]`). Leave the stump in the ground and after about 3 in-game days
   (`StumpDays`) it turns into a sapling, which is the same tree again about 2 days later (`SaplingDays`). Remove the

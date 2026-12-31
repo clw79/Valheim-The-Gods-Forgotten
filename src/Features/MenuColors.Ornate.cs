@@ -231,20 +231,55 @@ namespace TheGodsForgotten
         // The Craft button: the blue knotwork button. Hover brightens it a little.
         private static void StyleCraftButton(InventoryGui gui)
         {
-            if (!OrnateButtons.Value || gui.m_craftButton == null) return;
-            Image img = gui.m_craftButton.targetGraphic as Image;
+            if (gui.m_craftButton != null) StyleKnotButton(gui.m_craftButton);
+        }
+
+        // The blue knotwork look for one button, also for the mod's own windows (the Reforge button).
+        private static void StyleKnotButton(Button button)
+        {
+            if (!OrnateButtons.Value) return;
+            Image img = button.targetGraphic as Image;
             if (img == null || img.sprite == Ornate("CraftButton")) return;
             MakePlate(img, "CraftButton", 78f);
-            ColorBlock cb = gui.m_craftButton.colors;
+            ColorBlock cb = button.colors;
             cb.colorMultiplier = 1.25f;
             cb.normalColor = new Color(0.8f, 0.8f, 0.8f, 1f);
             cb.highlightedColor = Color.white;
             cb.pressedColor = new Color(0.65f, 0.65f, 0.65f, 1f);
             cb.selectedColor = cb.normalColor;
             cb.disabledColor = new Color(0.45f, 0.45f, 0.45f, 0.8f);
-            gui.m_craftButton.colors = cb;
-            gui.m_craftButton.transition = Selectable.Transition.ColorTint;
-            foreach (TMP_Text t in gui.m_craftButton.GetComponentsInChildren<TMP_Text>(true)) t.color = LabelColor;
+            button.colors = cb;
+            button.transition = Selectable.Transition.ColorTint;
+            foreach (TMP_Text t in button.GetComponentsInChildren<TMP_Text>(true)) t.color = LabelColor;
+        }
+
+        // ---------- pieces for the mod's own windows ----------
+        // The big action button: the Craft button's look, or a plain accent-edged one in the Modern look.
+        internal static void StyleActionButton(Button button)
+        {
+            if (IsOrnate && OrnateButtons.Value) { StyleKnotButton(button); return; }
+            Image img = (Image)button.targetGraphic;
+            StylePanel(img, true);
+            // Neither look gives this panel a colour of its own to tint, so make it a solid dark blue.
+            img.color = Color.Lerp(Color.black, Accent.Value, 0.35f);
+        }
+
+        // The box behind an item icon, like an inventory slot.
+        internal static void StyleSlotBox(Image img)
+        {
+            Sprite stone = IsOrnate ? Ornate("Slot") : null;
+            if (stone != null) { MakeStoneBox(img, stone); return; }
+            img.sprite = RoundedSprite(6f, 0f);
+            img.type = Image.Type.Sliced;
+            img.color = new Color(1f, 1f, 1f, 0.12f);
+        }
+
+        // A thin ring in any colour (a tier's edge around an icon or a box).
+        internal static void StyleRing(Image img, Color colour)
+        {
+            img.sprite = RoundedSprite(6f, 2f);
+            img.type = Image.Type.Sliced;
+            img.color = colour;
         }
 
         // The selected recipe's highlight (a child picture named "selected" in each recipe row) becomes
