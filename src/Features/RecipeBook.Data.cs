@@ -14,7 +14,7 @@ namespace TheGodsForgotten
     //  - Smelter, CookingStation and Fermenter each carry a list of "this goes in, that comes out"
     internal static partial class RecipeBook
     {
-        internal enum Group { All, Weapons, Armour, Food, Materials, Building }
+        internal enum Group { All, Weapons, Armour, Tools, Food, Materials, Building }
 
         // One thing you can look up: an item or a building piece.
         internal class Entry
@@ -26,6 +26,10 @@ namespace TheGodsForgotten
             public string Text;        // the game's description
             public Sprite Icon;
             public Group Group;
+            public Part Part;          // the section it is in, and its place there: see RecipeBook.Sections.cs
+            public float Rank;
+            public string Beside = "";
+            public int MenuPlace;      // for a piece: how far down the build menu it is
             public ItemDrop Item;      // one of these two is set
             public Piece Piece;
             public string Tool;        // for a piece: what you build it with
@@ -53,6 +57,7 @@ namespace TheGodsForgotten
             public ItemDrop From, To, Fuel;
             public int Makes = 1, FuelAmount;
             public string Note;
+            public bool Brewed;
         }
 
         internal const int MaxColumns = 5;
@@ -92,14 +97,21 @@ namespace TheGodsForgotten
             ByShown.Clear();
             Changes.Clear();
             PiecesSeen.Clear();
+            Dropped.Clear();
             _upgraderStation = null;
 
             var hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (string name in HideItems.Value.Split(',')) hidden.Add(name.Trim());
+            _menuPlace = 0;
 
             // The item a recipe makes comes first: a few creature weapons share a name with the player's version.
             foreach (Recipe r in db.m_recipes) if (r != null && r.m_enabled) AddItem(r.m_item, hidden);
-            foreach (GameObject go in db.m_items) if (go != null) AddItem(go.GetComponent<ItemDrop>(), hidden);
+            hidden.UnionWith(OldLeftovers);
+            foreach (GameObject go in db.m_items)
+            {
+                ItemDrop item = go != null ? go.GetComponent<ItemDrop>() : null;
+                if (item != null && !NotForPlayers.Contains(Raw(item) ?? "")) AddItem(item, hidden);
+            }
 
             if (IncludeBuilding.Value)
                 foreach (GameObject go in db.m_items)
@@ -111,25 +123,28 @@ namespace TheGodsForgotten
                         if (p != null) AddPiece(p.GetComponent<Piece>(), Shown(tool.m_itemData.m_shared.m_name), hidden);
                 }
 
-            foreach (GameObject go in prefabs) if (go != null) AddChanges(go);
+            foreach (GameObject go in prefabs) if (go != null) { AddChanges(go); AddDrops(go); }
 
             Entries.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            Sort(db);
         }
 
         private static void AddItem(ItemDrop item, HashSet<string> hidden)
         {
             if (item == null || item.m_itemData == null || item.m_itemData.m_shared == null) return;
             ItemDrop.ItemData.SharedData s = item.m_itemData.m_shared;
+            if (s.m_itemType == ItemDrop.ItemData.ItemType.Customization) return;   // hair and beards are "items" too
             // Things without a picture are attacks of creatures and the like, never items you can hold.
             if (s.m_icons == null || s.m_icons.Length == 0 || s.m_icons[0] == null) return;
             if (string.IsNullOrEmpty(s.m_name) || ItemByRaw.ContainsKey(s.m_name) || hidden.Contains(item.name)) return;
             Entry e = NewEntry(s.m_name, s.m_description, item.name, s.m_icons[0]);
             if (e == null) return;
             e.Item = item;
-            e.Group = GroupOf(s);
             ItemByRaw[s.m_name] = e;
             ByShown[e.Search] = e;
         }
+
+        private static int _menuPlace;
 
         private static void AddPiece(Piece piece, string tool, HashSet<string> hidden)
         {
@@ -138,11 +153,13 @@ namespace TheGodsForgotten
             if (piece.m_resources == null || piece.m_resources.Length == 0) return;
             if (string.IsNullOrEmpty(piece.m_name) || hidden.Contains(piece.name)) return;
             if (!PiecesSeen.Add(piece)) return;   // in two tools' menus
+            // The serving tray "builds" every meal and mead on the table. Those are in the book as food already.
+            if (ItemByRaw.ContainsKey(piece.m_name) || piece.GetComponent<ItemDrop>() != null) return;
             Entry e = NewEntry(piece.m_name, piece.m_description, piece.name, piece.m_icon);
             if (e == null) return;
             e.Piece = piece;
             e.Tool = tool;
-            e.Group = Group.Building;
+            e.MenuPlace = _menuPlace++;
             if (!PieceByRaw.ContainsKey(piece.m_name)) PieceByRaw[piece.m_name] = e;
             if (!ByShown.ContainsKey(e.Search)) ByShown[e.Search] = e;
         }
@@ -157,33 +174,15 @@ namespace TheGodsForgotten
             return e;
         }
 
-        private static Group GroupOf(ItemDrop.ItemData.SharedData s)
+        // What creatures leave behind.
+        private static void AddDrops(GameObject go)
         {
-            switch (s.m_itemType)
+            CharacterDrop drops = go.GetComponent<CharacterDrop>();
+            if (drops == null || drops.m_drops == null) return;
+            foreach (CharacterDrop.Drop d in drops.m_drops)
             {
-                case ItemDrop.ItemData.ItemType.OneHandedWeapon:
-                case ItemDrop.ItemData.ItemType.TwoHandedWeapon:
-                case ItemDrop.ItemData.ItemType.TwoHandedWeaponLeft:
-                case ItemDrop.ItemData.ItemType.Bow:
-                case ItemDrop.ItemData.ItemType.Shield:
-                case ItemDrop.ItemData.ItemType.Torch:
-                case ItemDrop.ItemData.ItemType.Tool:
-                case ItemDrop.ItemData.ItemType.Attach_Atgeir:
-                case ItemDrop.ItemData.ItemType.Ammo:
-                case ItemDrop.ItemData.ItemType.AmmoNonEquipable:
-                    return Group.Weapons;
-                case ItemDrop.ItemData.ItemType.Helmet:
-                case ItemDrop.ItemData.ItemType.Chest:
-                case ItemDrop.ItemData.ItemType.Legs:
-                case ItemDrop.ItemData.ItemType.Hands:
-                case ItemDrop.ItemData.ItemType.Shoulder:
-                case ItemDrop.ItemData.ItemType.Utility:
-                case ItemDrop.ItemData.ItemType.Trinket:
-                    return Group.Armour;
-                case ItemDrop.ItemData.ItemType.Consumable:
-                    return Group.Food;
-                default:
-                    return Group.Materials;
+                ItemDrop item = d != null && d.m_prefab != null ? d.m_prefab.GetComponent<ItemDrop>() : null;
+                if (item != null) Dropped.Add(Raw(item));
             }
         }
 
@@ -222,7 +221,7 @@ namespace TheGodsForgotten
                 foreach (Fermenter.ItemConversion c in fermenter.m_conversion)
                     AddChange(new Change
                     {
-                        Station = StationName(go, fermenter.m_name), From = c.m_from, To = c.m_to, Makes = c.m_producedItems,
+                        Station = StationName(go, fermenter.m_name), From = c.m_from, To = c.m_to, Makes = c.m_producedItems, Brewed = true,
                         Note = "Takes " + Duration(fermenter.m_fermentationDuration) + "."
                     });
         }
@@ -282,7 +281,8 @@ namespace TheGodsForgotten
                 foreach (string w in words) if (e.Search.IndexOf(w, StringComparison.Ordinal) < 0) { fits = false; break; }
                 if (fits) found.Add(e);
             }
-            // Names that start with what you typed go first; the rest stays in alphabetical order.
+            // Nothing typed: section by section. Otherwise names that start with what you typed go first, then the rest, both
+            // in alphabetical order.
             if (words.Length > 0)
             {
                 var first = new List<Entry>();
@@ -291,6 +291,7 @@ namespace TheGodsForgotten
                 first.AddRange(rest);
                 return first;
             }
+            found.Sort(BySection);
             return found;
         }
 
@@ -410,9 +411,7 @@ namespace TheGodsForgotten
                     if (p.Piece != null && p.Piece.m_craftingStation != null && p.Piece.m_craftingStation.m_name == e.Raw)
                         Add(found, seen, p);
             }
-            // Items before building pieces, each in alphabetical order.
-            found.Sort((a, b) => (a.Piece != null) != (b.Piece != null) ? (a.Piece != null ? 1 : -1)
-                : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+            found.Sort(BySection);
             return found;
         }
 

@@ -17,6 +17,7 @@ namespace TheGodsForgotten
     // pointing at an item (bag, chest, crafting list) and it opens on that item's page.
     //
     //  - RecipeBook.Data.cs   reads the game's own lists: items, recipes, build pieces, smelters, cooking, fermenting.
+    //  - RecipeBook.Sections.cs decides what goes together: swords, armour sets, ores and metals...
     //  - RecipeBookWindow.cs  draws the window. RecipeBookGrid.cs is the scrolling field of icons in it.
     //
     // While the book is open the game must not react to what you type. The game already has a window you type in, the one
@@ -35,6 +36,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> CountChests;
         internal static ConfigEntry<float> ChestRange;
         internal static ConfigEntry<float> WindowScale;
+        internal static ConfigEntry<float> IconSize;
         internal static ConfigEntry<string> HideItems;
 
         internal static void Init(ConfigFile config)
@@ -56,6 +58,9 @@ namespace TheGodsForgotten
                 new ConfigDescription("How near a chest must be to count, in metres.", new AcceptableValueRange<float>(1f, 60f)));
             WindowScale = config.Bind(Section, "WindowScale", 1f,
                 new ConfigDescription("Size of the window. It always shrinks to fit the screen.", new AcceptableValueRange<float>(0.5f, 1.5f)));
+            IconSize = config.Bind(Section, "IconSize", 78f,
+                new ConfigDescription("Size of the item pictures in the lists. Bigger pictures means fewer on screen at once.",
+                    new AcceptableValueRange<float>(50f, 130f)));
             HideItems = config.Bind(Section, "HideItems", "SwordCheat, CapeTest",
                 "Items and pieces to leave out, by their spawn names with commas between them. These two are the game's test items.");
             ChestHelper.EnsurePatched();

@@ -17,7 +17,8 @@ namespace TheGodsForgotten
     {
         private const float W = 1290f, H = 850f;       // in the pixels of a 1920x1080 screen
         private const float Left = 40f, Right = 636f, PageW = 614f, Body = 252f, BodyH = 546f;
-        private const float RowH = 44f;
+        private const float RowH = 60f;
+        private const float ListSize = 546f;            // the field of pictures is this wide and this high
 
         private static readonly Color TextColor = new Color(0.93f, 0.91f, 0.86f);
         private static readonly Color Dim = new Color(0.66f, 0.7f, 0.75f);
@@ -33,6 +34,7 @@ namespace TheGodsForgotten
         internal static bool BlocksInput { get { return IsOpen || Time.frameCount - _closedFrame <= 1; } }
 
         private bool _open, _ornate;
+        private float _iconSize;
         private int _focusFrame = -1;
         private float _nextCount;
         private Canvas _canvas;
@@ -62,7 +64,7 @@ namespace TheGodsForgotten
 
         internal static void Show(Entry page)
         {
-            if (_me != null && _me._ornate != MenuColors.IsOrnate) Remove();   // the look was changed in the settings
+            if (_me != null && (_me._ornate != MenuColors.IsOrnate || _me._iconSize != RecipeBook.IconSize.Value)) Remove();   // the look was changed in the settings
             if (_me == null)
             {
                 var go = new GameObject("TheGodsForgotten_RecipeBook", typeof(RectTransform));
@@ -162,7 +164,7 @@ namespace TheGodsForgotten
                 if (g.Key == Group.Building) g.Value.gameObject.SetActive(building);
             List<Entry> found = RecipeBook.Find(_search.text, _group);
             _found = found.Count;
-            _grid.Show(found);
+            _grid.Show(found, _search.text.Trim().Length == 0);   // while you type, the best match comes first instead
             Caption(null);
             foreach (KeyValuePair<Group, Button> g in _groups) Mark(g.Value, g.Key == _group);
         }
@@ -220,7 +222,7 @@ namespace TheGodsForgotten
             _usedTab.gameObject.SetActive(used.Count > 0);
             if (used.Count == 0) _usedOpen = false;
             _usedCaption.text = "";
-            _usedGrid.Show(used);
+            _usedGrid.Show(used, true);
             _makeView.SetActive(!_usedOpen);
             _usedView.SetActive(_usedOpen);
             Mark(_makeTab, !_usedOpen);
@@ -260,18 +262,18 @@ namespace TheGodsForgotten
             string where = way.Station != null ? RecipeBook.Shown(way.Station) : "By hand";
             if (way.Levels != null && way.Levels[0] > 1) where += ", level " + way.Levels[0];
             RectTransform head = NewUi("Station", _content);
-            Put(head, 6f, y, PageW - 34f, 38f);
+            Put(head, 6f, y, PageW - 34f, 52f);
             float x = 10f;
             if (station != null)
             {
-                Picture(head, 6f, 2f, 34f, station.Icon);
-                x = 48f;
+                Picture(head, 6f, 2f, 48f, station.Icon);
+                x = 64f;
                 Clickable(head, station);
             }
-            Label(head, x, 0f, PageW - 190f, 38f, 23f, _titleFont, HudKit.Accent, TextAlignmentOptions.MidlineLeft).text = where;
+            Label(head, x, 0f, PageW - 206f, 52f, 23f, _titleFont, HudKit.Accent, TextAlignmentOptions.MidlineLeft).text = where;
             if (way.Makes > 1)
-                Label(head, PageW - 190f, 0f, 146f, 38f, 18f, _font, TextColor, TextAlignmentOptions.MidlineRight).text = "Makes " + way.Makes;
-            y += 40f;
+                Label(head, PageW - 190f, 0f, 146f, 52f, 18f, _font, TextColor, TextAlignmentOptions.MidlineRight).text = "Makes " + way.Makes;
+            y += 54f;
             Rule(y);
             y += 4f;
 
@@ -290,8 +292,8 @@ namespace TheGodsForgotten
                 RectTransform row = NewUi("Material", _content);
                 Put(row, 6f, y, PageW - 34f, RowH - 2f);
                 Clickable(row, line.What);
-                Picture(row, 6f, 2f, 38f, line.What.Icon);
-                TextMeshProUGUI name = Label(row, 52f, 0f, have - 66f, RowH - 2f, 18f, _font, TextColor, TextAlignmentOptions.MidlineLeft);
+                Picture(row, 4f, 2f, 54f, line.What.Icon);
+                TextMeshProUGUI name = Label(row, 66f, 0f, have - 80f, RowH - 2f, 18f, _font, TextColor, TextAlignmentOptions.MidlineLeft);
                 name.enableAutoSizing = true;
                 name.fontSizeMin = 11f;
                 name.fontSizeMax = 18f;
@@ -354,6 +356,7 @@ namespace TheGodsForgotten
                     if (f.name.IndexOf("Bold", StringComparison.OrdinalIgnoreCase) >= 0) break;
                 }
             _ornate = MenuColors.IsOrnate;
+            _iconSize = RecipeBook.IconSize.Value;
             Color accent = HudKit.Accent;
 
             // A canvas of its own, so it doesn't matter whether the inventory is open behind it.
@@ -383,18 +386,18 @@ namespace TheGodsForgotten
             _search = MakeSearch(Left, 118f, 520f, 36f);
             SmallButton(_window, "X", Left + 526f, 118f, 38f, 36f, 18f, () => { _search.text = ""; _search.ActivateInputField(); });
             float x = Left;
-            foreach (Group g in new[] { Group.All, Group.Weapons, Group.Armour, Group.Food, Group.Materials, Group.Building })
+            foreach (Group g in new[] { Group.All, Group.Weapons, Group.Armour, Group.Tools, Group.Food, Group.Materials, Group.Building })
             {
                 Group mine = g;
-                float w = g == Group.All ? 54f : 100f;
-                _groups.Add(new KeyValuePair<Group, Button>(g, SmallButton(_window, g.ToString(), x, 162f, w, 32f, 16f, () =>
+                float w = g == Group.All ? 44f : 84f;
+                _groups.Add(new KeyValuePair<Group, Button>(g, SmallButton(_window, g.ToString(), x, 162f, w, 32f, 15f, () =>
                 {
                     _group = mine;
                     Search();
                 })));
                 x += w + 2f;
             }
-            _grid = MakeGrid(_window, Left, 206f, 10, 10);
+            _grid = MakeGrid(_window, Left, 204f, ListSize);
             _grid.Clicked = e => Turn(e, true);
             _grid.Pointed = Caption;
             _caption = Label(_window, Left, 758f, 560f, 40f, 20f, _font, Dim, TextAlignmentOptions.Center);
@@ -411,7 +414,7 @@ namespace TheGodsForgotten
             Image box = slot.gameObject.AddComponent<Image>();
             MenuColors.StyleSlotBox(box);
             box.raycastTarget = false;
-            _icon = Picture(slot, 7f, 7f, 66f, null);
+            _icon = Picture(slot, 3f, 3f, 74f, null);
             _name = Label(page, Right + 96f, 114f, 390f, 40f, 30f, _titleFont, accent, TextAlignmentOptions.MidlineLeft);
             _name.enableAutoSizing = true;
             _name.fontSizeMin = 16f;
@@ -448,7 +451,7 @@ namespace TheGodsForgotten
             RectTransform used = NewUi("Used", page);
             Put(used, Right, Body, PageW, BodyH);
             _usedView = used.gameObject;
-            _usedGrid = MakeGrid(used, 22f, 6f, 10, 9);
+            _usedGrid = MakeGrid(used, 22f, 6f, BodyH - 54f);
             _usedGrid.Clicked = e => Turn(e, true);
             _usedGrid.Pointed = e => _usedCaption.text = e != null ? e.Name : "";
             _usedCaption = Label(used, 0f, BodyH - 44f, PageW, 40f, 20f, _font, accent, TextAlignmentOptions.Center);
@@ -502,12 +505,12 @@ namespace TheGodsForgotten
             return field;
         }
 
-        private static RecipeBookGrid MakeGrid(Transform parent, float x, float y, int columns, int rows)
+        private RecipeBookGrid MakeGrid(Transform parent, float x, float y, float height)
         {
             RectTransform rt = NewUi("Grid", parent);
-            Put(rt, x, y, RecipeBookGrid.WidthOf(columns), rows * RecipeBookGrid.Cell);
+            Put(rt, x, y, ListSize + 14f, height);
             var grid = rt.gameObject.AddComponent<RecipeBookGrid>();
-            grid.Build(columns, rows);
+            grid.Build(ListSize, height, t => Label(t, 0f, 0f, 10f, 10f, 21f, _titleFont, HudKit.Accent, TextAlignmentOptions.MidlineLeft));
             return grid;
         }
 
