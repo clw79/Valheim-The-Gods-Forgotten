@@ -47,6 +47,7 @@ namespace TheGodsForgotten
             public int Makes = 1;
             public bool AnyOne;               // any one of the materials is enough
             public string Note;
+            public Recipe Recipe;             // set when you craft it, so the book can too
             public List<Line> Lines = new List<Line>();
         }
 
@@ -343,7 +344,7 @@ namespace TheGodsForgotten
             CraftingStation better = station == null && columns > 1 ? r.GetRequiredStation(first + 1) : null;
             var way = new Way
             {
-                Station = station != null ? station.m_name : null, Makes = r.m_amount, AnyOne = r.m_requireOnlyOneIngredient,
+                Recipe = r, Station = station != null ? station.m_name : null, Makes = r.m_amount, AnyOne = r.m_requireOnlyOneIngredient,
                 Columns = new string[columns], Levels = station != null || better != null ? new int[columns] : null
             };
             for (int i = 0; i < columns; i++)

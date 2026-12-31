@@ -289,12 +289,15 @@ Config section `[RegrowTrees]`.
 
 ### Recipe Book
 Look up any item or building piece in the game: what it takes to make it, where, what each upgrade costs, and what it is
-used in. Press **J** (`OpenKey`), or click **Recipes** beside your character panel, above the crafting window. It is only a
-reference: you still craft at your stations.
+used in. Press **J** (`OpenKey`), or click **Recipes** beside your character panel, above the crafting window. You can craft
+from it too.
 - **Everything from the start**, also what you haven't found or unlocked, and also what other mods add. Search by name or
   pick a group.
 - **Things that go together stand together**, under a heading: swords, armour sets, ores with their metals, meads, roofs.
   `IconSize` sets how big the pictures are.
+- **Craft from the page**, one or many at once. The game's rules stay: you have unlocked it, you have the materials, and
+  the right station is near you (`StationRange`, 20 m) at the right level. When you can't, it says why. `NeedStation` off
+  lets you craft anywhere, and `Crafting` off removes the button.
 - **Click a material** to see how that is made, and **Back** (or Backspace) to return. Click a station to see how to build it.
 - **Smelting, cooking and brewing** are in it too, with the fuel and the time.
 - **Point at an item** in your bag, a chest or the crafting list and press J to open its page.

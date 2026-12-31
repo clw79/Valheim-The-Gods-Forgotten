@@ -60,6 +60,18 @@ namespace TheGodsForgotten
         private class Counter { public TextMeshProUGUI Label; public Entry What; public int Need; }
         private readonly List<Counter> _counters = new List<Counter>();
 
+        // The Craft button of one recipe on the page, with its amount.
+        private class CraftRow
+        {
+            public Recipe Recipe;
+            public int Amount = 1, Possible;
+            public string Why = "";
+            public Button Craft, Less, More, Most;
+            public TextMeshProUGUI Label, Number, Status;
+            public RectTransform Bar;
+        }
+        private readonly List<CraftRow> _crafts = new List<CraftRow>();
+
         // ---------------------------------------------------------------- open and close
 
         internal static void Show(Entry page)
@@ -98,6 +110,7 @@ namespace TheGodsForgotten
         private void Close()
         {
             if (!_open) return;
+            RecipeBook.StopCrafting(null);
             _open = false;
             _closedFrame = Time.frameCount;
             _search.DeactivateInputField();
@@ -151,7 +164,9 @@ namespace TheGodsForgotten
                 _focusFrame = -1;
                 _search.ActivateInputField();
             }
+            if (RecipeBook.TickCrafting(Time.deltaTime)) _nextCount = 0f;
             if (Time.unscaledTime >= _nextCount) UpdateCounters();
+            foreach (CraftRow row in _crafts) DrawCraft(row);
         }
 
         // ---------------------------------------------------------------- the list on the left
@@ -185,6 +200,7 @@ namespace TheGodsForgotten
                 _trail.Add(_shown.Prefab);
                 if (_trail.Count > 50) _trail.RemoveAt(0);
             }
+            RecipeBook.ForgetResult();
             _shown = e;
             _usedOpen = false;
             Draw();
@@ -235,6 +251,7 @@ namespace TheGodsForgotten
         private void DrawWays(Entry e)
         {
             _counters.Clear();
+            _crafts.Clear();
             for (int i = _content.childCount - 1; i >= 0; i--)
             {
                 GameObject old = _content.GetChild(i).gameObject;
@@ -276,6 +293,8 @@ namespace TheGodsForgotten
             y += 54f;
             Rule(y);
             y += 4f;
+
+            if (RecipeBook.MayCraft(way.Recipe)) y = MakeCraftRow(way.Recipe, y);
 
             // The column names. Making comes first, then every upgrade.
             int n = way.Columns.Length;
@@ -327,10 +346,72 @@ namespace TheGodsForgotten
             return y;
         }
 
+        // [Craft]  [-] 5 / 37 [+] [Max]  and beside it why you can't, or how many were made.
+        private float MakeCraftRow(Recipe recipe, float y)
+        {
+            var row = new CraftRow { Recipe = recipe };
+            const float h = 36f;
+            row.Craft = SmallButton(_content, "Craft", 10f, y + 4f, 130f, h, 19f, () =>
+            {
+                if (RecipeBook.Making == row.Recipe) RecipeBook.StopCrafting(null);
+                else RecipeBook.StartCrafting(row.Recipe, row.Amount);
+                _nextCount = 0f;
+            });
+            row.Label = row.Craft.GetComponentInChildren<TextMeshProUGUI>();
+            row.Bar = NewUi("Bar", row.Craft.transform);
+            Image bar = row.Bar.gameObject.AddComponent<Image>();
+            Color a = HudKit.Accent;
+            bar.color = new Color(a.r, a.g, a.b, 0.8f);
+            bar.raycastTarget = false;
+            row.Less = SmallButton(_content, "-", 148f, y + 4f, 34f, h, 20f, () => Change(row, -1));
+            row.Number = Label(_content, 184f, y + 4f, 82f, h, 18f, _font, TextColor, TextAlignmentOptions.Midline);
+            row.More = SmallButton(_content, "+", 268f, y + 4f, 34f, h, 20f, () => Change(row, 1));
+            row.Most = SmallButton(_content, "Max", 306f, y + 4f, 54f, h, 17f, () => row.Amount = Mathf.Max(1, row.Possible));
+            row.Status = Label(_content, 370f, y + 4f, PageW - 400f, h, 16f, _font, Dim, TextAlignmentOptions.MidlineLeft);
+            row.Status.textWrappingMode = TextWrappingModes.Normal;
+            row.Status.enableAutoSizing = true;
+            row.Status.fontSizeMin = 11f;
+            row.Status.fontSizeMax = 16f;
+            _crafts.Add(row);
+            DrawCraft(row);
+            return y + h + 10f;
+        }
+
+        // Shift+click goes ten at a time, as beside the game's own Craft button.
+        private static void Change(CraftRow row, int step)
+        {
+            if (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) step *= 10;
+            row.Amount = Mathf.Clamp(row.Amount + step, 1, Mathf.Max(1, row.Possible));
+        }
+
+        private static void DrawCraft(CraftRow row)
+        {
+            bool mine = RecipeBook.Making == row.Recipe;
+            bool busy = RecipeBook.Making != null || RecipeBook.GameIsCrafting;
+            Write(row.Label, mine ? "Stop" : "Craft");
+            Write(row.Number, mine ? (RecipeBook.Done + 1) + " / " + RecipeBook.Wanted : row.Amount + " / " + row.Possible);
+            Write(row.Status, mine ? "Crafting..." : busy ? "Busy crafting something else." :
+                (RecipeBook.LastRecipe == row.Recipe ? RecipeBook.LastResult + " " : "") + (row.Possible < 1 ? row.Why : ""));
+            row.Craft.interactable = mine || (!busy && row.Possible > 0);
+            row.Less.interactable = !busy && row.Amount > 1;
+            row.More.interactable = row.Most.interactable = !busy && row.Amount < row.Possible;
+            Put(row.Bar, 5f, 29f, mine ? 120f * RecipeBook.Progress : 0f, 3f);
+        }
+
+        // Setting a text makes the game lay out its letters again, so only when it changed.
+        private static void Write(TextMeshProUGUI label, string text) { if (label.text != text) label.text = text; }
+
         private void UpdateCounters()
         {
             _nextCount = Time.unscaledTime + 1f;
-            if (_counters.Count == 0 || _usedOpen) return;
+            if (_usedOpen) return;
+            foreach (CraftRow row in _crafts)
+            {
+                CraftingStation station;
+                row.Possible = RecipeBook.Possible(row.Recipe, out station, out row.Why);
+                row.Amount = Mathf.Clamp(row.Amount, 1, Mathf.Max(1, row.Possible));
+            }
+            if (_counters.Count == 0) return;
             RecipeBook.CountAll();
             foreach (Counter c in _counters)
             {

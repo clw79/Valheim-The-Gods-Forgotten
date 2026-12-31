@@ -10,14 +10,15 @@ using UnityEngine.UI;
 namespace TheGodsForgotten
 {
     // Feature: the Recipe Book, a reference for every item and building piece in the game, also ones added by this mod and
-    // by other mods. For each one it shows what it takes to make it, where, and what it is used in. It only shows things:
-    // nothing is crafted, unlocked or saved here, and it doesn't change what the game lets you craft.
+    // by other mods. For each one it shows what it takes to make it, where, and what it is used in. You can also craft from it,
+    // by the game's own rules: it unlocks nothing.
     //
     // It opens with a key, or with the button beside your character panel, above the crafting window. Press the key while
     // pointing at an item (bag, chest, crafting list) and it opens on that item's page.
     //
     //  - RecipeBook.Data.cs   reads the game's own lists: items, recipes, build pieces, smelters, cooking, fermenting.
     //  - RecipeBook.Sections.cs decides what goes together: swords, armour sets, ores and metals...
+    //  - RecipeBook.Craft.cs  crafts from an item's page.
     //  - RecipeBookWindow.cs  draws the window. RecipeBookGrid.cs is the scrolling field of icons in it.
     //
     // While the book is open the game must not react to what you type. The game already has a window you type in, the one
@@ -37,6 +38,11 @@ namespace TheGodsForgotten
         internal static ConfigEntry<float> ChestRange;
         internal static ConfigEntry<float> WindowScale;
         internal static ConfigEntry<float> IconSize;
+        internal static ConfigEntry<bool> Crafting;
+        internal static ConfigEntry<bool> NeedStation;
+        internal static ConfigEntry<float> StationRange;
+        internal static ConfigEntry<int> MaxAmount;
+        internal static ConfigEntry<float> SecondsPerItem;
         internal static ConfigEntry<string> HideItems;
 
         internal static void Init(ConfigFile config)
@@ -61,10 +67,22 @@ namespace TheGodsForgotten
             IconSize = config.Bind(Section, "IconSize", 78f,
                 new ConfigDescription("Size of the item pictures in the lists. Bigger pictures means fewer on screen at once.",
                     new AcceptableValueRange<float>(50f, 130f)));
+            Crafting = config.Bind(Section, "Crafting", true,
+                "Craft from the book, with the Craft button on an item's page. You need to have unlocked it, as always.");
+            NeedStation = config.Bind(Section, "NeedStation", true,
+                "Crafting from the book needs the right crafting station nearby, at the right level. Off = craft anything anywhere.");
+            StationRange = config.Bind(Section, "StationRange", 20f,
+                new ConfigDescription("How near the crafting station must be, in metres.", new AcceptableValueRange<float>(2f, 60f)));
+            MaxAmount = config.Bind(Section, "MaxAmount", 100,
+                new ConfigDescription("The most you can craft with one click.", new AcceptableValueRange<int>(1, 999)));
+            SecondsPerItem = config.Bind(Section, "SecondsPerItem", 2f,
+                new ConfigDescription("How long each item takes, in seconds. 2 is the game's own time. Crafting skill makes it faster, as usual.",
+                    new AcceptableValueRange<float>(0.1f, 10f)));
             HideItems = config.Bind(Section, "HideItems", "SwordCheat, CapeTest",
                 "Items and pieces to leave out, by their spawn names with commas between them. These two are the game's test items.");
             ChestHelper.EnsurePatched();
             Plugin.Harmony.PatchAll(typeof(Patches));
+            Plugin.Harmony.PatchAll(typeof(CraftPatches));
         }
 
         // ---------------------------------------------------------------- opening
