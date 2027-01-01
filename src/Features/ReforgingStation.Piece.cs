@@ -74,7 +74,7 @@ namespace TheGodsForgotten
         }
 
         // The game's own material for built things, so the station gets the same light, rain and snow.
-        private static Material PieceMaterial(GameObject go)
+        internal static Material PieceMaterial(GameObject go)
         {
             foreach (MeshRenderer r in go.GetComponentsInChildren<MeshRenderer>(true))
                 foreach (Material m in r.sharedMaterials)
@@ -106,7 +106,7 @@ namespace TheGodsForgotten
             return model;
         }
 
-        private static void AddBox(GameObject go, Vector3 center, Vector3 size)
+        internal static void AddBox(GameObject go, Vector3 center, Vector3 size)
         {
             var box = go.AddComponent<BoxCollider>();
             box.center = center;
@@ -149,7 +149,7 @@ namespace TheGodsForgotten
         }
 
         // The game swaps between a new, worn and broken look as a piece takes damage. We have one look for all three.
-        private static void SetUpWear(WearNTear wear, GameObject model)
+        internal static void SetUpWear(WearNTear wear, GameObject model)
         {
             wear.m_new = wear.m_worn = wear.m_broken = model;
             wear.m_wet = null;
@@ -187,11 +187,12 @@ namespace TheGodsForgotten
             station.m_roofCheckPoint = look.RoofCheck;
             station.m_connectionPoint = look.Connection;
             // The game switches this object on while you use the station: a blue light over the runes.
-            look.RuneLight.SetActive(false);
+            // The newest model has no runes, so nothing to switch on.
+            if (look.RuneLight != null) look.RuneLight.SetActive(false);
             station.m_inUseObject = look.RuneLight;
         }
 
-        private static Transform AddPoint(GameObject go, string name, Vector3 pos)
+        internal static Transform AddPoint(GameObject go, string name, Vector3 pos)
         {
             var t = new GameObject(name).transform;
             t.SetParent(go.transform, false);
