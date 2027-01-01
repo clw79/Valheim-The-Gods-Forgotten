@@ -177,8 +177,8 @@ or armour piece in your inventory and press Reforge.
 - The item keeps its upgrade level and how worn it is.
 - The window shows the item, the cost and what you own and the chance of each tier. The result stays a surprise until
   the reforge is done.
-- For now the station takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later
-  version. Until then, `HighestAge` sets the newest gear it takes.
+- It takes wood, stone, flint and leather gear. [Station upgrades](#station-upgrades) open the later ages, and
+  `HighestAge` sets what it takes without them.
 
 Config section `[ReforgingStation]` (`BuildCost`, `NeedsRoof`, `CostPercent`, `ReforgeTime`, `AlwaysChange`,
 `HighestAge`, `WindowScale`, `DetailedModel`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
@@ -248,15 +248,35 @@ With the mod Monstrum installed, its trophies work too: Snarler 1, Razorback 3, 
 and Grizzly Bear 8, Obsidian Golem 10, Prowler 12, Frozen Soul 36, Snowmauler 48. Monstrum isn't needed for anything.
 
 Boss trophies, quest trophies and any trophy that isn't in the lists can't be used. Only trophies in your own inventory
-count. Locking in is free. Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on. For now the
-table takes the same ages as the Reforging Station (its `HighestAge`). The table's model is a simple one for now.
+count. Locking in is free. Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on. The
+table opens later ages the same way as the Reforging Station, with the same [upgrades](#station-upgrades).
 
-Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `ImbueTime`, `AlwaysChange`, `EnchantmentsPerStar`,
+Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `DetailedModel`, `ImbueTime`, `AlwaysChange`, `EnchantmentsPerStar`,
 `FullSetIsImmune`, `WindowScale`), `[ImbuingTable.EssenceCost]` (price per age), `[ImbuingTable.Trophies]` (which trophies count
 and what each gives), `[ImbuingTable.MonstrumTrophies]` (the same for Monstrum),
 `[ImbuingTable.Essence]` (`StackSize`, `Weight`) and one per enchantment, for example
 `[ImbuingTable.Looting]`, with its `Chance`, `Power` and `Colour`. In multiplayer, everyone needs the mod to see the table
 and the glow, and for Looting, Fortune and Projectile Protection to always work.
+
+### Station upgrades
+The Reforging Station and the Runic Imbuing Table start with wood, stone, flint and leather gear. Six pieces you build
+near them (hammer, Crafting tab, near a workbench) open the later ages. One set serves both tables.
+
+| Piece | Opens | Costs |
+|---|---|---|
+| Anvil | Bronze | 10 wood, 5 copper, 5 bronze |
+| Tool Stand | Iron | 10 fine wood, 5 iron, 5 leather scraps |
+| Polishing Stand | Silver | 10 fine wood, 10 stone, 5 silver |
+| Quench Basin | Black metal | 10 fine wood, 10 stone, 5 black metal |
+| Precision Stand | Mistlands | 10 black marble, 10 Yggdrasil wood, 3 refined eitr |
+| Flametal Heat Station | Ashlands | 15 grausten, 10 ashwood, 5 flametal |
+
+- A piece counts for every table within 10 m (`Range`). Two of the same piece count once.
+- They open in order, so iron gear needs the anvil and the tool stand. `InOrder` off lets each piece open its own age.
+- Point at a piece to see which tables it reaches. A table's window says what it takes and which piece is missing.
+
+Config section `[StationUpgrades]` (`Range`, `InOrder`, `DetailedModels` and a cost for each piece, such as `AnvilCost`).
+`DetailedModels` off gives simpler models that take less graphics memory. In multiplayer, everyone needs the mod to see the pieces.
 
 ### Marks on item slots
 See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):

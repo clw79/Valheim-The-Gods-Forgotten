@@ -187,7 +187,8 @@ namespace TheGodsForgotten
             station.m_roofCheckPoint = look.RoofCheck;
             station.m_connectionPoint = look.Connection;
             // The game switches this object on while you use the station: a blue light over the runes.
-            look.RuneLight.SetActive(false);
+            // The newest model has no runes, so nothing to switch on.
+            if (look.RuneLight != null) look.RuneLight.SetActive(false);
             station.m_inUseObject = look.RuneLight;
         }
 

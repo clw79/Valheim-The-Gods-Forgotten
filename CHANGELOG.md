@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.55.0
+- New feature: six station upgrades shared by the Reforging Station and the Runic Imbuing Table (`[StationUpgrades]`).
+  Build them with the hammer, close to the tables. Each opens the next age of gear at every table in range:
+  Anvil (bronze), Tool Stand (iron), Polishing Stand (silver), Quench Basin (black metal), Precision Stand (Mistlands)
+  and Flametal Heat Station (Ashlands).
+  - A piece counts for a table within 10 m (`Range`). Two of the same count once.
+  - They open in order: iron gear needs the anvil and the tool stand (`InOrder`).
+  - Point at a piece to see which tables it reaches. The tables' windows say what they take and which piece is missing.
+  - `HighestAge` of the Reforging Station still works: it is what both tables take without any pieces.
+  - Finished models by ChatGPT for the six pieces, the Reforging Station (the anvil and the rune disc are pieces of their
+    own now) and the Runic Imbuing Table. Their pictures take about 36 MB of graphics memory together. `DetailedModels`
+    here and `DetailedModel` of each table switch to simpler ones that take less.
+
 ## 0.54.0
 - New feature: the Runic Imbuing Table (`[ImbuingTable]`). Build it with the hammer, use it, click a piece of gear in your
   inventory and press Imbue: the item gets a random enchantment.
@@ -15,7 +28,6 @@
   - Every enchantment has its own chance and strength.
   - Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on.
   - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
-  - The model is a simple stand-in for now.
 
 ## 0.53.0
 - New building: the Brick Kiln (`[CharcoalKiln]`). It works like the game's charcoal kiln and costs the same, with a model

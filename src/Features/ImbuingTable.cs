@@ -20,8 +20,8 @@ namespace TheGodsForgotten
     // which the game saves with the item. The key is "TGF.Imbue" and the text is a list, for example
     // "Sharpness,Looting,~Frost". The ~ marks the one that isn't locked in yet.
     //
-    // Which ages the table takes follows the Reforging Station ([ReforgingStation] HighestAge), because later the same
-    // upgrade pieces will open the ages for both.
+    // Which ages the table takes works like the Reforging Station's: the same upgrade pieces open them for both
+    // (StationUpgrades.cs).
     //
     // This file: the settings, the list of effects and the roll. ImbuingTable.Effects.cs makes the effects work,
     // ImbuingTable.Glow.cs is the torch light, ImbuingTable.Piece.cs is the thing you build,
@@ -62,6 +62,7 @@ namespace TheGodsForgotten
         internal static ConfigEntry<bool> Enabled;
         internal static ConfigEntry<string> BuildCost;
         internal static ConfigEntry<bool> NeedsRoof;
+        internal static ConfigEntry<bool> DetailedModel;
         internal static ConfigEntry<float> ImbueTime;
         internal static ConfigEntry<bool> AlwaysChange;
         internal static ConfigEntry<float> WindowScale;
@@ -90,6 +91,9 @@ namespace TheGodsForgotten
                 "What the table costs to build, as Item:amount pairs (prefab names). Restart the game after changing this.");
             NeedsRoof = config.Bind(Section, "NeedsRoof", false,
                 "The table needs a roof, like the workbench. Restart the game after changing this.");
+            DetailedModel = config.Bind(Section, "DetailedModel", true,
+                "On: the finished, detailed table. Off: a simpler one that is lighter to draw and takes about 5 MB less graphics " +
+                "memory. Restart the game after changing this.");
             ImbueTime = config.Bind(Section, "ImbueTime", 2f,
                 new ConfigDescription("Seconds an imbue takes. Closing the window before it's done costs nothing.",
                     new AcceptableValueRange<float>(0f, 10f)));
@@ -470,7 +474,8 @@ namespace TheGodsForgotten
             if (recipe == null) return "This can't be crafted, so it can't be imbued.";
             if (_essence == null) return "Runic Essence is missing, see the log.";
             ReforgingStation.Age age = ReforgingStation.AgeOf(recipe);
-            if (age > ReforgingStation.HighestAge.Value) return ReforgingStation.AgeLabel(age) + " gear needs a station upgrade.";
+            string closed = StationUpgrades.Refusal(age);
+            if (closed != null) return closed;
             int slots = SlotsOf(item);
             if (slots == 0) return item.m_shared.m_maxQuality > 1 ? "Needs a star first. Upgrade it at a crafting station."
                 : "This can't get stars, so it can't be imbued.";
