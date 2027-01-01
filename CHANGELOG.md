@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.65.0
+- New feature **DeathPins** (`[Map - Death Pins]`): death markers clear themselves. Once your gravestone is gone, its marker
+  leaves the map a few seconds later. Old markers with no grave clear when you come within 40 m (`CheckRange`).
+
 ## 0.64.0
 - New feature **AutoShield** (`[AutoShield]`): taking out a one-handed weapon with an empty off hand also puts on a shield
   from your hotbar: the one you used last (`PreferLastShield`), otherwise the leftmost. It can look through your whole

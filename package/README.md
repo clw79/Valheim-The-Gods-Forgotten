@@ -714,6 +714,15 @@ Config section `[MapPins]`. A panel on the big map with 136 hand-drawn pins in n
 Config section `[MapEdge]`. The big map gets the torn, yellowed edges of an old paper map. `Size` sets how wide the edge
 is and `Opacity` how solid. Pins, names and the panel stay on top of it.
 
+### Death markers
+Config section `[Map - Death Pins]`. The game marks where you died on your map and never takes the marker away. Now it goes
+once your gravestone is gone.
+- **Loot your grave** and its marker clears a few seconds later, with a short message (`ShowMessage`).
+- **Old markers** with no gravestone left, or that never had one, clear when you come within 40 m (`CheckRange`). That
+  includes graves a friend emptied for you.
+- A gravestone of yours within 10 m of the marker (`MatchRadius`) keeps it on the map. `CheckInterval` sets how often
+  the mod looks. Only your own map changes, so other players don't need it.
+
 ### Backpack
 Config section `[Backpack]`. A backpack you wear, with its own storage.
 - **Make it** at the workbench, and put it on like a belt. While you wear it, its window shows under your inventory, or
