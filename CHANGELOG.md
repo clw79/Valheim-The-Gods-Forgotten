@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.58.0
+- New feature **RecipeBook** (`[RecipeBook]`): look up any item or building piece, what it takes to make and upgrade it,
+  at which station, and what it is used in. Also covers smelting, cooking and brewing, and items from other mods. Opens
+  with J or the Recipes button above the crafting window; J while pointing at an item opens that item's page.
+  Everything stands under a heading with what it belongs to: swords, armour sets, ores with their metals, meads, roofs.
+  You can craft from an item's page, one or many at once, when the right station is near you.
+
 ## 0.57.0
 - New feature **Collectors** (`[Collectors]`): four machines you build beside a natural source, which fill up on their own,
   also while you are somewhere else in the world.
