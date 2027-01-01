@@ -1,0 +1,158 @@
+# The map pins the player can pick, in panel order. Each one is the picture <id>.png in this folder (64x64, see-through).
+# To change a picture, replace its PNG. To add one, add its PNG and a line "id = Name" under a group.
+# Never rename an id that has been released: saved pins remember it.
+# A group starts with "[Name] id", where id is the picture on the group's tab.
+
+[General] marker
+artifact = Artifact
+blocked = Blocked
+coins = Coins
+custom_pin = Custom pin
+danger = Danger
+death = Death
+dot = Dot
+map_note = Map note
+marker = Marker
+point_of_interest = Point of interest
+quest = Quest
+safe = Safe
+special = Special
+treasure = Treasure
+unknown = Unknown
+waypoint = Waypoint
+
+[Travel] boat
+boat = Boat
+bridge = Bridge
+crossroads = Crossroads
+dock = Dock
+harbor = Harbor
+lighthouse = Lighthouse
+path = Path
+port = Port
+portal = Portal
+road = Road
+
+[Buildings] home
+bed = Bed
+brewing = Brewing
+camp = Camp
+coal_bin = Coal bin
+cooking = Cooking
+farmhouse = Farmhouse
+fletching_table = Fletching table
+forge = Forge
+herbalist = Herbalist
+home = Home
+ingot_rack = Ingot rack
+kiln = Kiln
+mill = Mill
+ore_rack = Ore rack
+reforging_station = Reforging station
+settlement = Settlement
+smelter = Smelter
+storage = Storage
+tanner = Tanner
+trader = Trader
+well = Well
+wood_rack = Wood rack
+workstation = Workstation
+
+[Places] crypt
+abandoned_farm = Abandoned farm
+animal_den = Animal den
+burial_chamber = Burial chamber
+cave = Cave
+crypt = Crypt
+dungeon = Dungeon
+dvergr_outpost = Dvergr outpost
+fortress = Fortress
+frost_cave = Frost cave
+giant_remains = Giant remains
+graveyard = Graveyard
+infested_mine = Infested mine
+mine_entrance = Mine entrance
+ruins = Ruins
+runestone = Runestone
+sealed_tower = Sealed tower
+shipwreck = Shipwreck
+spawner = Spawner
+stone_circle = Stone circle
+tar_pit = Tar pit
+tower = Tower
+troll_cave = Troll cave
+vegvisir = Vegvisir
+
+[Land and sea] mountain
+ashlands = Ashlands
+black_forest = Black Forest
+coast = Coast
+deep_north = Deep North
+forest = Forest
+island = Island
+meadows = Meadows
+mistlands = Mistlands
+mountain = Mountain
+ocean = Ocean
+plains = Plains
+swamp = Swamp
+
+[Resources] mining
+black_marble = Black marble
+black_metal = Black metal
+chitin = Chitin
+coal = Coal
+copper = Copper
+crystal = Crystal
+fishing = Fishing
+flametal = Flametal
+hunting = Hunting
+iron = Iron
+mining = Mining
+obsidian = Obsidian
+ore = Ore
+resource_node = Resource node
+sap = Sap
+silver = Silver
+soft_tissue = Soft tissue
+stone = Stone
+tin = Tin
+wood = Wood
+
+[Plants] berries
+barley = Barley
+beehive = Beehive
+berries = Berries
+carrot = Carrot
+cloudberries = Cloudberries
+cultivation = Cultivation
+dandelion = Dandelion
+farming = Farming
+flax = Flax
+gathering = Gathering
+jotun_puffs = Jotun puffs
+magecap = Magecap
+mushroom = Mushroom
+onion = Onion
+thistle = Thistle
+turnip = Turnip
+vineberry = Vineberry
+
+[Bosses] boss
+bonemass = Bonemass
+boss = Boss
+eikthyr = Eikthyr
+elder = The Elder
+fader = Fader
+moder = Moder
+queen = The Queen
+yagluth = Yagluth
+
+[Creatures] wolf
+bear = Bear
+enemy = Enemy
+nest = Nest
+serpent = Serpent
+troll = Troll
+wildlife = Wildlife
+wolf = Wolf
