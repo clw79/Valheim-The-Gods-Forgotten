@@ -252,12 +252,38 @@ Config section `[OreSupport]`.
 - **Deep digging** (`[DeepDigging]`): dig down to 32 m below the original ground instead of 8 m (`MaxDigDepth`), and
   choose how high ground can be raised (`MaxRaiseHeight`, 8 m as normal). In multiplayer, every player needs the mod to
   see deep holes.
+- **Hoe modes** (`[FlatLevel]`): with Level ground selected on the hoe, `F7` steps through four modes (`StartMode` sets the
+  first one). **Flat** makes completely flat ground: your first swing sets the height and every later swing uses it. **Slope**
+  makes an even ramp: swing where it starts, swing where it ends (at least 3 m away), then swing over the ground between.
+  **Smooth** follows the lie of the land and takes the bumps out (`SmoothStrength`). **Normal** is the game's own levelling.
+  `PageUp` / `PageDown` move the height, or the end of the slope you set last, by 0.25 m (`AdjustStep`). Hold the
+  Alternative placement key (Left Shift) to take the height you point at, or to start a new slope. A new height or slope also
+  starts 40 m away (`ForgetDistance`). `SizeMultiplier`, `EdgeWidth` (0 = sharp edge), `SquareShape` and `HeightSnap` change
+  the result. The limits on how far ground can be raised or dug still count.
 - **Area repair** (`[AreaRepair]`): one hammer repair fixes every damaged piece within 10 m (`Radius`). Wards and the
   needed crafting station still count (`RequireStation`), and the hammer wears once per swing (`DurabilityPerPiece`).
 - **Station repair** (`[StationRepair]`): opening a crafting station repairs everything it can repair, worn or in your
   bags (`OnlyEquipped`), with the normal Crafting skill gain.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
+
+### Planting and harvesting
+- **Easy planting** (`[EasyPlanting]`): plant a whole grid in one click. With a plant selected on the cultivator, the
+  arrow keys set the size: `Up` / `Down` for rows, `Right` / `Left` for columns, up to 10 x 10 (`MaxGridSize`). Plants
+  are placed just far enough apart to grow (`ExtraSpacing` adds more), and line up with crops already planted nearby
+  (`SnapToCrops`, hold Left Shift to place freely). Spots where a plant wouldn't grow are red and skipped. Each plant
+  costs its seed, gives its Farming skill and wears the cultivator (`UseDurability`).
+- **Harvest the area** (also `[EasyPlanting]`): `Shift+E` harvests everything ripe within 10 m (`HarvestRadius`): crops,
+  berries, mushrooms, stones, flint, branches and honey (`HarvestBeehives`). It works with empty hands or with the
+  cultivator out. `SameKindOnly` takes only what you look at, `SkipItems` leaves things alone (dragon eggs by default),
+  and `ReplantOnHarvest` (off) plants crops again from the seeds you carry.
+- **Plant everything** (`[PlantEverything]`): the cultivator also plants raspberry, blueberry and cloudberry bushes, red,
+  yellow and blue mushrooms, thistle, dandelions, fiddleheads and smoke puffs. Their seeds drop half the time when you
+  pick them (`SeedDropChance`). Ancient, autumn birch, Yggdrasil and Ashwood saplings, and spots for loose branches,
+  stones and flint, cost materials. Each plant has its own switch in `[PlantEverything.Plants]`. Plants keep to their home
+  biome (`BiomeRules`). Dig a grown one up again with the cultivator and the middle mouse button (`DigUp`). Other wild
+  food that grows back is added by itself (`FindOthers`), and `MorePlants` adds anything else you can pick.
+  In multiplayer, everyone needs the mod to see these plants.
 
 ### Craft from nearby chests
 Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, reforging,
