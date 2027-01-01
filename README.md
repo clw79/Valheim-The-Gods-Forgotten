@@ -587,6 +587,23 @@ Config section `[GroundCleaner]`. Items left on the ground are cleared away afte
 - **A cleared item is gone for good.** In multiplayer each player's game clears the items it looks after, so everyone
   should use the same settings.
 
+### Brick Kiln and Wood Rack
+Two separate buildings on the hammer, with their own models. Config sections `[CharcoalKiln]` and `[WoodRack]`.
+- **Brick Kiln** (Crafting tab, 20 stone and 5 surtling cores): turns wood into coal like the game's charcoal kiln, which
+  stays on the hammer too. Add wood at the hatch in its side. The coal comes out at the front.
+- **Wood Rack** (Furniture tab, 20 wood): holds 500 wood (`MaxWood`) and feeds it to one kiln, the closest within 8 m
+  (`LinkRange`). Up to 2 racks can feed the same kiln (`MaxRacksPerKiln`); a third looks for another kiln in range. Racks
+  also feed the game's own kiln (`FeedGameKiln`).
+- Throw wood on the ground in front of a rack, up to 4 m away (`PickUpRange`), and the rack takes it after 2 seconds
+  (`PickUpDelay`). It leaves wood that fell from trees, unless you turn off `OnlyThrown`. `PickUpThrown` turns this off.
+- `FireLight` and `StoneShine` set how bright the kiln's fire shines and how shiny its stones are. Both need a restart.
+- The wood on the rack is the game's own wood and shows how full it is (`ShowLogs`), and a glowing line shows which kiln it feeds.
+- A rack takes and feeds only plain wood, so fine wood and core wood aren't burned by accident. Add them to `Accepts` if
+  you want that.
+- Change the costs with `Recipe`. `Enabled` takes a building off the hammer. Kilns you built keep working then, and racks
+  stay as plain chests. In multiplayer, everyone needs the mod. A rack under a ward only works while the game that looks
+  after it belongs to a player who may open it.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

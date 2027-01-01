@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.53.0
+- New building: the Brick Kiln (`[CharcoalKiln]`). It works like the game's charcoal kiln and costs the same, with a model
+  of its own. Load it through the hatch in its side; the coal comes out at the front.
+- New building: the Wood Rack (`[WoodRack]`). It holds 500 wood (`MaxWood`) and feeds it to the closest kiln within 8 m
+  (`LinkRange`), the brick one or the game's own (`FeedGameKiln`). Up to 2 racks feed the same kiln
+  (`MaxRacksPerKiln`). The wood on it shows how full it is. It takes only plain wood unless you add more to `Accepts`.
+- Wood you throw on the ground in front of a Wood Rack goes onto it by itself after 2 seconds (`PickUpThrown`,
+  `PickUpDelay`, `PickUpRange`).
+
 ## 0.52.0
 - New: fifteen more foods to cook (`[MoreFood]`). Twelve use the game's own ingredients, from Honeyberry Mash to
   Cinderroot Chowder in the Ashlands. All are made at the cauldron, never by hand.
