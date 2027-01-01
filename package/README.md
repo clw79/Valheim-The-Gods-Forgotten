@@ -238,6 +238,7 @@ how many and press Extract. There is one kind of essence for everything:
 | Meadows (wood, stone, flint, leather) | 1 | 3 |
 | Black Forest (bronze) | 2, 3, 4 | 6 |
 | Swamp (iron) | 3, 5, 6 | 9 |
+| Ocean | 16 (serpent) | - |
 | Mountains (silver) | 5, 8, 10 | 15 |
 | Plains (black metal) | 8, 12, 16 | 24 |
 | Mistlands | 12, 18, 24 | 36 |

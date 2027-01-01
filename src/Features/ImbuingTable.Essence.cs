@@ -45,12 +45,13 @@ namespace TheGodsForgotten
             // needs Monstrum. Its three bosses, Asmodeus, Svalt and Vrykolathas, are left out like the game's own.
             AddLand(config, "Meadows", "Meadows", "8FE36B", "TrophyDeer:1,TrophyBoar:1,TrophyNeck:1", "TrophyFox_TW:1");
             AddLand(config, "BlackForest", "Black Forest", "F0A040", "TrophyGreydwarf:2,TrophySkeleton:2,TrophyGreydwarfBrute:3," +
-                "TrophyGreydwarfShaman:3,TrophyGhost:3,TrophyForestTroll:4,TrophySkeletonPoison:4", "TrophyRazorback_TW:3,TrophyBlackBear_TW:4");
+                "TrophyGreydwarfShaman:3,TrophyGhost:3,TrophyForestTroll:4,TrophySkeletonPoison:4,TrophyBjorn:4",
+                "TrophyRazorback_TW:3,TrophyBlackBear_TW:4", ",TrophyBjorn:4");
             AddLand(config, "Swamp", "Swamp", "B5C95A", "TrophyDraugr:3,TrophyBlob:3,TrophyLeech:3,TrophyDraugrElite:5,TrophySurtling:5," +
                 "TrophyWraith:5,TrophyAbomination:6", "TrophyRottingElk_TW:5,TrophyRotmaw_TW:5");
             AddLand(config, "Mountains", "Mountains", "78DBFF", "TrophyWolf:5,TrophyHatchling:5,TrophyUlv:8,TrophyFenring:8," +
                 "TrophyCultist:10,TrophySGolem:10", "TrophyGrizzlyBear_TW:8,TrophyObsidianGolem_TW:10");
-            AddLand(config, "Ocean", "Ocean", "5AA0E6", "", "TrophyShark_TW:8");
+            AddLand(config, "Ocean", "Ocean", "5AA0E6", "TrophySerpent:16", "TrophyShark_TW:8");
             AddLand(config, "Plains", "Plains", "F2DC8C", "TrophyGoblin:8,TrophyDeathsquito:8,TrophyGoblinShaman:12,TrophyGrowth:12," +
                 "TrophyGoblinBrute:16,TrophyLox:16", "TrophyProwler_TW:12");
             AddLand(config, "Mistlands", "Mistlands", "C79BFF", "TrophySeeker:12,TrophyTick:12,TrophyHare:12,TrophySeekerBrute:18,TrophyGjall:24", "");
@@ -73,17 +74,21 @@ namespace TheGodsForgotten
                 "What one Runic Essence weighs. Restart the game after changing this.", new AcceptableValueRange<float>(0f, 10f)));
         }
 
-        private static void AddLand(ConfigFile config, string key, string name, string colour, string trophies, string monstrum)
+        private static void AddLand(ConfigFile config, string key, string name, string colour, string trophies, string monstrum, string added = null)
         {
             Lands.Add(new Land
             {
                 Name = name, Colour = colour,
                 Trophies = config.Bind(Section + ".Trophies", key, trophies,
                     "Trophies from the " + name + " that can be turned into Runic Essence, and how much one gives, as Trophy:amount " +
-                    "pairs (prefab names). A trophy that is in none of these lists can't be used, so bosses are safe."),
+                    "pairs (prefab names). 0 = can't be used. A trophy that is in none of these lists can't be used, so bosses are safe."),
                 Monstrum = config.Bind(Section + ".MonstrumTrophies", key, monstrum,
                     "The same for Monstrum's trophies from the " + name + ". A trophy that is also in [" + Section + ".Trophies] gives what it says there."),
             });
+            // The config file remembers the list of the first test builds, without the trophies added to it since. Put them
+            // in, but only when the list is still exactly the old one: a list you changed yourself stays yours.
+            ConfigEntry<string> saved = Lands[Lands.Count - 1].Trophies;
+            if (added != null && saved.Value == trophies.Replace(added, "")) saved.Value = trophies;
         }
 
         private static void AddEssenceCost(ConfigFile config, ReforgingStation.Age age, int amount)
@@ -123,8 +128,11 @@ namespace TheGodsForgotten
                 if (part.Trim().Length == 0) continue;
                 string[] kv = part.Split(':');
                 int each;
-                if (kv.Length == 2 && int.TryParse(kv[1].Trim(), out each) && each > 0 && each <= 9999)
-                    Worths[kv[0].Trim()] = new Worth { Land = land, Each = each };
+                if (kv.Length == 2 && int.TryParse(kv[1].Trim(), out each) && each >= 0 && each <= 9999)
+                {
+                    if (each > 0) Worths[kv[0].Trim()] = new Worth { Land = land, Each = each };
+                    else Worths.Remove(kv[0].Trim());   // 0 = can't be used
+                }
                 else Plugin.Log.LogWarning("ImbuingTable: '" + part.Trim() + "' in the " + land.Name + " trophies is not a trophy and amount, left out.");
             }
         }
