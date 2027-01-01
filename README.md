@@ -158,13 +158,31 @@ Every weapon, bow, shield and armour piece you craft comes out with a random qua
 | God-forged | +20% | +40% | -20% | -15% | 2% |
 
 On axes and pickaxes, more damage also means faster chopping and mining. The tier shows in colour in front of
-the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier. Gear you
+the item's name, with a line in the tooltip listing what it changes. Upgrading an item keeps its tier, and the
+Upgrade tab shows the tier in the list, the name and the stats (`ShowWhenUpgrading`). Gear you
 already own or find as loot has no tier and works as normal (Common). The tier is saved on the item, so it
 stays when you store, drop or trade it.
 
 Config section `[QualityTiers]` (`Weapons`, `Bows`, `Shields`, `Armour`, `CraftMessage`, `ShowCommon`), plus one
 section per tier, such as `[QualityTiers.Blessed]`, with `Name`, `Chance`, `Power`, `Durability`, `Stamina`,
 `Weight` and `Colour`.
+
+### Reforging Station
+Not happy with an item's quality tier? Build a Reforging Station with the hammer (Crafting tab, 10 wood, 10 stone and
+4 leather scraps, under a roof, near a workbench) and roll the tier again. Use the station, click a weapon, bow, shield
+or armour piece in your inventory and press Reforge.
+
+- The new tier is random, with the same chances as crafting. It can be better or worse, and you keep what you get.
+- It costs 25% of what the item takes to make (`CostPercent`), each ingredient rounded up, at least 1.
+- The item keeps its upgrade level and how worn it is.
+- The window shows the item, the cost and what you own and the chance of each tier. The result stays a surprise until
+  the reforge is done.
+- For now the station takes wood, stone, flint and leather gear. Station upgrades for later ages come in a later
+  version. Until then, `HighestAge` sets the newest gear it takes.
+
+Config section `[ReforgingStation]` (`BuildCost`, `NeedsRoof`, `CostPercent`, `ReforgeTime`, `AlwaysChange`,
+`HighestAge`, `WindowScale`, `DetailedModel`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
+everyone needs the mod to see the station.
 
 ### Marks on item slots
 See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):
@@ -204,6 +222,28 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### Instant loot
+Creatures drop their loot the moment they die, at the spot where they died, instead of a few seconds later when the
+body vanishes. Loot no longer ends up wherever the body rolled to, and amounts and chances stay the same. In multiplayer,
+every player should have it on.
+
+Config section `[InstantLoot]`.
+
+### Crossbows stay loaded
+A loaded crossbow stays loaded until you fire it, even after switching weapons, swimming, putting it in a chest or
+logging out. Each crossbow remembers this for itself. Reloading takes as long as in the normal game.
+
+Config section `[CrossbowMemory]`.
+
+### Floating ore breaks
+Ore, rocks and other breakable things that are no longer connected to the ground break on their own and drop their
+loot. Dig out what holds a big deposit up, and the rest of it comes down at once. This also works on things made of
+one piece, such as tin, obsidian and deposits nobody has hit yet, when you dig the ground away under them
+(`SingleObjects`). Things the world made floating are left alone, and dungeons and caves work as in the normal game.
+If pieces break that look held up, raise `ContactTolerance`. If floating pieces stay, lower it.
+
+Config section `[OreSupport]`.
+
 ### Building and repairing
 - **Build anywhere** (`[BuildAnywhere]`): build in dungeons, caves and crypts (`AllowInDungeons`), and in the no-build
   zones around villages, traders and dungeon entrances (`AllowInNoBuildZones`).
@@ -212,6 +252,14 @@ Config section `[ShipwreckLoot]`.
 - **Deep digging** (`[DeepDigging]`): dig down to 32 m below the original ground instead of 8 m (`MaxDigDepth`), and
   choose how high ground can be raised (`MaxRaiseHeight`, 8 m as normal). In multiplayer, every player needs the mod to
   see deep holes.
+- **Hoe modes** (`[FlatLevel]`): with Level ground selected on the hoe, `F7` steps through four modes (`StartMode` sets the
+  first one). **Flat** makes completely flat ground: your first swing sets the height and every later swing uses it. **Slope**
+  makes an even ramp: swing where it starts, swing where it ends (at least 3 m away), then swing over the ground between.
+  **Smooth** follows the lie of the land and takes the bumps out (`SmoothStrength`). **Normal** is the game's own levelling.
+  `PageUp` / `PageDown` move the height, or the end of the slope you set last, by 0.25 m (`AdjustStep`). Hold the
+  Alternative placement key (Left Shift) to take the height you point at, or to start a new slope. A new height or slope also
+  starts 40 m away (`ForgetDistance`). `SizeMultiplier`, `EdgeWidth` (0 = sharp edge), `SquareShape` and `HeightSnap` change
+  the result. The limits on how far ground can be raised or dug still count.
 - **Area repair** (`[AreaRepair]`): one hammer repair fixes every damaged piece within 10 m (`Radius`). Wards and the
   needed crafting station still count (`RequireStation`), and the hammer wears once per swing (`DurabilityPerPiece`).
 - **Station repair** (`[StationRepair]`): opening a crafting station repairs everything it can repair, worn or in your
@@ -235,6 +283,64 @@ Config section `[ShipwreckLoot]`.
 
 Config section `[SmartStorage]`.
 
+### Cooking stations empty themselves
+Finished food comes off the wooden and iron cooking stations by itself and goes into the nearest chest within 15 m
+(`Range`) that already holds the same food. So put one cooked piece in a chest to choose where that food goes.
+- With no such chest, or no room, the food lands on the ground. Turn on `AnyChest` to use any chest with room instead.
+- Food on these stations no longer burns, also when you walk away and come back later.
+- While the right chest is open, the food waits on the station until you close it.
+- You still get the Cooking skill, and the chance of extra food, for what you put on (`KeepSkill`).
+- The stone oven can join in (`StoneOven`, off to begin with).
+
+Config section `[CookingAutomation]`.
+
+### Salvaging gear
+Crafting stations have a third tab, **Salvage**. It lists the gear in your bag that the station makes and shows what you
+get back; pick one and press Salvage. You get 50% of what the item cost, upgrades included (`ReturnPercent`), rounded
+down for each material.
+- Worn gear isn't listed, so you can't break down what you have on. Upgraded gear, and gear with a quality tier better
+  than Common, asks first (`AskFirst`).
+- It takes two seconds (`Seconds`), and Cancel stops it before anything is lost. Materials that don't fit in your bag
+  land in front of you.
+- Gear is salvaged at the station that makes it (`RequireRightStation`). Gear made by hand, like a club, is salvaged
+  where it is upgraded.
+- Off to begin with: arrows and other things that stack (`IncludeStackables`), food (`IncludeFood`), and getting less
+  back for damaged gear (`ScaleByDurability`).
+
+Config section `[Salvage]`.
+
+### Planting and harvesting
+- **Easy planting** (`[EasyPlanting]`): plant a whole grid in one click. With a plant selected on the cultivator, the
+  arrow keys set the size: `Up` / `Down` for rows, `Right` / `Left` for columns, up to 10 x 10 (`MaxGridSize`). Plants
+  are placed just far enough apart to grow (`ExtraSpacing` adds more), and line up with crops already planted nearby
+  (`SnapToCrops`, hold Left Shift to place freely). Spots where a plant wouldn't grow are red and skipped. Each plant
+  costs its seed, gives its Farming skill and wears the cultivator (`UseDurability`).
+- **Harvest the area** (also `[EasyPlanting]`): `Shift+E` harvests everything ripe within 10 m (`HarvestRadius`): crops,
+  berries, mushrooms, stones, flint, branches and honey (`HarvestBeehives`). It works with empty hands or with the
+  cultivator out. `SameKindOnly` takes only what you look at, `SkipItems` leaves things alone (dragon eggs by default),
+  and `ReplantOnHarvest` (off) plants crops again from the seeds you carry.
+- **Plant everything** (`[PlantEverything]`): the cultivator also plants raspberry, blueberry and cloudberry bushes, red,
+  yellow and blue mushrooms, thistle, dandelions, fiddleheads and smoke puffs. Their seeds drop half the time when you
+  pick them (`SeedDropChance`). Ancient, autumn birch, Yggdrasil and Ashwood saplings, and spots for loose branches,
+  stones and flint, cost materials. Each plant has its own switch in `[PlantEverything.Plants]`. Plants keep to their home
+  biome (`BiomeRules`). Dig a grown one up again with the cultivator and the middle mouse button (`DigUp`). Other wild
+  food that grows back is added by itself (`FindOthers`), and `MorePlants` adds anything else you can pick.
+  In multiplayer, everyone needs the mod to see these plants.
+
+### Craft from nearby chests
+Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, reforging,
+building and planting.
+- `Range` (20 m) sets how far away storage is used, measured from the crafting station, or from you when you build or
+  craft by hand. `ForCrafting` and `ForBuilding` switch the two apart.
+- Your bag is used first, then the closest chest. Everything a player built that opens like a chest counts, and so do
+  carts and ships (`CartsAndShips`).
+- Personal chests of others and storage behind a ward you're not on are left alone, and so is a chest someone has open.
+  When you play with others, a chest that another player's game is looking after at that moment doesn't count either.
+- Gear in chests is never used up by a recipe (`KeepGear`): carry the weapon you want to use.
+- It turns itself off when AzuCraftyBoxes or CraftFromContainers is installed.
+
+Config section `[CraftFromChests]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
@@ -242,6 +348,85 @@ Config section `[SmartStorage]`.
   animals count too, so stalking prey still costs stamina (`AnimalsCount`).
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
+
+### Swimming and diving
+- **Swimming** (`[Swimming]`): you swim faster as your Swim skill grows, up to twice as fast at skill 100
+  (`MaxSpeedMultiplier`), and use less stamina. Hold the run key to swim 1.6x faster for twice the stamina (`FastSwim`).
+  Stop and tread water to get stamina back (`TreadWaterNormalRegen`). The skill levels 1.5x faster (`SkillXpMultiplier`).
+- **Diving** (`[Diving]`): hold Left Ctrl (`DiveKey`, or the crouch button on a controller) to go down and Space to go
+  up. Let go and you stay at that depth. Being under water uses 3 stamina a second (`StaminaDrainPerSecond`), on the sea
+  floor too, and at 0 you start to drown. `MaxDiveDepth` sets a limit.
+- **Under water** (`[UnderwaterView]`): the view gets a water-coloured fog. `FogColor`, `FogDensity` and `Brightness`
+  change how it looks.
+
+### Trees grow back
+Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
+then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and
+time passes while you sleep or are elsewhere. Remove the stump, or the sapling, to keep the ground clear. Growth waits
+while something is built on the spot (`BlockRadius`). Trees without a sapling, such as swamp trees, come straight back
+from the stump after both times. Stumps cut before you had this feature grow back too (`OldStumps`), and
+`ExcludedTrees` lists trees that never do. In multiplayer, everyone should have the mod.
+
+Config section `[RegrowTrees]`.
+
+### Craft several at once
+Config section `[CraftSeveral]`.
+- Beside the Craft button you choose how many to make: `-`, `+` and `Max`, with the most you can make right now shown
+  behind the amount. The material list shows the cost of all of them.
+- The items are made one at a time: each run of the bar takes one item's materials and gives one item. Cancel, Esc or
+  Tab stops, and you keep what is already made. `SecondsPerItem` (2) sets how long each takes.
+- Shift+click changes the amount by 10 (`ShiftStep`), Ctrl+click goes to the most or back to 1. On a controller: D-pad
+  left and right, with LT for bigger steps and RT for the most (`ControllerButtons`).
+- It replaces the game's own "Craft x 5" on Shift (`ReplaceCraftX5`). Several weapons each get their own quality tier.
+- `MaxAmount`, `CapToAffordable` and `ControlsWidth` set the limits and the room for the buttons.
+
+### More hearth sizes
+Config section `[HearthSizes]`.
+- The hammer has three more hearths, right after the normal one (which is about 4x3): 4x4 for 20 stone, 4x2 for 10 and
+  2x2 for 5. They need a stonecutter and give the same comfort and warmth as the normal hearth.
+- Flames, smoke, light and the part that burns you fit the size of the hearth (`FitFlames`).
+- `Sizes` is the list, written `width x depth : stone`, from 1 to 10 metres. Add `3x3:12`, for example. Taking a size off
+  the list only hides it from the hammer: hearths you placed stay.
+- In multiplayer, everyone needs the mod to see these hearths. Without the mod they are gone from view.
+
+### Coal Bin
+Config sections `[StoragePieces]`, `[StoragePieces.Coal]` and `[StoragePieces.Pickup]`.
+- An open bin that links charcoal kilns to smelters. Build it near a workbench: Furniture tab, 25 wood and 4 bronze nails
+  (`CoalBinRecipe`). It opens like a chest with 18 slots (`CoalBinWidth`, `CoalBinHeight`) and only takes coal (`CoalOnly`).
+- Coal from the 4 closest kilns within 8 m goes straight into it (`CatchKilnCoal`, `MaxKilns`, `LinkRange`). When it's full,
+  coal drops from the kiln as usual.
+- The 4 closest smelters or blast furnaces within 8 m take their coal from it (`FeedSmelters`, `FeedBlastFurnace`,
+  `MaxSmelters`). They hold 10 more coal (`CoalBinExtraFuel`) and work 10% faster (`CoalBinSpeedPercent`). A second bin
+  doesn't add to that.
+- The coal shows as a heap: empty, 1/3, 2/3 or full (`ShowCoal`, `FillSteps`). Glowing lines show what a bin is linked to.
+- Coal that lies within 4 m for 5 seconds is picked up (`PickUpFromGround`, `Range`, `Delay`, `ScanInterval`).
+- `CoalBinEnabled` turns it off. Bins you built then stay as plain chests. In multiplayer, everyone needs the mod.
+
+### HUD panel
+One carved steel panel in the lower left instead of the game's separate health, stamina, eitr, adrenaline, food and
+Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
+- **Boss diamond:** a portrait of the boss whose power you have selected. A dark sweep and a timer cover it while the power
+  recharges. A power from another mod shows its own icon.
+- **Bars:** health and stamina always, eitr and adrenaline only while your food or gear gives you some (`ShowNumbers`,
+  `EmptyFlash`).
+- **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), and in a second row above them up
+  to three kinds of mead you carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
+  `SmallDiamondSize` sets their size, and `TwoRows` off puts all six in one long row.
+- `Position`, `Scale`, `BarNumberSize`, `SmallNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
+  the panel. `HideGameBars` off shows the game's own displays as well.
+
+### Map frame, clock, status rows, compass and pickup notices
+The rest of the HUD in the same steel art. Every piece has its own config section with an `Enabled` switch, and changes
+apply right away.
+- **Map frame** (`[HudMinimap]`): a carved edge around the small map.
+- **Clock** (`[HudClock]`): the day and time under the small map. The sun rises at 6:00 and sets at 18:00. `TwelveHour`
+  shows 1:25 PM instead of 13:25, and `ShowDay` hides the day number.
+- **Status rows** (`[HudStatus]`): Rested, Wet, Cold and other effects under the clock, with their name and time left.
+  After `RowsPerColumn` rows, or when it reaches the pickup notices, the list goes on in a second column.
+- **Compass** (`[HudCompass]`): turns with the camera, north in blue. `Degrees` sets how much of the horizon it shows.
+  It hides while a boss's health bar or a raid's name is at the top (`HideForBars`).
+- **Pickup notices** (`[HudPickups]`): what you pick up, in the lower right corner. More of the same item adds to its
+  plate. `Seconds` and `MaxPlates` set how long and how many.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
