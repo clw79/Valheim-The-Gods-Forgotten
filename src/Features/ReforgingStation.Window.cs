@@ -187,6 +187,8 @@ namespace TheGodsForgotten
             // The chosen item.
             _itemIcon.enabled = _itemRing.enabled = _itemText.enabled = has;
             _itemHint.enabled = !has;
+            if (!has) _itemHint.text = "Click a weapon, bow, shield or piece of armour in your inventory.\n\n<size=85%>" +
+                StationUpgrades.Summary() + "</size>";
             if (has)
             {
                 QualityTiers.Tier now = CurrentTier();
@@ -203,7 +205,7 @@ namespace TheGodsForgotten
                 slot.Root.SetActive(used);
                 if (!used) continue;
                 Cost c = _cost[i];
-                int have = player.GetInventory().CountItems(c.Name);
+                int have = Materials.Count(player.GetInventory(), c.Name);
                 slot.Icon.sprite = c.Item.m_itemData.GetIcon();
                 slot.Name.text = Localization.instance.Localize(c.Name);
                 slot.Count.text = have + " / " + c.Amount;
@@ -342,7 +344,6 @@ namespace TheGodsForgotten
             _itemIcon = ItemBox(48f, 170f, 104f, out _itemRing, true);
             _itemText = Label("ItemText", _window, 166f, 164f, 196f, 166f, 19f, _font, Text, TextAlignmentOptions.TopLeft);
             _itemHint = Label("ItemHint", _window, 166f, 164f, 190f, 150f, 19f, _font, Dim, TextAlignmentOptions.TopLeft);
-            _itemHint.text = "Click a weapon, bow, shield or piece of armour in your inventory.";
 
             // Left: what it costs.
             AddSection("Cost", "Materials", 30f, 350f, 340f, 206f);
