@@ -184,6 +184,7 @@ namespace TheGodsForgotten
             ApplyTo(settings.transform, null, null, SettingsGoldShare.Value);
             ApplyPanels(settings);
             ApplyOrnateButtons(settings.transform, null);
+            WingWindows(settings.transform);
         }
 
         // Goes through everything under root once: colour blocks, remembered colours, text, tinted

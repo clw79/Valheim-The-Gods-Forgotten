@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.56.0
+The window look is finished (`[InGameColors]`).
+- **Tooltips** (`Tooltips`): pointing at an item, skill or button shows a steel frame over dark stone, with blue
+  instead of orange and yellow text. Quality tier names keep their colours. `TooltipFrameScale` and `TooltipPadding`
+  set the size of the frame and the room around the text.
+- **Title wings** (`TitleWings`, `TitleWingSize`): red wings on both sides of window titles: your name, Crafting,
+  chests, skills, trophies and Settings. They replace the game's thin copper lines.
+- **Tab icons** (`TabIcons`, `TabIconColor`): the raven, valknut, shield, trophy and swords are carved steel, with a
+  blue glow when you point at them.
+
 ## 0.55.0
 - New feature: six station upgrades shared by the Reforging Station and the Runic Imbuing Table (`[StationUpgrades]`).
   Build them with the hammer, close to the tables. Each opens the next age of gear at every table in range:
