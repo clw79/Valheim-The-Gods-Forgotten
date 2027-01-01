@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0
+- New feature **EasyPlanting** (`[EasyPlanting]`): plant a grid of crops in one click, sized with the arrow keys and lined
+  up with your existing rows. `Shift+E` harvests everything ripe within 10 m.
+- New feature **PlantEverything** (`[PlantEverything]`): the cultivator plants berry bushes, mushrooms, flowers, four more
+  trees, and spots for loose branches, stones and flint. Seeds drop when you pick wild plants, and planted ones can be
+  dug up again.
+
 ## 0.38.0
 - New feature **FlatLevel** (`[FlatLevel]`): modes for the hoe's Level ground. F7 steps through them.
   - **Flat**: completely flat ground. It keeps the height of your first swing wherever you walk.
