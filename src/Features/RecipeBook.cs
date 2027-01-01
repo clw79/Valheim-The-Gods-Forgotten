@@ -101,7 +101,7 @@ namespace TheGodsForgotten
         {
             Player player = Player.m_localPlayer;
             if (player == null || player.IsDead() || player.InCutscene() || player.IsTeleporting()) return false;
-            if (Util.Typing() || Menu.IsVisible() || Minimap.IsOpen() || StoreGui.IsVisible()) return false;
+            if (Util.Typing() || Menu.IsVisible() || Minimap.IsOpen() || StoreGui.IsVisible() || PortalHubMenu.BlocksInput) return false;
             if (Hud.InRadial() || Hud.InBuildUi() || Hud.IsPieceSelectionVisible()) return false;
             if (UnifiedPopup.IsVisible() || (TextViewer.instance != null && TextViewer.instance.IsVisible())) return false;
             return !TypingInABox();
@@ -252,13 +252,14 @@ namespace TheGodsForgotten
                 return !RecipeBookWindow.BlocksInput || CraftTimer(__instance) >= 0f;
             }
 
-            // The mouse wheel scrolls the book, so the camera must not zoom with it.
+            // The mouse wheel scrolls the book, so the camera must not zoom with it. The portal list (PortalHub) scrolls
+            // too and is handled here: two hooks that each put the zoom back could leave it stuck at 0.
             [HarmonyPatch(typeof(GameCamera), "UpdateCamera")]
             [HarmonyPrefix]
             private static void NoZoom(GameCamera __instance, out float __state)
             {
                 __state = __instance.m_zoomSens;
-                if (RecipeBookWindow.BlocksInput) __instance.m_zoomSens = 0f;
+                if (RecipeBookWindow.BlocksInput || PortalHubMenu.BlocksInput) __instance.m_zoomSens = 0f;
             }
 
             [HarmonyPatch(typeof(GameCamera), "UpdateCamera")]

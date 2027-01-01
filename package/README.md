@@ -820,6 +820,20 @@ Config section `[Timers]`. Look at anything with a countdown and the time left s
 - Each kind has its own switch. Choose "12m 30s" or "12:30" (`TimeFormat`), real or in-game time (`TimeBase`), a
   percentage (`ShowPercent`) and the colour (`TextColor`). Only your own screen changes, so other players don't need it.
 
+### Portal list
+Walk into any portal and pick where to go from a list of every other portal that has a name, instead of pairing two
+portals with the same name.
+- **Name a portal** with E, up to 32 characters (`NameLength`). A portal without a name still works as a way in, but
+  isn't in the list.
+- **Pick** with a click, Up/Down and Enter, Page Up/Page Down, 1-9 for the first nine, or a controller. Esc cancels.
+- The list is sorted by name or distance (`SortBy`) and shows how far away each portal is (`ShowDistance`).
+- The game's rules still count: no ore or metal unless `AllowAllItems` is on, and the world settings that block portals.
+- **Build into walls** (`PlaceInsideWalls`): portals can overlap walls, floors and rock. Works with the list off too.
+- In multiplayer the server needs the mod for the full list. Without it, far-away portals may be missing
+  (`ServerTimeout` is how long to wait for the server).
+
+Config section `[PortalHub]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.
