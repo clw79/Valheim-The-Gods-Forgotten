@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.52.0
+- New: fifteen more foods to cook (`[MoreFood]`). Twelve use the game's own ingredients, from Honeyberry Mash to
+  Cinderroot Chowder in the Ashlands. All are made at the cauldron, never by hand.
+- Three of them use meat from Therzie's Monstrum and can only be made with that mod installed. It is never required.
+- Every food has its own switch, ingredients, station and numbers in the config.
+
 ## 0.51.0
 - New: under each bow and crossbow on the hotbar (`[AmmoTag]`) you see the arrow or bolt it will shoot and how many you
   carry. The number turns into a red 0 when you run out.

@@ -222,6 +222,36 @@ Chests you already opened keep their old loot.
 
 Config section `[ShipwreckLoot]`.
 
+### More food
+Fifteen more foods to cook, from the Meadows to the Ashlands. Each is about as strong as the game's own food from the same
+biome. Config section `[MoreFood]`, and one section per food (such as `[MoreFood.FenfireHotpot]`) for its ingredients,
+station, amount and numbers.
+
+| Food | Made of | Made at | Health / stamina / eitr |
+|---|---|---|---|
+| Honeyberry Mash | 4 raspberries, 2 honey | cauldron | 12 / 38 / 0 |
+| Hearthkeeper's Hash | 1 boar meat, 2 mushrooms, 1 carrot | cauldron | 28 / 28 / 0 |
+| Forest Hunter's Stew | 1 cooked deer meat, 2 mushrooms, 1 thistle | cauldron | 42 / 18 / 0 |
+| Forager's Carrot Cakes | 2 carrots, 4 blueberries, 1 honey | cauldron | 16 / 44 / 0 |
+| Fenfire Hotpot | 1 boar meat, 2 turnips, 1 thistle | cauldron 2 | 52 / 20 / 0 |
+| Frostwatcher's Broth | 1 cooked wolf meat, 1 carrot, 1 turnip | cauldron 3 | 38 / 38 / 0 |
+| Summit Trail Bites | 2 onions, 4 blueberries, 1 honey | cauldron 3 | 20 / 62 / 0 |
+| Goldenheath Flatbread | 4 barley flour, 1 onion, 1 honey | cauldron 4 | 24 / 72 / 0 |
+| Lox and Root Bake | 1 cooked lox meat, 2 turnips, 2 barley flour | cauldron 4 | 72 / 24 / 0 |
+| Dvergr Harvest Bowl | 3 jotun puffs, 2 onions, 1 honey | cauldron 5 | 26 / 82 / 0 |
+| Mistcap Ragout | 3 magecaps, 1 seeker meat, 1 jotun puff | cauldron 5 | 28 / 14 / 82 |
+| Cinderroot Chowder | 2 vineberry clusters, 2 smoke puffs, 1 seeker meat | cauldron 6 | 45 / 45 / 45 |
+| Snarler and Root Stew | 1 cooked fox meat, 2 carrots, 1 mushroom | cauldron | 26 / 32 / 0 |
+| Blackwood Bear Pot | 1 cooked bear steak, 1 onion, 1 thistle | cauldron 3 | 62 / 22 / 0 |
+| Bloodgill Shore Bake | 1 cooked Bloodgill meat, 1 onion, 2 barley flour | cauldron 4 | 25 / 74 / 0 |
+
+- They last 25 minutes, Honeyberry Mash 20.
+- They are only made at a food station, never by hand in the plain crafting window.
+- The last three need meat from Therzie's Monstrum. Without that mod they can't be made, and nothing else changes
+  (`MonstrumFoods`).
+- The game's cook-everything and eat-everything achievements don't count these foods.
+- In multiplayer, everyone needs the mod to see them.
+
 ### Instant loot
 Creatures drop their loot the moment they die, at the spot where they died, instead of a few seconds later when the
 body vanishes. Loot no longer ends up wherever the body rolled to, and amounts and chances stay the same. In multiplayer,
