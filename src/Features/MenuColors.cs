@@ -510,7 +510,7 @@ namespace TheGodsForgotten
             return result;
         }
 
-        private static Texture2D ReadRegion(Texture2D src, Rect r, int w, int h)
+        internal static Texture2D ReadRegion(Texture2D src, Rect r, int w, int h)
         {
             RenderTexture rt = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
             RenderTexture prev = RenderTexture.active;
