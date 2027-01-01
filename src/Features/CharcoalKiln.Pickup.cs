@@ -19,8 +19,6 @@ namespace TheGodsForgotten
         private static readonly int ThrownKey = "TGF_Thrown".GetStableHashCode();
 
         private static readonly AccessTools.FieldRef<ItemDrop, ZNetView> DropView = AccessTools.FieldRefAccess<ItemDrop, ZNetView>("m_nview");
-        private static readonly Action<ItemDrop> SaveDrop =
-            AccessTools.MethodDelegate<Action<ItemDrop>>(AccessTools.Method(typeof(ItemDrop), "Save"));
         private static readonly Func<ItemDrop, double> SecondsOnGround =
             AccessTools.MethodDelegate<Func<ItemDrop, double>>(AccessTools.Method(typeof(ItemDrop), "GetTimeSinceSpawned"));
 
@@ -63,24 +61,12 @@ namespace TheGodsForgotten
             if (OnlyThrown.Value && !view.GetZDO().GetBool(ThrownKey) || SecondsOnGround(drop) < PickUpDelay.Value) return;
             Inventory inventory = rack.Container.GetInventory();
             if (!inventory.CanAddItem(item, 1)) return;
-            // Another player's game looks after this item: ask for it, and take it on a later turn.
-            if (!view.IsOwner()) { drop.RequestOwn(); return; }
-
-            // Put a copy in. What is left over in the copy afterwards didn't fit.
-            int had = item.m_stack;
-            ItemDrop.ItemData copy = item.Clone();
-            int left = inventory.AddItem(copy) ? 0 : copy.m_stack;
-            if (left >= had) return;
-            if (left == 0) ZNetScene.instance.Destroy(drop.gameObject);
-            else
-            {
-                item.m_stack = left;
-                SaveDrop(drop);
-            }
+            int moved = GroundItem.MoveInto(inventory, drop);
+            if (moved == 0) return;
 
             Player player = Player.m_localPlayer;
             if (PickUpMessage.Value && player != null && Vector3.Distance(player.transform.position, rack.transform.position) < 20f)
-                player.Message(MessageHud.MessageType.TopLeft, item.m_shared.m_name + " x" + (had - left) + " > " + rack.Container.m_name);
+                player.Message(MessageHud.MessageType.TopLeft, item.m_shared.m_name + " x" + moved + " > " + rack.Container.m_name);
         }
 
         [HarmonyPatch(typeof(ItemDrop), nameof(ItemDrop.OnPlayerDrop))]

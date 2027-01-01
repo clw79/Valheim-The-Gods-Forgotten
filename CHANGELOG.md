@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.69.0
+- The **Ore Rack** picks up ore and scrap lying on the ground around it, up to 4 m from its sides (`PickUpRange`), after 2 seconds
+  (`PickUpDelay`). Ore you mined there counts as well as ore you threw down; `OnlyThrown` limits it to thrown ore. An empty rack
+  works too. `PickUpOre` in `[OreRack]` turns it off.
+- Fix for multiplayer: a chest or Wood Rack could double a part of a pile on the ground, when another player's chest or rack
+  had just taken the rest of it.
+
 ## 0.68.0
 - New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
   water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.

@@ -26,8 +26,6 @@ namespace TheGodsForgotten
         private static readonly int ThrownKey = "TGF_Thrown".GetStableHashCode();
         private static readonly AccessTools.FieldRef<ItemDrop, ZNetView> dropViewRef =
             AccessTools.FieldRefAccess<ItemDrop, ZNetView>("m_nview");
-        private static readonly Action<ItemDrop> saveDrop =
-            AccessTools.MethodDelegate<Action<ItemDrop>>(AccessTools.Method(typeof(ItemDrop), "Save"));
 
         private static void BindPickup(ConfigFile config)
         {
@@ -139,23 +137,12 @@ namespace TheGodsForgotten
             Container chest = BestChest(drop.transform.position, item);
             // An open chest: wait until it is closed. Another player's game looks after it: that game does it.
             if (chest == null || !ChestHelper.Usable(chest)) return;
-            if (!view.IsOwner()) { drop.RequestOwn(); return; }   // ask for the item, and take it on a later turn
-
-            // Put a copy in. What is left over in the copy afterwards didn't fit.
-            int had = item.m_stack;
-            ItemData copy = item.Clone();
-            int left = chest.GetInventory().AddItem(copy) ? 0 : copy.m_stack;
-            if (left >= had) return;
-            if (left == 0) ZNetScene.instance.Destroy(drop.gameObject);
-            else
-            {
-                item.m_stack = left;
-                saveDrop(drop);
-            }
+            int moved = GroundItem.MoveInto(chest.GetInventory(), drop);
+            if (moved == 0) return;
 
             Player player = Player.m_localPlayer;
             if (PickUpMessage.Value && Vector3.Distance(player.transform.position, chest.transform.position) < 20f)
-                player.Message(MessageHud.MessageType.TopLeft, item.m_shared.m_name + " x" + (had - left) + " > " + chest.m_name);
+                player.Message(MessageHud.MessageType.TopLeft, item.m_shared.m_name + " x" + moved + " > " + chest.m_name);
         }
 
         private static Container BestChest(Vector3 point, ItemData item)
