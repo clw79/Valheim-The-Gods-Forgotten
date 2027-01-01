@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.46.0
+- New: **extra slots** (`[ExtraSlots]`). A panel beside the inventory with 21 more slots: helmet, cape, chest, legs, two
+  utility items, three each for meads, food and arrows, three for any item and three for keys.
+- Armour you put on moves into its slot, so it no longer takes up room in your bag.
+- You can wear two different utility items at once, such as the belt and the wishbone (`SecondUtility`).
+- Alt+1 to 3 loads arrows, Alt+4 to 6 eats food and Alt+7 to 9 drinks mead from the slots.
+- The small diamonds of the HUD panel show your food and mead slots with how many you have. Food you eat counts down in
+  its diamond, which then shows the slot again. Mead that is only in your bag no longer shows (`HudDiamonds`).
+- Before you remove the mod or go back to an older version, read "Extra slots" in the README.
+
 ## 0.45.0
 - New: **hand-drawn map pins** (`[MapPins]`). A panel on the big map has 136 pins in nine groups: buildings, places,
   resources, plants, bosses, creatures and more. Pick one and double-click the map.
