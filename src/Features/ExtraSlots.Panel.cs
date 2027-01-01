@@ -29,9 +29,9 @@ namespace TheGodsForgotten
             ShowPictures = config.Bind(Section, "ShowPictures", true, "Show a faint picture of what goes in an empty slot.");
             DimWrongSlots = config.Bind(Section, "DimWrongSlots", true,
                 "While you drag an item, darken the slots it doesn't fit.");
-            PanelOffset = config.Bind(Section, "PanelOffset", Vector2.zero, "Move the panel (x right, y down).");
+            PanelOffset = config.Bind(Section, "PanelOffset", Vector2.zero, "Move the panel from its place in the middle (x right, y down).");
             PanelScale = config.Bind(Section, "PanelScale", 1f, new ConfigDescription(
-                "Size of the panel. It also shrinks by itself when it would cover the crafting window.",
+                "Size of the panel. It also shrinks by itself when there is too little room beside the crafting window.",
                 new AcceptableValueRange<float>(0.5f, 1.5f)));
             Hotkeys = config.Bind(Section, "Hotkeys", true, "Use the arrow, food and mead slots with the keys below.");
             BindKeys(config, Kind.Arrows, "Arrows", KeyCode.Alpha1, "Load the arrows in arrow slot ");
@@ -100,24 +100,45 @@ namespace TheGodsForgotten
             MenuColors.StylePanel(go.GetComponent<Image>(), true);
         }
 
-        private static readonly Vector3[] corners = new Vector3[4];
+        private const float Edge = 6f;   // the least room kept on both sides of the panel
 
-        // Puts the panel to the right of the armour and weight tabs, and makes it smaller if the crafting window
-        // is in the way.
+        internal static bool PanelShown { get { return panel != null && panel.gameObject.activeInHierarchy; } }
+
+        // Puts the panel in the middle between the tabs beside your bag and what is on the right (the crafting window, or
+        // the Recipes button that sticks out beside it), with its top level with the top of the bag. It gets smaller when
+        // there is too little room.
         private static void PlacePanel(InventoryGui gui)
         {
             RectTransform bag = gui.m_player;
-            float edge = bag.rect.xMax;
-            float left = Mathf.Max(edge, Mathf.Max(RightOf(gui.m_armor, bag), RightOf(gui.m_weight, bag))) + 6f + PanelOffset.Value.x;
-            float scale = PanelScale.Value;
-            if (gui.m_crafting != null && gui.m_crafting.gameObject.activeInHierarchy)
-            {
-                gui.m_crafting.GetWorldCorners(corners);
-                float room = bag.InverseTransformPoint(corners[0]).x - 6f - left;
-                if (room > 0f) scale = Mathf.Clamp(room / panel.sizeDelta.x, 0.5f, scale);
-            }
+            Rect board = SideTab.Board(bag, bag);
+            float left = Mathf.Max(board.xMax, Mathf.Max(RightOf(gui.m_armor, bag), RightOf(gui.m_weight, bag)));
+            float scale;
+            float x = Middle(left, LeftOfCrafting(gui, bag), panel.sizeDelta.x, PanelScale.Value, out scale);
             panel.localScale = new Vector3(scale, scale, 1f);
-            panel.anchoredPosition = new Vector2(left - edge, -PanelOffset.Value.y);
+            panel.anchoredPosition = new Vector2(x - bag.rect.xMax + PanelOffset.Value.x,
+                                                 board.yMax - bag.rect.yMax - PanelOffset.Value.y);
+        }
+
+        // Where a panel this wide starts to be in the middle between left and right, and how big it can be there.
+        internal static float Middle(float left, float right, float width, float wanted, out float scale)
+        {
+            scale = wanted;
+            if (right <= left) return left + Edge;   // nothing on the right, or no room at all
+            scale = Mathf.Min(wanted, Mathf.Max(0.5f, (right - left - 2f * Edge) / width));
+            return Mathf.Max(left + Edge, (left + right - width * scale) / 2f);
+        }
+
+        // Where the windows on the right begin, in the bag's own space.
+        private static float LeftOfCrafting(InventoryGui gui, RectTransform bag)
+        {
+            float left = float.MaxValue;
+            foreach (RectTransform window in new[] { gui.m_crafting, gui.m_info })
+                if (window != null && window.gameObject.activeInHierarchy)
+                    left = Mathf.Min(left, SideTab.Board(window, bag).xMin);
+            var recipes = gui.m_info != null ? gui.m_info.Find(RecipeBook.ButtonName) as RectTransform : null;
+            if (recipes != null && recipes.gameObject.activeInHierarchy)
+                left = Mathf.Min(left, SideTab.RectIn(recipes, bag).xMin);
+            return left < float.MaxValue ? left : float.MinValue;
         }
 
         // How far right the tab holding this text reaches, in the bag's own space.
@@ -127,8 +148,7 @@ namespace TheGodsForgotten
             Transform tab = text.transform;
             while (tab.parent != null && tab.parent != bag) tab = tab.parent;
             if (tab.parent != bag || !tab.gameObject.activeInHierarchy) return float.MinValue;
-            ((RectTransform)tab).GetWorldCorners(corners);
-            return bag.InverseTransformPoint(corners[2]).x;
+            return SideTab.RectIn((RectTransform)tab, bag).xMax;
         }
 
         private static void LayOut(InventoryGrid grid)

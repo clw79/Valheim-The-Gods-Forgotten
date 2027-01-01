@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.68.1
+- Backpack: the window is as wide as your bag, and its slots sit right under the bag's slots, also under an open chest. Its
+  tabs no longer reach into the extra slots panel. When there isn't room for every row, the slots keep their size and you
+  scroll with the mouse wheel or the bar on the right, where the window used to shrink.
+- ExtraSlots: the panel's top is level with the bag and the character panel, and it sits in the middle between the bag's
+  tabs and the Recipes button.
+- HudCompass: the compass hides while the extra slots panel covers it (`HideForSlots`).
+
 ## 0.68.0
 - New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
   water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.

@@ -154,12 +154,20 @@ namespace TheGodsForgotten
 
         // The visible window, in the window's own space. The game lays its windows out in a different area than the one
         // it draws: what you see is a child named Bkg.
-        private static UnityEngine.Rect Board(RectTransform window)
+        private static UnityEngine.Rect Board(RectTransform window) { return Board(window, window); }
+
+        // The same, measured in another window's space, so two windows can be lined up with each other.
+        internal static UnityEngine.Rect Board(RectTransform window, RectTransform space)
         {
             var board = window.Find("Bkg") as RectTransform;
-            if (board == null) return window.rect;
-            board.GetWorldCorners(corners);
-            Vector3 low = window.InverseTransformPoint(corners[0]), high = window.InverseTransformPoint(corners[2]);
+            return RectIn(board != null ? board : window, space);
+        }
+
+        // Where a part of the screen sits, in the space of a window.
+        internal static UnityEngine.Rect RectIn(RectTransform part, RectTransform space)
+        {
+            part.GetWorldCorners(corners);
+            Vector3 low = space.InverseTransformPoint(corners[0]), high = space.InverseTransformPoint(corners[2]);
             return UnityEngine.Rect.MinMaxRect(low.x, low.y, high.x, high.y);
         }
 

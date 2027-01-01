@@ -14,7 +14,7 @@ namespace TheGodsForgotten
     {
         private const string Section = "HudCompass";
 
-        internal static ConfigEntry<bool> Enabled, HideForBars;
+        internal static ConfigEntry<bool> Enabled, HideForBars, HideForSlots;
         internal static ConfigEntry<float> Width, Degrees;
         internal static ConfigEntry<Vector2> Offset;
 
@@ -30,6 +30,8 @@ namespace TheGodsForgotten
                 new ConfigDescription("How much of the horizon the strip shows, in degrees.", new AcceptableValueRange<float>(60f, 330f)));
             HideForBars = config.Bind(Section, "HideForBars", true,
                 "Hide the compass while a boss's health bar or a raid's name is showing, since the game puts those at the top too.");
+            HideForSlots = config.Bind(Section, "HideForSlots", true,
+                "Hide the compass while the extra slots panel is open, since that panel covers it.");
             Offset = config.Bind(Section, "Offset", new Vector2(0f, -20f),
                 "Where the strip sits, from the middle of the screen's upper edge (x right, y up).");
             Plugin.Harmony.PatchAll(typeof(Patches));
@@ -103,7 +105,8 @@ namespace TheGodsForgotten
                 Camera cam = Utils.GetMainCamera();
                 bool busy = HideForBars.Value &&
                     ((hud.m_eventBar != null && hud.m_eventBar.activeSelf) || (EnemyHud.instance != null && EnemyHud.instance.ShowingBossHud()));
-                bool show = HudKit.InPlay() && cam != null && !busy;
+                bool covered = HideForSlots.Value && InventoryGui.IsVisible() && ExtraSlots.PanelShown;
+                bool show = HudKit.InPlay() && cam != null && !busy && !covered;
                 HudKit.SetActive(_strip, show);
                 if (!show) return;
 
