@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.66.0
+- New feature **Timers** (`[Timers]`): look at crops, fermenters, smelters, cooking stations, beehives, sap extractors, eggs,
+  animals, fires, picked berry bushes or tree stumps to see how long is left. Each kind has its own switch, and `TimeFormat`,
+  `TimeBase`, `ShowPercent` and `TextColor` change how the time looks.
+
 ## 0.65.0
 - New feature **DeathPins** (`[Map - Death Pins]`): death markers clear themselves. Once your gravestone is gone, its marker
   leaves the map a few seconds later. Old markers with no grave clear when you come within 40 m (`CheckRange`).
