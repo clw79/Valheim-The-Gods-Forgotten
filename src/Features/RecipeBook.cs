@@ -164,7 +164,7 @@ namespace TheGodsForgotten
 
         // ---------------------------------------------------------------- the button
 
-        private const string ButtonName = "TGF_RecipeBookButton";
+        internal const string ButtonName = "TGF_RecipeBookButton";
 
         // A small stone tab on the left edge of the character panel, which sits right above the crafting window.
         private static void EnsureButton(InventoryGui gui)

@@ -521,7 +521,7 @@ All five have the same size, colours and spacing, and stay between the top and b
   change the look, and each tab has its own switch.
 
 ### Extra slots
-Config section `[ExtraSlots]`. A panel beside the inventory with 21 more slots.
+Config section `[ExtraSlots]`. A panel in the middle, between the inventory and the crafting window, with 21 more slots.
 - **Worn gear:** helmet, cape, chest, legs and two utility items (`WornSlots`). Putting something on moves it into its slot,
   taking it off moves it back to your bag, and dropping it on the slot puts it on.
 - **Two utility items** at once, such as the belt and the wishbone (`SecondUtility`). You can't wear two of the same, and only
@@ -700,6 +700,7 @@ apply right away.
 - **Status rows** (`[HudStatus]`): Rested, Wet, Cold and other effects under the clock, with their name and time left.
   After `RowsPerColumn` rows, or when it reaches the pickup notices, the list goes on in a second column.
 - **Compass** (`[HudCompass]`): turns with the camera, north in blue. `Degrees` sets how much of the horizon it shows.
+  It hides while the extra slots panel is open, which covers it (`HideForSlots`).
   It hides while a boss's health bar or a raid's name is at the top (`HideForBars`).
 - **Pickup notices** (`[HudPickups]`): what you pick up, in the lower right corner. More of the same item adds to its
   plate. `Seconds` and `MaxPlates` set how long and how many.
@@ -736,7 +737,8 @@ once your gravestone is gone.
 ### Backpack
 Config section `[Backpack]`. A backpack you wear, with its own storage.
 - **Make it** at the workbench, and put it on like a belt. While you wear it, its window shows under your inventory, or
-  under the chest when one is open. The window has a Sort tab (right-click changes the order),
+  under the chest when one is open, with its slots in line with the bag's. When not every row fits on the screen, scroll
+  with the mouse wheel or the bar on the right. The window has a Sort tab (right-click changes the order),
   a Take All tab that moves everything to your bag (what doesn't fit stays), and a weight tab.
 - **Upgrade it** four times on the workbench's Upgrade tab. What is in it stays in it.
 
