@@ -355,6 +355,26 @@ every player should have it on.
 
 Config section `[InstantLoot]`.
 
+### Creature stars
+Creatures can have up to 5 stars instead of 2, and the world grows with you.
+- **Limit:** 2 stars at first, then 3, 4 and 5 after two, four and six bosses beaten (`BossesPerStar`, `MaxStars`).
+- **Chance:** 10% per star in the middle of the map, rising to 40% at its edge (`CenterChance`, `EdgeChance`). At most one
+  5-star creature lives in the same area (`AreaCount`, `AreaRadius`).
+- **Strength:** up to 2 stars as in the normal game. Each star above that adds 40% health, 10% damage and one more normal
+  helping of loot, so a 5-star creature has 4.2 times the health, 2.3 times the damage and 7 times the loot. Every star
+  makes a creature 10% bigger (`SizePerStar`).
+- **Powers** (`[CreatureStars.Powers]`): from 3 stars a creature has one power, shown in its name, such as "Frost Troll".
+  Frost, Fiery, Venom and Storm add that kind of damage, Swift is faster, Armoured takes less damage, Regenerating heals
+  when left alone, Vampiric heals when it hurts you, Splitting breaks into two weaker ones, and Thorned hurts you a little
+  when you hit it up close. Each can be switched off.
+- **Gear** (`[CreatureStars.Gear]`): from 4 stars a creature can drop a weapon or piece of armour with a good quality tier.
+- Bosses never get stars or powers, and tamed creatures have no powers. In multiplayer every player should use the same
+  settings. Don't use it together with another mod that changes creature levels.
+- To try it: with `devcommands` on, `tgf_star Greydwarf 5 Frost` makes one in front of you, and `tgf_star` alone shows the
+  star limit and chance where you stand.
+
+Config section `[CreatureStars]`.
+
 ### Crossbows stay loaded
 A loaded crossbow stays loaded until you fire it, even after switching weapons, swimming, putting it in a chest or
 logging out. Each crossbow remembers this for itself. Reloading takes as long as in the normal game.
