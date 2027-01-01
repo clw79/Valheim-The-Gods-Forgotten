@@ -267,6 +267,15 @@ Config section `[OreSupport]`.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
 
+### Arrows and bolts on the hotbar
+Under each bow and crossbow on the hotbar you see the arrow or bolt it will shoot, lying flat against the slot, and
+how many you carry.
+- It is the ammo you have equipped if it fits the weapon, otherwise the first one in your inventory, the same as the game shoots.
+- All stacks of that ammo are counted together. When you have none left you see a red 0 (`ShowWhenEmpty`).
+- Size, distance from the slot and the colours can be changed (`Scale`, `Gap`, `NumberColor`, `EmptyColor`).
+
+Config section `[AmmoTag]`.
+
 ### Smart storage
 - **Sort**: an open chest has a Sort tab on its right side. It joins piles of the same item and puts everything in order.
   Right-click the tab to sort by type, name, weight or value (`SortBy`). Take All is a tab below it (`TakeAllTab`),

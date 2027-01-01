@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.51.0
+- New: under each bow and crossbow on the hotbar (`[AmmoTag]`) you see the arrow or bolt it will shoot and how many you
+  carry. The number turns into a red 0 when you run out.
+
 ## 0.49.0
 - New: old items on the ground are cleared away after 30 minutes (`[GroundCleaner]`), also inside your base. Look at an
   item to see how long it has left.
