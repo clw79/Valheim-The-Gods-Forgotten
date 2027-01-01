@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.72.0
+- New feature **MissingPieces** (`[MissingPieces]`): 21 more building pieces on the hammer, all from the mod MissingPieces by
+  BentoG and OrianaVenture. Upper half and quarter wood walls, two triangle wood floors, a narrow wood stair, a finer ladder,
+  flat 2 m thatch and shingle roofs, eight diagonal roof edges, two stone ramps, a 1x1 stone floor, a corner for the stone
+  stairs, and a wooden drawer that stacks and has a text on the front. Costs are the same as in that mod and can be changed
+  (`[MissingPieces - Costs]`), and `LeaveOut` takes pieces off the hammer. Jotunn isn't needed.
+
 ## 0.68.0
 - New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
   water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.
