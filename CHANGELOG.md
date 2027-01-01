@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.63.0
+- New feature **DualAxeCombo** (`[DualAxeCombo]`): dual axes swing right, left, right instead of repeating the first
+  right-hand swing. You can wait up to 0.8 seconds between swings (`ComboWindow`, normally 0.2), and hitting a tree no
+  longer starts the combo over (`KeepComboOnHit`). `Animations` picks which weapons count, and `AllMeleeWeapons` (off)
+  does the same for every melee weapon with a combo.
+
 ## 0.62.0
 - New feature **CharcoalHearth** (`[CharcoalHearth]`): the game's charcoal kiln looks like a round hearth of rough stones,
   with an arched doorway you can see the fire through. Only the look changes: cost, speed, contents and saved kilns stay
