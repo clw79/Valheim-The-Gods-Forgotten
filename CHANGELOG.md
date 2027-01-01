@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.61.0
+- New feature **SmelterLook** (`[SmelterLook]`): the game's smelter gets a new model with dark weathered stones, iron
+  frames around the ore and coal openings and a tray for the bars. Only the look changes: cost, speed, contents and your
+  saved world stay as they are. Smelters you already built get it too.
+
 ## 0.59.0
 - New feature **CreatureStars** (`[CreatureStars]`): creatures can have up to 5 stars instead of 2.
   - The limit starts at 2 and goes up by one for every two bosses beaten (`BossesPerStar`, `MaxStars`). The chance per
