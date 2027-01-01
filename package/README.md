@@ -184,6 +184,80 @@ Config section `[ReforgingStation]` (`BuildCost`, `NeedsRoof`, `CostPercent`, `R
 `HighestAge`, `WindowScale`, `DetailedModel`). `[ReforgingStation.Ages]` lists which ingredients belong to which age. In multiplayer,
 everyone needs the mod to see the station.
 
+### Runic Imbuing Table
+Put magic on your gear. Build the table with the hammer (Crafting tab, 20 stone, 10 fine wood and 2 surtling cores, near a
+workbench).
+
+- **One enchantment per star.** An item without a star can't be imbued. One star holds one enchantment, two stars two, and
+  so on.
+- **Reroll until you like it.** Use the table, click an item in your inventory and press Imbue. It gets a random enchantment
+  from the list for that kind of item. Press Reroll for another one.
+- **Lock it in** (press twice) to keep it for good. Then you can start on the next one if the item has another star.
+
+An enchantment works right away, locked in or not. Quality tier and wear stay the same, and upgrading an item keeps its
+enchantments and makes room for one more. No enchantment comes twice on the same item.
+
+| Item | Enchantments |
+|---|---|
+| Swords and other weapons | Sharpness, Fire Aspect, Knockback, Looting, Smite, Poison, Lightning, Frost, Goliath Killer, Torchlight, Unbreaking |
+| Axes | The same, and Efficiency and Fortune |
+| Bows and crossbows | Power, Punch, Flame, Looting, Smite, Poison, Lightning, Frost, Goliath Killer, Torchlight, Unbreaking, and Faster Reload on crossbows |
+| Helmet, cape, chest, legs | Protection, Fire, Projectile, Poison, Frost and Lightning Protection, Less Stamina Use, More HP, Torchlight, Unbreaking |
+| Shields | The same as armour, and Blocking |
+| Pickaxes | Efficiency, Fortune, Less Stamina Use, Torchlight, Unbreaking |
+
+| Enchantment | What it does |
+|---|---|
+| Sharpness, Power | +10% damage (Power counts the arrow too) |
+| Fire Aspect, Flame, Frost, Lightning | +10% of the weapon's damage as fire, frost or lightning |
+| Poison | +30% as poison (poison doesn't add up in the game, so it needs more) |
+| Knockback, Punch | pushes 60% or 100% harder |
+| Looting | +25% loot from creatures you kill |
+| Smite | +25% damage to skeletons, draugr, ghosts, wraiths and charred |
+| Goliath Killer | +20% damage to creatures at least 1.5 times your size |
+| Faster Reload | crossbows reload 25% faster |
+| Efficiency | +25% damage to trees (axe) or to stone and ore (pickaxe) |
+| Fortune | +25% wood (axe) or stone and ore (pickaxe) |
+| Blocking | +10% block power |
+| Protection | 4% less damage from everything, for each piece |
+| Fire, Projectile, Poison, Frost, Lightning Protection | 25% less of that damage for each piece, at most 75% |
+| Less Stamina Use | 3% less for each piece you wear. On a pickaxe, 15% less for each swing |
+| More HP | +10 health for each piece |
+| Unbreaking | +50% durability |
+| Torchlight | glows like a torch while you hold or wear it |
+
+**Armour sets:** when helmet, cape, chest and legs all have the same protection against fire, frost, poison, lightning or
+projectiles, you are immune to it. A piece can only have one of these five, so a set is immune to one type. A shield
+helps with the 25% steps, but isn't part of the set.
+
+**Runic Essence** is what you pay with, and it only comes from trophies. Open the table's Trophies page, pick a trophy, choose
+how many and press Extract. There is one kind of essence for everything:
+
+| Land | Essence for a common, uncommon and rare trophy | Imbue or reroll for gear of that land |
+|---|---|---|
+| Meadows (wood, stone, flint, leather) | 1 | 3 |
+| Black Forest (bronze) | 2, 3, 4 | 6 |
+| Swamp (iron) | 3, 5, 6 | 9 |
+| Ocean | 16 (serpent) | - |
+| Mountains (silver) | 5, 8, 10 | 15 |
+| Plains (black metal) | 8, 12, 16 | 24 |
+| Mistlands | 12, 18, 24 | 36 |
+| Ashlands | 16, 24, 32 | 48 |
+
+With the mod Monstrum installed, its trophies work too: Snarler 1, Razorback 3, Black Bear 4, Rotting Elk and Rotmaw 5, Bloodgill
+and Grizzly Bear 8, Obsidian Golem 10, Prowler 12, Frozen Soul 36, Snowmauler 48. Monstrum isn't needed for anything.
+
+Boss trophies, quest trophies and any trophy that isn't in the lists can't be used. Only trophies in your own inventory
+count. Locking in is free. Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on. For now the
+table takes the same ages as the Reforging Station (its `HighestAge`). The table's model is a simple one for now.
+
+Config sections: `[ImbuingTable]` (`BuildCost`, `NeedsRoof`, `ImbueTime`, `AlwaysChange`, `EnchantmentsPerStar`,
+`FullSetIsImmune`, `WindowScale`), `[ImbuingTable.EssenceCost]` (price per age), `[ImbuingTable.Trophies]` (which trophies count
+and what each gives), `[ImbuingTable.MonstrumTrophies]` (the same for Monstrum),
+`[ImbuingTable.Essence]` (`StackSize`, `Weight`) and one per enchantment, for example
+`[ImbuingTable.Looting]`, with its `Chance`, `Power` and `Colour`. In multiplayer, everyone needs the mod to see the table
+and the glow, and for Looting, Fortune and Projectile Protection to always work.
+
 ### Marks on item slots
 See what an item is without pointing at it, in the inventory, in chests and on the hotbar (`Hotbar`):
 

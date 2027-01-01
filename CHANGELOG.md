@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.54.0
+- New feature: the Runic Imbuing Table (`[ImbuingTable]`). Build it with the hammer, use it, click a piece of gear in your
+  inventory and press Imbue: the item gets a random enchantment.
+  - An item holds one enchantment per star, so gear without a star can't be imbued.
+  - Reroll as often as you like, then lock the enchantment in and start on the next one. Upgrading keeps them.
+  - Swords and other weapons, axes, bows and crossbows, armour, shields and pickaxes each have their own list, with 26
+    enchantments in all. The README lists them.
+  - Helmet, cape, chest and legs with the same protection make you immune to fire, frost, poison, lightning or projectiles.
+  - You pay with Runic Essence, a new item that only comes from trophies. The table's Trophies page turns trophies from your
+    inventory into essence, and asks before it uses them. Trophies from harder lands give more, and newer gear costs more
+    (`[ImbuingTable.Trophies]`, `[ImbuingTable.EssenceCost]`). Boss and quest trophies can't be used.
+  - Trophies from the mod Monstrum give essence too, if you have it (`[ImbuingTable.MonstrumTrophies]`).
+  - Every enchantment has its own chance and strength.
+  - Essence in nearby chests counts too, with crafting from chests (`[CraftFromChests]`) on.
+  - It takes the same ages of gear as the Reforging Station (`HighestAge`), so wood, stone, flint and leather for now.
+  - The model is a simple stand-in for now.
+
 ## 0.53.0
 - New building: the Brick Kiln (`[CharcoalKiln]`). It works like the game's charcoal kiln and costs the same, with a model
   of its own. Load it through the hatch in its side; the coal comes out at the front.
