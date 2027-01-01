@@ -18,6 +18,7 @@ Read [COLLABORATION.md](COLLABORATION.md) at session start for task ownership, r
 - `src/Assets/` — every file directly here is embedded as `TheGodsForgotten.Assets.<file name>`.
   The picture folders `StartScreens/`, `LoadingScreens/` and `CharacterScreen/` embed only their JPGs, as
   `TheGodsForgotten.Assets.<folder>.<file name>` (Chris keeps his original PNGs beside them).
+  `MapPins/` holds one 64x64 PNG per map pin and `pins.txt`, their names and groups. Swap a PNG to change a pin.
   Adding another embedded folder means a line in the csproj AND in tools/cloud-build/build.sh.
 - `package/` — Thunderstore files (manifest.json, README.md, icon.png 256x256).
 
