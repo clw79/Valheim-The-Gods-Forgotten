@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.0
+- New feature **CookingAutomation** (`[CookingAutomation]`): finished food comes off wooden and iron cooking stations by
+  itself and goes into a nearby chest that already holds the same food.
+
 ## 0.41.0
 - New feature **Salvage** (`[Salvage]`): a third tab at crafting stations breaks gear down into 50% of its materials,
   upgrades included (`ReturnPercent`).
