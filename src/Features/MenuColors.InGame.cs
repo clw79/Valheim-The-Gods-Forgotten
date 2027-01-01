@@ -62,6 +62,8 @@ namespace TheGodsForgotten
                 "How far the in-game menu panel reaches past the buttons, left/right and top/bottom, in UI pixels. " +
                 "Takes effect the next time the game starts.");
             InitNotices(config);
+            InitTooltips(config);
+            InitTitles(config);
             Plugin.Harmony.PatchAll(typeof(InGamePatches));
         }
 
@@ -93,8 +95,10 @@ namespace TheGodsForgotten
                     StyleSelectedRecipe(gui);
                     AddBloodDrips(gui);
                     ApplyOrnateButtons(root, null);
+                    AddInventoryWings(gui);
                 }
             }
+            StyleTabIcons(gui);
         }
 
         // Inventory slots (InventoryElement, one per box in the grid; InventoryGrid makes them when the
