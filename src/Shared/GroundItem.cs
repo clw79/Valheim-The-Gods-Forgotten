@@ -17,6 +17,11 @@ namespace TheGodsForgotten
             // Another player's game looks after this item: ask for it, and take it on a later turn.
             if (!DropView(drop).IsOwner()) { drop.RequestOwn(); return 0; }
 
+            // Another player's game may have looked after it until a moment ago, and taken a part of the pile. Read the saved
+            // amount first, as the game does in ItemDrop.Pickup, or that part would be counted twice.
+            drop.Load();
+            if (drop.m_itemData.m_stack <= 0) return 0;
+
             // Put a copy in. What is left over in the copy afterwards didn't fit.
             ItemDrop.ItemData item = drop.m_itemData;
             int had = item.m_stack;
