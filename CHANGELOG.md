@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.0
+- New feature **Salvage** (`[Salvage]`): a third tab at crafting stations breaks gear down into 50% of its materials,
+  upgrades included (`ReturnPercent`).
+
 ## 0.40.0
 - New feature **CraftFromChests** (`[CraftFromChests]`): crafting, upgrading, reforging and building use the materials
   in chests, carts and ships within 20 m (`Range`) as well as your bag.
