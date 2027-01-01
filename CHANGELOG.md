@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.44.0
+- New: the **Ore Rack** (`[OreRack]`) holds ore and scrap, and feeds the 4 closest smelters and blast furnaces within 8 m.
+- New: the **Ingot Rack** (`[IngotRack]`) takes in the bars that the 3 closest smelters and blast furnaces within 8 m make.
+- Both have their own models: three open bins for ore, and three shelves for bars. They show what they hold: a half
+  full rack looks half full. Look at a rack to see the amounts.
+
 ## 0.43.0
 - New feature **SmartStorage** (`[SmartStorage]`):
   - Weight, Sort and Take All tabs on the right side of an open chest, all the same size and look. Right-click Sort to
