@@ -674,7 +674,8 @@ Config section `[CharcoalHearth]`.
 - Only the look changes. Cost, speed, contents and what is saved stay the game's, so you can switch it off at any time
   (`Enabled`, after leaving the world and coming back).
 - `Footing` lets the stones go on below the ground, so you can't look under it on a slope. `FireLight` sets how bright its
-  fire lights things up, `StoneShine` how shiny the stones are.
+  fire lights things up, `StoneShine` how shiny the stones are and `StoneBumps` how deep
+  their small bumps and cracks look.
 - Everyone sees the look their own game is set to. The server doesn't need it.
 
 ### HUD panel

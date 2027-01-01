@@ -20,7 +20,8 @@ namespace TheGodsForgotten
     //
     // The model was made by ChatGPT (workshop issue 55), in three levels of detail, and is in the asset bundle
     // tgf_charcoal_hearth. It stops at the ground, while the game's kiln goes on below it, so on a slope you would see under
-    // it. charcoalhearth_footing.obj fills that in: the lowest row of its own stones, mirrored down into the ground.
+    // it. charcoalhearth_footing.obj fills that in: the lowest row of its own stones, mirrored down into the ground. The two
+    // files belong together: the footing uses the model's pictures, so a new model needs its own new footing.
     // If the model can't be used, kilns keep the game's look.
     [Feature(995)]
     internal static class CharcoalHearth
@@ -30,7 +31,7 @@ namespace TheGodsForgotten
         private const string FootingFile = "charcoalhearth_footing", LookName = "TheGodsForgotten_CharcoalHearth";
 
         internal static ConfigEntry<bool> Enabled, Footing;
-        internal static ConfigEntry<float> FireLight, StoneShine;
+        internal static ConfigEntry<float> FireLight, StoneShine, StoneBumps;
 
         internal static void Init(ConfigFile config)
         {
@@ -45,6 +46,9 @@ namespace TheGodsForgotten
             StoneShine = config.Bind(Section, "StoneShine", 0.035f,
                 new ConfigDescription("How shiny its stones are: 0 is dull, 1 is like a mirror. The game's own kiln is 0.31. Needs a restart.",
                     new AcceptableValueRange<float>(0f, 1f)));
+            StoneBumps = config.Bind(Section, "StoneBumps", 0.4f,
+                new ConfigDescription("How deep the small bumps and cracks in its stones look: 0 is smooth, 1 is rough. Needs a restart.",
+                    new AcceptableValueRange<float>(0f, 2f)));
             Plugin.Harmony.PatchAll(typeof(StartPatches));
         }
 
@@ -191,7 +195,7 @@ namespace TheGodsForgotten
             SetPicture(to, "_EmissionMap", Texture2D.blackTexture);   // and nothing glows: the light comes from the game's fire
             // How shiny it is. Without this it would shine like the game's kiln.
             if (to.HasProperty("_Glossiness")) to.SetFloat("_Glossiness", StoneShine.Value);
-            if (to.HasProperty("_BumpScale")) to.SetFloat("_BumpScale", 0.85f);   // as ChatGPT set it
+            if (to.HasProperty("_BumpScale")) to.SetFloat("_BumpScale", StoneBumps.Value);
             if (to.HasProperty("_Color")) to.SetColor("_Color", Color.white);
             return to;
         }

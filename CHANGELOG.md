@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.70.1
+- **CharcoalHearth**: the charcoal kiln has new stones, lighter and greyer, with smoother edges and a fine mineral grain. They match
+  the smelter's new stones. The stones below the ground match too.
+- New setting `StoneBumps` (0.4): how deep the small bumps and cracks in the kiln's stones look.
+
 ## 0.68.0
 - New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
   water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.
