@@ -42,6 +42,7 @@ namespace TheGodsForgotten
             internal Piece.UsageTagFlags Tags;    // the build menu's filters
             internal ConfigEntry<string> Cost;
             internal GameObject Prefab;
+            internal bool Spare;          // it could not be made, and Prefab only looks after the ones already in the world
             internal bool Stone { get { return Tab == Piece.PieceCategory.BuildingStonecutter; } }
         }
 
@@ -126,8 +127,10 @@ namespace TheGodsForgotten
                 if (e.Prefab == null) continue;
                 Piece piece = e.Prefab.GetComponent<Piece>();
                 // Also for hidden pieces: taking one down gives back what is in this list.
-                piece.m_resources = ReadCost(e, e.Cost.Value, db) ?? ReadCost(e, e.DefaultCost, db) ?? new Piece.Requirement[0];
-                piece.m_enabled = Enabled.Value && !leftOut.Contains(e.Name);
+                // A cost with a mistake in it is not used at all, or the piece would get cheaper. Without any cost it can't be built.
+                Piece.Requirement[] cost = ReadCost(e, e.Cost.Value, db) ?? ReadCost(e, e.DefaultCost, db);
+                piece.m_resources = cost ?? new Piece.Requirement[0];
+                piece.m_enabled = Enabled.Value && cost != null && !e.Spare && !leftOut.Contains(e.Name);
                 if (table == null) continue;
                 table.m_pieces.Remove(e.Prefab);
                 if (!piece.m_enabled) continue;
@@ -137,7 +140,7 @@ namespace TheGodsForgotten
             }
         }
 
-        // Null when there is nothing usable in the text.
+        // Null when the text is empty or any part of it is wrong.
         private static Piece.Requirement[] ReadCost(Entry e, string text, ObjectDB db)
         {
             var list = new List<Piece.Requirement>();
@@ -150,8 +153,8 @@ namespace TheGodsForgotten
                 ItemDrop drop = item != null ? item.GetComponent<ItemDrop>() : null;
                 if (drop == null || amount <= 0)
                 {
-                    Plugin.Log.LogWarning("MissingPieces: '" + part.Trim() + "' in the cost of " + e.Name + " is not an item and amount, left out.");
-                    continue;
+                    Plugin.Log.LogWarning("MissingPieces: '" + part.Trim() + "' in the cost of " + e.Name + " is not an item and amount, so that cost is not used.");
+                    return null;
                 }
                 list.Add(new Piece.Requirement { m_resItem = drop, m_amount = amount, m_recover = true });
             }
@@ -180,6 +183,7 @@ namespace TheGodsForgotten
                     _built = true;
                     try { BuildAll(__instance); }
                     catch (Exception ex) { Plugin.Log.LogError("MissingPieces: the pieces could not be made.\n" + ex); }
+                    MakeSpares(__instance);
                 }
                 // Two objects with one name would stop the game from loading, so a taken name is skipped.
                 var taken = new HashSet<string>();

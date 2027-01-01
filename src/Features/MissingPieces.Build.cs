@@ -58,6 +58,41 @@ namespace TheGodsForgotten
             finally { bundle.Unload(false); }   // closes the file, but keeps the shapes and icons we use
         }
 
+        // The game deletes saved objects it doesn't know. So if a piece could not be made, for example after a game update,
+        // the closest piece of the game's own takes its name. It is not on the hammer, but what you built with it stays in
+        // the world, with what is in the drawers, until the mod is fixed.
+        private static void MakeSpares(ZNetScene scene)
+        {
+            GameObject holder = null;
+            foreach (Entry e in All)
+            {
+                if (e.Prefab != null) continue;
+                try
+                {
+                    // Some of ours come after another one of ours, so follow the row back to one of the game's.
+                    string like = e.After;
+                    for (Entry before; (before = All.Find(x => x.Name == like)) != null;) like = before.After;
+                    GameObject own = scene.m_prefabs.Find(p => p != null && p.name == like);
+                    if (own == null) throw new Exception(like + " was not found");
+                    if (holder == null)
+                    {
+                        holder = new GameObject("TheGodsForgotten_MissingPieces_Spares");
+                        holder.SetActive(false);
+                        UnityEngine.Object.DontDestroyOnLoad(holder);
+                    }
+                    GameObject spare = UnityEngine.Object.Instantiate(own, holder.transform, false);
+                    spare.name = e.Name;
+                    e.Spare = true;
+                    e.Prefab = spare;
+                    Plugin.Log.LogWarning("MissingPieces: " + like + " stands in for " + e.Name + ", so that the ones in your world are kept.");
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogError("MissingPieces: nothing can stand in for " + e.Name + ". Don't play a world that has it.\n" + ex);
+                }
+            }
+        }
+
         // ---------------------------------------------------------------- what the game has
 
         private static Supplies LookAround(ZNetScene scene)
