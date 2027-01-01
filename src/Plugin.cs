@@ -11,6 +11,12 @@ namespace TheGodsForgotten
     // The mod's entry point. BepInEx creates this once when the game starts.
     // It finds every class marked [Feature] (see Core/Feature.cs), starts each one in order, and
     // keeps going if one of them fails. Adding a feature never needs a change here.
+    // Other mods that add inventory slots. Naming them here makes BepInEx start them before us, so ExtraSlots can see
+    // that they are there and stay off. None of them is needed.
+    [BepInDependency("RealmsReforged", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("shudnal.ExtraSlots", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("Azumatt.AzuExtendedPlayerInventory", BepInDependency.DependencyFlags.SoftDependency)]
+    [BepInDependency("randyknapp.mods.equipmentandquickslots", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInPlugin(ModGuid, ModName, ModVersion)]
     public class Plugin : BaseUnityPlugin
     {

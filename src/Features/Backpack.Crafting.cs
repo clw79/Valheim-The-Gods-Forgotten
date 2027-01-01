@@ -12,7 +12,7 @@ namespace TheGodsForgotten
     // (Inventory.RemoveItem). We answer the first with bag + backpack, and for the second we take what the bag is short
     // of from the backpack. The game asks the same things in other places, such as when you sell to a trader, so we
     // only do it while one of the crafting or building functions below is running, or while one of our own tables
-    // (Reforging Station, Runic Imbuing Table) asks through Materials.
+    // (such as the Reforging Station) asks through Materials.
     //
     // CraftFromChests does the same for chests. Together the order is: your bag, the backpack, the closest chest. That
     // works without the two knowing each other: when it asks how much your bag has, our answer has the backpack in it.

@@ -56,7 +56,7 @@ namespace TheGodsForgotten
                 "The second Utility slot of the extra slots is for the backpack only. Off: both slots take any utility item, " +
                 "so you can wear two others, or a backpack and one other.");
             CraftFromBackpack = config.Bind(Section, "CraftFromBackpack", true,
-                "Crafting, upgrading, reforging, imbuing and building also use the materials in the backpack you wear. Your bag goes first, then the " +
+                "Crafting, upgrading, reforging and building also use the materials in the backpack you wear. Your bag goes first, then the " +
                 "backpack, then chests nearby if CraftFromChests is on. Gear in the backpack is never used up.");
             Station = config.Bind(Section, "Station", "piece_workbench",
                 "The station that makes and upgrades it, by prefab name (piece_workbench, forge). Each level needs the station " +
