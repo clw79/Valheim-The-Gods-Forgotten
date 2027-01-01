@@ -25,10 +25,13 @@ namespace TheGodsForgotten
             internal Vector3[] Spots;    // ore only: where each lump lies: x, layer (1 lies on top of 0), z
         }
 
+        // Once a second. Only the Ore Rack takes things from the ground.
+        protected virtual void PickUp() { }
+
         internal Container Container;
         private ZNetView _view;
         private bool _placed;
-        private float _nextLook, _nextLines;
+        private float _nextLook, _nextLines, _nextPickup;
 
         // This computer may change what is on the rack.
         internal bool Usable { get { return _placed && _view.IsValid() && _view.IsOwner(); } }
@@ -87,6 +90,11 @@ namespace TheGodsForgotten
                 {
                     _nextLook = now + 0.5f;
                     UpdateLook();
+                }
+                if (_placed && now >= _nextPickup)
+                {
+                    _nextPickup = now + 1f;
+                    PickUp();
                 }
             }
             catch (Exception ex) { Racks.Warn("updating a rack", ex); }
@@ -269,6 +277,7 @@ namespace TheGodsForgotten
             new[] { Lump(-0.17f, 0, -0.28f), Lump(0.17f, 0, -0.28f), Lump(0f, 1, -0.28f) });
 
         internal override Racks.Rack Rack { get { return Racks.Ore; } }
+        protected override void PickUp() { Racks.PickUpAround(this); }
         protected override Place[] PlacesFor(int kinds) { return kinds <= 3 ? Whole : kinds <= 6 ? Halves : Thirds; }
 
         private static Vector3 Lump(float x, int layer, float z) { return new Vector3(x, layer, z); }

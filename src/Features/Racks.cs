@@ -8,13 +8,15 @@ namespace TheGodsForgotten
 {
     // Feature: the Ore Rack and the Ingot Rack. Started from the racks in Realms Reforged.
     //  - The Ore Rack holds ore and scrap, and puts it into the 4 closest smelters or blast furnaces by itself.
+    //    It also picks up ore lying on the ground around it.
     //  - The Ingot Rack takes in the bars that the 3 closest smelters or blast furnaces make.
     //  - Both show what they hold: the fuller the rack, the more ore or bars you see on it.
     // Each opens like a chest with normal piles, so sorting and crafting from chests ([CraftFromChests]) work with them.
     //
-    // The code is in three files:
+    // The code is in four files:
     //  - Racks.cs (this one): settings, and the rule for what may go in.
     //  - Racks.Stations.cs: what smelters and blast furnaces do when a rack is near.
+    //  - Racks.Pickup.cs: the Ore Rack takes ore from the ground.
     //  - RackBox.cs: the script on every rack (the ore or bars you see, and the link lines).
     // Making the pieces and putting them on the hammer is in Shared/ChestPiece.cs.
     [Feature(820)]
@@ -78,7 +80,7 @@ namespace TheGodsForgotten
             {
                 PrefabName = "TGF_piece_ore_rack", Bundle = "tgf_ore_rack", Model = "orerack", Icon = "OreRack_icon.png",
                 Script = typeof(OreRackBox), FitModel = TurnAround,
-                Description = "Bins for ore and scrap. Feeds the smelters and blast furnaces nearby.",
+                Description = "Bins for ore and scrap. Picks up ore around it and feeds the smelters and blast furnaces nearby.",
                 Size = new Vector3(2.67f, 1.12f, 1.12f),
                 Woods = new Dictionary<string, float> { { "post", 0.85f }, { "shelf", 1f }, { "bin", 0.7f } },
                 Plains = new Dictionary<string, Color> { { "hole", new Color(0.10f, 0.07f, 0.05f) }, { "iron", steel } },
@@ -88,6 +90,7 @@ namespace TheGodsForgotten
                 "Smelters and blast furnaces in range take their ore from the rack by themselves, the top left slot first.");
             BindRules(config, ore, 4, "feeds", "", Ore);
             Ore.OnlyItsOwn = config.Bind(ore, "OreOnly", true, "The rack only takes what a smelter or blast furnace can melt.");
+            BindPickup(config, ore);
 
             var ingotPiece = new ChestPiece
             {

@@ -546,6 +546,9 @@ Config sections `[OreRack]` and `[IngotRack]`. Both are on the hammer's Furnitur
 like a chest with 24 slots (`Width`, `Height`). They cost 20 wood and 6 or 8 bronze nails (`Recipe`).
 - **Ore Rack:** takes only ore and scrap (`OreOnly`). The 4 closest smelters and blast furnaces within 8 m take their ore
   from it, the top left slot first (`FeedSmelters`, `MaxSmelters`, `LinkRange`). They still need coal.
+- The Ore Rack also picks up ore and scrap lying on the ground (`PickUpOre`), up to 4 m from its sides (`PickUpRange`), after
+  2 seconds (`PickUpDelay`). Ore you mined counts as well as ore you threw down, unless you turn `OnlyThrown` on. With
+  several racks around, the closest one with room gets it, and what doesn't fit stays on the ground.
 - **Ingot Rack:** takes only metal bars (`BarsOnly`). Bars from the 3 closest smelters and blast furnaces within 8 m go
   straight onto it (`CollectBars`, `MaxSmelters`, `LinkRange`). When it's full, they drop as usual.
 - The ore and bars you see grow with what is stored (`ShowContents`), and looking at a rack lists the amounts
