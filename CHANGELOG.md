@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.70.0
+- New feature **StonePickaxe** (`[StonePickaxe]`): the game's own stone pickaxe can be crafted at a workbench from 3 wood and
+  10 stone, before you beat Eikthyr. It breaks rocks and digs into the ground. Cost, station and level are settings.
+
 ## 0.68.0
 - New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
   water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.

@@ -573,6 +573,13 @@ Works with gear from other mods too. The normal game puts everything away as soo
 
 Config section `[SwimGear]`.
 
+### Stone pickaxe
+A pickaxe from the start: 3 wood and 10 stone at a workbench (`Ingredients`, `Station`, `StationLevel`). Valheim has this
+pickaxe and its recipe, but leaves the recipe switched off. It breaks rocks and digs into the ground (`DigsGround`), and is
+a little weaker than the antler pickaxe. Like that one it can also mine copper and tin.
+
+Config section `[StonePickaxe]`.
+
 ### Trees grow back
 Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
 then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and
