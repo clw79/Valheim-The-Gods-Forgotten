@@ -573,6 +573,27 @@ Config section `[HearthSizes]`.
   the list only hides it from the hammer: hearths you placed stay.
 - In multiplayer, everyone needs the mod to see these hearths. Without the mod they are gone from view.
 
+### Collectors
+Config sections `[Collectors]`, `[GuckCollector]`, `[SapExtractor]`, `[TarPump]` and `[ResinTap]`.
+- Four machines that collect on their own. Build one near a workbench (Crafting tab), right beside its source: the piece
+  stays red until it is close enough, and a channel shows what it connects to. `DetailedModels` off switches to simpler models.
+
+| Machine | Stands beside | Collects | Holds | Cost |
+|---|---|---|---|---|
+| Guck Collector | an infested swamp tree | 1 guck every 2 minutes | 100 | 20 ancient bark, 5 iron |
+| Large Sap Extractor | an ancient root | 1 sap every minute | 150 | 20 Yggdrasil wood, 10 black metal, 1 Dvergr extractor |
+| Tar Pump | a tar pit | 2 tar every 2 minutes | 250 | 20 fine wood, 5 iron, 5 black metal |
+| Resin Tap | a fir or pine tree | 1 resin every minute | 200 | 10 fine wood, 3 bronze |
+
+- Change these with `Seconds`, `Amount`, `Storage`, `Recipe` and `Range` in each machine's section. `Trees` in `[ResinTap]`
+  picks the trees.
+- They keep filling while you are elsewhere in the world, until they are full. Time while the world is closed doesn't count.
+- Press Use to take what is inside. What doesn't fit in your bag stays in the machine. Taking a machine down drops its contents.
+- Guck, tar and resin are renewable: the tree or tar pit is not used up. A machine stops when its tree is felled or its pit is
+  drained. One machine works per tree or tar pit (`MaxPerSource`).
+- Sap comes out of the root's own supply, so more extractors on one root share it.
+- In multiplayer, everyone needs the mod to see the machines. Going back to a version without them removes them from your world.
+
 ### Coal Bin
 Config sections `[StoragePieces]`, `[StoragePieces.Coal]` and `[StoragePieces.Pickup]`.
 - An open bin that links charcoal kilns to smelters. Build it near a workbench: Furniture tab, 25 wood and 4 bronze nails

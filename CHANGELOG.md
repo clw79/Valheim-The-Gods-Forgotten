@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.57.0
+- New feature **Collectors** (`[Collectors]`): four machines you build beside a natural source, which fill up on their own,
+  also while you are somewhere else in the world.
+  - **Guck Collector** at an infested swamp tree, **Tar Pump** at a tar pit and **Resin Tap** at a fir or pine tree. Their
+    sources are not used up.
+  - **Large Sap Extractor** at an ancient root. It takes sap from the root's own supply, like the game's sap extractor.
+  - Each has its own section with a switch, cost, speed, amount, storage and reach.
+  - Each has its own detailed model with glowing runes and a gauge that shows how full it is. `DetailedModels` off switches to
+    simpler ones.
+
 ## 0.56.0
 The window look is finished (`[InGameColors]`).
 - **Tooltips** (`Tooltips`): pointing at an item, skill or button shows a steel frame over dark stone, with blue
