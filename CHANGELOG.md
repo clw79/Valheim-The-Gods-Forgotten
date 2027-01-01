@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.49.0
+- New: old items on the ground are cleared away after 30 minutes (`[GroundCleaner]`), also inside your base. Look at an
+  item to see how long it has left.
+- Never cleared: boss loot, upgraded gear and gear with a quality tier, items for calling bosses, quest items, and backpacks
+  with things in them. The game's own one-hour clean-up now leaves these alone too.
+- Plain gear, eggs, fish and food near your animals are left alone as well.
+
 ## 0.48.0
 - New: a **backpack** (`[Backpack]`). Craft it at the workbench and wear it as a utility item. It starts with 2 rows of 8
   slots and can be upgraded four times, up to 6 rows.
