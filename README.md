@@ -349,6 +349,22 @@ Config section `[CraftFromChests]`.
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
 
+### Inventory tabs and favourites
+Config section `[InventoryTabs]`. Three tabs beside the inventory, in one column with the armour and weight tabs.
+All five have the same size, colours and spacing, and stay between the top and bottom of the window.
+- **Sort** joins piles of the same item and puts your bag in order. Right-click the tab to sort by type, name, weight or
+  value (`SortBy`). The hotbar stays as it is (`SortHotbar`).
+- **Store** (quick stack) puts your items into chests that already hold the same item: the open chest first, then the
+  closest ones within 15 m (`StoreRange`). Worn items, favourites and the hotbar (`StoreHotbar`) stay with you, and nothing is
+  ever sent to the Obliterator.
+- **Trash:** pick up an item, click the tab and answer Yes (`AskBeforeTrash`), and it is destroyed. Click the tab again with
+  empty hands to get the last one back, until you close the inventory (`TrashUndo`). Worn and favourite items are refused.
+- **Favourites:** hold Alt and click an item to mark it with a star, and again to unmark it (`FavouriteKey`). It counts for
+  every item of that kind, also ones you pick up later, and is saved with your character. The game's own "Place stacks"
+  leaves favourites with you too (`ProtectFromPlaceStacks`).
+- `SortKey` and `StoreKey` can be set to use Sort and Store from the keyboard. `TabOffset`, `BadgeSize` and `BadgeOffset`
+  change the look, and each tab has its own switch.
+
 ### Extra slots
 Config section `[ExtraSlots]`. A panel beside the inventory with 21 more slots.
 - **Worn gear:** helmet, cape, chest, legs and two utility items (`WornSlots`). Putting something on moves it into its slot,
