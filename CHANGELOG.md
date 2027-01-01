@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.45.0
+- New: **hand-drawn map pins** (`[MapPins]`). A panel on the big map has 136 pins in nine groups: buildings, places,
+  resources, plants, bosses, creatures and more. Pick one and double-click the map.
+- The game's own markers (its five pins, bosses, bed, grave and traders) get the same drawn look.
+- Right-click a group's tab to hide or show all its pins on the map.
+- Drag the panel to move it. It replaces the game's own legend, key hints included.
+- A "Search pins" box shows only the pins that fit what you type. Enter goes to the next one.
+- New: **worn map edge** (`[MapEdge]`). The big map has the torn edges of an old paper map.
+
 ## 0.44.0
 - New: the **Ore Rack** (`[OreRack]`) holds ore and scrap, and feeds the 4 closest smelters and blast furnaces within 8 m.
 - New: the **Ingot Rack** (`[IngotRack]`) takes in the bars that the 3 closest smelters and blast furnaces within 8 m make.
