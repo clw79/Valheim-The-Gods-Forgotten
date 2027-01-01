@@ -252,12 +252,94 @@ Config section `[OreSupport]`.
 - **Deep digging** (`[DeepDigging]`): dig down to 32 m below the original ground instead of 8 m (`MaxDigDepth`), and
   choose how high ground can be raised (`MaxRaiseHeight`, 8 m as normal). In multiplayer, every player needs the mod to
   see deep holes.
+- **Hoe modes** (`[FlatLevel]`): with Level ground selected on the hoe, `F7` steps through four modes (`StartMode` sets the
+  first one). **Flat** makes completely flat ground: your first swing sets the height and every later swing uses it. **Slope**
+  makes an even ramp: swing where it starts, swing where it ends (at least 3 m away), then swing over the ground between.
+  **Smooth** follows the lie of the land and takes the bumps out (`SmoothStrength`). **Normal** is the game's own levelling.
+  `PageUp` / `PageDown` move the height, or the end of the slope you set last, by 0.25 m (`AdjustStep`). Hold the
+  Alternative placement key (Left Shift) to take the height you point at, or to start a new slope. A new height or slope also
+  starts 40 m away (`ForgetDistance`). `SizeMultiplier`, `EdgeWidth` (0 = sharp edge), `SquareShape` and `HeightSnap` change
+  the result. The limits on how far ground can be raised or dug still count.
 - **Area repair** (`[AreaRepair]`): one hammer repair fixes every damaged piece within 10 m (`Radius`). Wards and the
   needed crafting station still count (`RequireStation`), and the hammer wears once per swing (`DurabilityPerPiece`).
 - **Station repair** (`[StationRepair]`): opening a crafting station repairs everything it can repair, worn or in your
   bags (`OnlyEquipped`), with the normal Crafting skill gain.
 - **Eternal flames** (`[EternalFlames]`): fires, torches and braziers you build never run out of fuel. Fires that belong
   to the world keep burning down unless you turn `OnlyPlayerBuilt` off.
+
+### Smart storage
+- **Sort**: an open chest has a Sort tab on its right side. It joins piles of the same item and puts everything in order.
+  Right-click the tab to sort by type, name, weight or value (`SortBy`). Take All is a tab below it (`TakeAllTab`),
+  and the chest's weight is a tab of the same size above it.
+- **Shift+click** an item in your bag and it goes to a chest that already holds that item: the open chest first, then the
+  closest one within 15 m (`ShiftClickRange`). If no chest holds it, the click splits the stack as usual. Alt+Shift+click
+  always splits.
+- **Throw things at a chest**: what you throw on the ground within 4 m of a chest (`PickUpRange`) goes into it after 5
+  seconds (`PickUpDelay`). A chest that already holds the item goes first, then the closest one with room; turn on
+  `OnlyMatching` to allow only the first kind. Loot and other things lying around are left alone, unless you turn
+  `OnlyThrown` off.
+- Personal chests of others and chests behind a ward you're not on are left alone. An open chest takes nothing from the
+  ground until you close it, and nothing is ever sent to the Obliterator.
+
+Config section `[SmartStorage]`.
+
+### Cooking stations empty themselves
+Finished food comes off the wooden and iron cooking stations by itself and goes into the nearest chest within 15 m
+(`Range`) that already holds the same food. So put one cooked piece in a chest to choose where that food goes.
+- With no such chest, or no room, the food lands on the ground. Turn on `AnyChest` to use any chest with room instead.
+- Food on these stations no longer burns, also when you walk away and come back later.
+- While the right chest is open, the food waits on the station until you close it.
+- You still get the Cooking skill, and the chance of extra food, for what you put on (`KeepSkill`).
+- The stone oven can join in (`StoneOven`, off to begin with).
+
+Config section `[CookingAutomation]`.
+
+### Salvaging gear
+Crafting stations have a third tab, **Salvage**. It lists the gear in your bag that the station makes and shows what you
+get back; pick one and press Salvage. You get 50% of what the item cost, upgrades included (`ReturnPercent`), rounded
+down for each material.
+- Worn gear isn't listed, so you can't break down what you have on. Upgraded gear, and gear with a quality tier better
+  than Common, asks first (`AskFirst`).
+- It takes two seconds (`Seconds`), and Cancel stops it before anything is lost. Materials that don't fit in your bag
+  land in front of you.
+- Gear is salvaged at the station that makes it (`RequireRightStation`). Gear made by hand, like a club, is salvaged
+  where it is upgraded.
+- Off to begin with: arrows and other things that stack (`IncludeStackables`), food (`IncludeFood`), and getting less
+  back for damaged gear (`ScaleByDurability`).
+
+Config section `[Salvage]`.
+
+### Planting and harvesting
+- **Easy planting** (`[EasyPlanting]`): plant a whole grid in one click. With a plant selected on the cultivator, the
+  arrow keys set the size: `Up` / `Down` for rows, `Right` / `Left` for columns, up to 10 x 10 (`MaxGridSize`). Plants
+  are placed just far enough apart to grow (`ExtraSpacing` adds more), and line up with crops already planted nearby
+  (`SnapToCrops`, hold Left Shift to place freely). Spots where a plant wouldn't grow are red and skipped. Each plant
+  costs its seed, gives its Farming skill and wears the cultivator (`UseDurability`).
+- **Harvest the area** (also `[EasyPlanting]`): `Shift+E` harvests everything ripe within 10 m (`HarvestRadius`): crops,
+  berries, mushrooms, stones, flint, branches and honey (`HarvestBeehives`). It works with empty hands or with the
+  cultivator out. `SameKindOnly` takes only what you look at, `SkipItems` leaves things alone (dragon eggs by default),
+  and `ReplantOnHarvest` (off) plants crops again from the seeds you carry.
+- **Plant everything** (`[PlantEverything]`): the cultivator also plants raspberry, blueberry and cloudberry bushes, red,
+  yellow and blue mushrooms, thistle, dandelions, fiddleheads and smoke puffs. Their seeds drop half the time when you
+  pick them (`SeedDropChance`). Ancient, autumn birch, Yggdrasil and Ashwood saplings, and spots for loose branches,
+  stones and flint, cost materials. Each plant has its own switch in `[PlantEverything.Plants]`. Plants keep to their home
+  biome (`BiomeRules`). Dig a grown one up again with the cultivator and the middle mouse button (`DigUp`). Other wild
+  food that grows back is added by itself (`FindOthers`), and `MorePlants` adds anything else you can pick.
+  In multiplayer, everyone needs the mod to see these plants.
+
+### Craft from nearby chests
+Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, reforging,
+building and planting.
+- `Range` (20 m) sets how far away storage is used, measured from the crafting station, or from you when you build or
+  craft by hand. `ForCrafting` and `ForBuilding` switch the two apart.
+- Your bag is used first, then the closest chest. Everything a player built that opens like a chest counts, and so do
+  carts and ships (`CartsAndShips`).
+- Personal chests of others and storage behind a ward you're not on are left alone, and so is a chest someone has open.
+  When you play with others, a chest that another player's game is looking after at that moment doesn't count either.
+- Gear in chests is never used up by a recipe (`KeepGear`): carry the weapon you want to use.
+- It turns itself off when AzuCraftyBoxes or CraftFromContainers is installed.
+
+Config section `[CraftFromChests]`.
 
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its

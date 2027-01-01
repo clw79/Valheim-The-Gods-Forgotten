@@ -6,6 +6,40 @@
 - Both have their own models: three open bins for ore, and three shelves for bars. They show what they hold: a half
   full rack looks half full. Look at a rack to see the amounts.
 
+## 0.43.0
+- New feature **SmartStorage** (`[SmartStorage]`):
+  - Weight, Sort and Take All tabs on the right side of an open chest, all the same size and look. Right-click Sort to
+    change the order.
+  - Shift+click an item in your bag to send it to a chest that already holds that item. Alt+Shift+click splits a stack.
+  - Things you throw on the ground near a chest go into it after 5 seconds.
+
+## 0.42.0
+- New feature **CookingAutomation** (`[CookingAutomation]`): finished food comes off wooden and iron cooking stations by
+  itself and goes into a nearby chest that already holds the same food.
+
+## 0.41.0
+- New feature **Salvage** (`[Salvage]`): a third tab at crafting stations breaks gear down into 50% of its materials,
+  upgrades included (`ReturnPercent`).
+
+## 0.40.0
+- New feature **CraftFromChests** (`[CraftFromChests]`): crafting, upgrading, reforging and building use the materials
+  in chests, carts and ships within 20 m (`Range`) as well as your bag.
+
+## 0.39.0
+- New feature **EasyPlanting** (`[EasyPlanting]`): plant a grid of crops in one click, sized with the arrow keys and lined
+  up with your existing rows. `Shift+E` harvests everything ripe within 10 m.
+- New feature **PlantEverything** (`[PlantEverything]`): the cultivator plants berry bushes, mushrooms, flowers, four more
+  trees, and spots for loose branches, stones and flint. Seeds drop when you pick wild plants, and planted ones can be
+  dug up again.
+
+## 0.38.0
+- New feature **FlatLevel** (`[FlatLevel]`): modes for the hoe's Level ground. F7 steps through them.
+  - **Flat**: completely flat ground. It keeps the height of your first swing wherever you walk.
+  - **Slope**: an even ramp. Swing where it starts, swing where it ends, then swing over the ground between.
+  - **Smooth**: follows the lie of the land and takes the bumps and dips out.
+  - **Normal**: the game's own levelling.
+  - PageUp and PageDown move the height. Size, edge, a square shape and the smoothing strength are settings.
+
 ## 0.37.0
 - New feature **OreSupport** (`[OreSupport]`): ore, rocks and other breakable things that are no longer connected to the
   ground break and drop their loot. Works for big deposits after mining or digging, and for single rocks and deposits
