@@ -14,6 +14,7 @@ namespace TheGodsForgotten
     internal static partial class MissingPieces
     {
         private const string Drawer = "piece_chest_wooden_drawer";
+        private const int DrawerColumns = 6;
         private const string StandIn = "JVLmock_";
 
         // What the game's own pieces use, by name.
@@ -59,8 +60,8 @@ namespace TheGodsForgotten
         }
 
         // The game deletes saved objects it doesn't know. So if a piece could not be made, for example after a game update,
-        // the closest piece of the game's own takes its name. It is not on the hammer, but what you built with it stays in
-        // the world, with what is in the drawers, until the mod is fixed.
+        // the closest piece of the game's own takes its name. It is not on the hammer. It is meant to keep what you built, and
+        // what is in the drawers, until the mod is fixed. A safety net, not tested in game: a backup of the world is better.
         private static void MakeSpares(ZNetScene scene)
         {
             GameObject holder = null;
@@ -82,9 +83,19 @@ namespace TheGodsForgotten
                     }
                     GameObject spare = UnityEngine.Object.Instantiate(own, holder.transform, false);
                     spare.name = e.Name;
+                    // Another shape may carry less, so a spare doesn't fall down or rot while it waits.
+                    WearNTear wear = spare.GetComponent<WearNTear>();
+                    if (wear != null) wear.m_noSupportWear = wear.m_noRoofWear = false;   // in the game, true means that it does
+                    // The same slots as the drawer, whatever size the game's chest has, or things could fall outside it.
+                    Container chest = spare.GetComponent<Container>();
+                    if (chest != null)
+                    {
+                        chest.m_width = DrawerColumns;
+                        chest.m_height = DrawerRows.Value;
+                    }
                     e.Spare = true;
                     e.Prefab = spare;
-                    Plugin.Log.LogWarning("MissingPieces: " + like + " stands in for " + e.Name + ", so that the ones in your world are kept.");
+                    Plugin.Log.LogWarning("MissingPieces: " + like + " stands in for " + e.Name + ", so that the game doesn't delete the ones in your world. Go back to a backup or the version before rather than play on.");
                 }
                 catch (Exception ex)
                 {
@@ -283,6 +294,7 @@ namespace TheGodsForgotten
             CopyPart<WearNTear>(old, go);
             go.AddComponent<MissingPiecesDrawer>();     // before the chest and the sign, so the game asks this one
             Container chest = CopyPart<Container>(old, go);
+            chest.m_width = DrawerColumns;
             chest.m_height = DrawerRows.Value;
             chest.m_bkg = Real(s, s.Pictures, chest.m_bkg) ?? chest.m_bkg;
             SwapEffects(s, chest.m_openEffects);
