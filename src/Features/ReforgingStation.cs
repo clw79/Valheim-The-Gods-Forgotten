@@ -13,8 +13,8 @@ namespace TheGodsForgotten
     // random tier with the same chances as crafting. Better or worse, you keep it. The item itself, its upgrade
     // level and how worn it is (in %) stay the same.
     //
-    // The station starts with wood and stone gear. Later materials need station upgrades, which come in a later
-    // version; until then HighestAge in the config sets how far it goes.
+    // The station starts with wood and stone gear. Each upgrade piece you build near it opens the next age
+    // (StationUpgrades.cs). HighestAge in the config sets what it takes without any pieces.
     //
     // This file: the settings and the rules (what an item costs, which age it belongs to, the reforge itself).
     // ReforgingStation.Piece.cs makes the thing you build, ReforgingStation.Model.cs loads its model, and
@@ -60,8 +60,8 @@ namespace TheGodsForgotten
             AlwaysChange = config.Bind(Section, "AlwaysChange", false,
                 "On: a reforge never gives the tier the item already has. Off: it can, like any other roll.");
             HighestAge = config.Bind(Section, "HighestAge", Age.Stone,
-                "The newest gear the station can reforge. Stone = wood, stone, flint and leather gear. Station upgrades for " +
-                "later ages come in a later version; until then you can raise this here.");
+                "The newest gear the Reforging Station and the Runic Imbuing Table take without any upgrade pieces near them. " +
+                "Stone = wood, stone, flint and leather gear. The pieces ([StationUpgrades]) open the later ages.");
             WindowScale = config.Bind(Section, "WindowScale", 1f,
                 new ConfigDescription("Size of the window. 1 = as big as fits beside your inventory.",
                     new AcceptableValueRange<float>(0.5f, 1f)));
@@ -142,7 +142,7 @@ namespace TheGodsForgotten
             // A recipe that takes any one of its ingredients: the first one you have enough of.
             if (recipe.m_requireOnlyOneIngredient && list.Count > 1)
             {
-                Cost pick = list.Find(c => bag != null && bag.CountItems(c.Name) >= c.Amount) ?? list[0];
+                Cost pick = list.Find(c => bag != null && Materials.Count(bag, c.Name) >= c.Amount) ?? list[0];
                 list.Clear();
                 list.Add(pick);
             }
@@ -150,7 +150,7 @@ namespace TheGodsForgotten
         }
 
         // Debug no-cost mode, or a world where crafting is free.
-        private static bool IsFree(Player player)
+        internal static bool IsFree(Player player)
         {
             return player.NoCostCheat() || ZoneSystem.instance.GetGlobalKey(GlobalKeys.NoCraftCost);
         }
@@ -188,7 +188,8 @@ namespace TheGodsForgotten
         {
             if (recipe == null) return "This can't be crafted, so it can't be reforged.";
             Age age = AgeOf(recipe);
-            if (age > HighestAge.Value) return AgeLabel(age) + " gear needs a station upgrade.";
+            string closed = StationUpgrades.Refusal(age);
+            if (closed != null) return closed;
             // Don't charge for a roll that can't change anything: every chance is 0, or AlwaysChange is on and the
             // item already has the only tier that can come up.
             if (QualityTiers.TotalChance(ExceptFor(item)) <= 0f) return "No other quality can come up with these settings.";
@@ -205,7 +206,7 @@ namespace TheGodsForgotten
         {
             if (IsFree(player)) return true;
             foreach (Cost c in cost)
-                if (player.GetInventory().CountItems(c.Name) < c.Amount) return false;
+                if (Materials.Count(player.GetInventory(), c.Name) < c.Amount) return false;
             return true;
         }
 
@@ -217,7 +218,7 @@ namespace TheGodsForgotten
         {
             Inventory bag = player.GetInventory();
             if (!IsFree(player))
-                foreach (Cost c in cost) bag.RemoveItem(c.Name, c.Amount);
+                foreach (Cost c in cost) Materials.Take(bag, c.Name, c.Amount);
 
             float worn = item.GetDurabilityPercentage();
             QualityTiers.Tier tier = QualityTiers.Roll(ExceptFor(item));

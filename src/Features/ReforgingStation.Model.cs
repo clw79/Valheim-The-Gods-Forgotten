@@ -4,10 +4,14 @@ using UnityEngine;
 
 namespace TheGodsForgotten
 {
-    // Reforging Station, part 4: loading the finished model.
+    // Reforging Station, part 4: which model it gets.
     //
-    // src/Assets/tgf_reforgingstation is an asset bundle made in Unity (the same version as the game's), with one
-    // object in it, TGF_ReforgingStation:
+    // First choice is the finished model without the anvil and the rune disc, which are pieces of their own now
+    // (src/Assets/tgf_reforgingstation_v54, loaded by StationModel). If that can't be used, the first detailed model is
+    // (V15, src/Assets/tgf_reforgingstation, the rest of this file), and if that fails too, the simple one. V15 can go
+    // once the new model has proven itself in the game.
+    //
+    // V15 is an asset bundle made in Unity (the same version as the game's), with one object in it, TGF_ReforgingStation:
     //   New        the model, in three levels of detail: the further away you are, the simpler the one that is drawn
     //   Colliders  boxes to walk into and aim at
     //   Points     empty objects that mark places, such as where the game looks for a roof
@@ -18,11 +22,12 @@ namespace TheGodsForgotten
     internal static partial class ReforgingStation
     {
         private const string BundleFile = "tgf_reforgingstation";
+        private const string NewBundleFile = "tgf_reforgingstation_v54";
 
         // The parts the rest of the station needs, whichever model is used.
         private class Look
         {
-            public GameObject Model, RuneLight;
+            public GameObject Model, RuneLight;   // the new model has no runes, so no light over them
             public Transform RoofCheck, Connection;
         }
 
@@ -30,13 +35,17 @@ namespace TheGodsForgotten
         {
             if (DetailedModel.Value)
             {
+                try { return LoadNewModel(go, wood); }
+                catch (Exception ex)
+                {
+                    Plugin.Log.LogWarning("ReforgingStation: the new model can't be used, so the one before it is.\n" + ex);
+                    StationModel.Clear(go);
+                }
                 try { return LoadDetailedModel(go, wood); }
                 catch (Exception ex)
                 {
                     Plugin.Log.LogWarning("ReforgingStation: the detailed model can't be used, so the simple one is.\n" + ex);
-                    // Whatever was already moved over.
-                    for (int i = go.transform.childCount - 1; i >= 0; i--)
-                        UnityEngine.Object.DestroyImmediate(go.transform.GetChild(i).gameObject);
+                    StationModel.Clear(go);   // whatever was already moved over
                 }
             }
 
@@ -53,6 +62,28 @@ namespace TheGodsForgotten
             light.range = 3f;
             light.intensity = 1.5f;
             light.shadows = LightShadows.None;
+            return look;
+        }
+
+        private static Look LoadNewModel(GameObject go, Material wood)
+        {
+            StationModel made = StationModel.Load(NewBundleFile, PrefabName, go, wood, new Color(1f, 0.58f, 0.21f));
+            var look = new Look
+            {
+                Model = made.Model,
+                RoofCheck = AddPoint(go, "RoofCheck", made.Place("RoofCheck")),
+                Connection = AddPoint(go, "ConnectionPoint", made.Place("ConnectionPoint")),
+            };
+            // The bundle only marks where the lantern's light belongs. Same light as the model before it had.
+            GameObject lantern = AddPoint(go, "LanternLight", made.Place("LanternLight")).gameObject;
+            var light = lantern.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.48f, 0.12f);
+            light.range = 3f;
+            light.intensity = 1f;
+            light.shadows = LightShadows.None;
+            // The game's helper that switches lights off when you're far away or there are too many.
+            lantern.AddComponent<LightLod>();
             return look;
         }
 
@@ -133,28 +164,20 @@ namespace TheGodsForgotten
         private static Material GameMaterial(Material from, Material wood)
         {
             var m = new Material(wood) { name = "TheGodsForgotten_" + from.name };
-            CopyPicture(from, "_MainTex", m, "_MainTex");
-            CopyPicture(from, "_BumpMap", m, "_BumpMap");
-            CopyPicture(from, "_MetallicGlossMap", m, "_MetallicTex");   // how metallic and how shiny each spot is
+            StationModel.CopyPicture(from, "_MainTex", m, "_MainTex");
+            StationModel.CopyPicture(from, "_BumpMap", m, "_BumpMap");
+            StationModel.CopyPicture(from, "_MetallicGlossMap", m, "_MetallicTex");   // how metallic and how shiny each spot is
             if (m.HasProperty("_Color")) m.SetColor("_Color", Color.white);
             // The blue runes and the lantern's flame give light themselves. The picture holds the colour.
             if (Glows(from) && m.HasProperty("_EmissionColor"))
             {
-                CopyPicture(from, "_EmissionMap", m, "_EmissionMap");
+                StationModel.CopyPicture(from, "_EmissionMap", m, "_EmissionMap");
                 m.EnableKeyword("_EMISSION");
                 bool picture = m.HasProperty("_EmissionMap");
                 Color plain = from.name.Contains("Runes") ? new Color(0.22f, 0.78f, 1f) : new Color(1f, 0.58f, 0.21f);
                 m.SetColor("_EmissionColor", (picture ? Color.white : plain) * 2f);
             }
             return m;
-        }
-
-        private static void CopyPicture(Material from, string slot, Material to, string toSlot)
-        {
-            if (!from.HasProperty(slot) || !to.HasProperty(toSlot)) return;
-            to.SetTexture(toSlot, from.GetTexture(slot));
-            to.SetTextureScale(toSlot, Vector2.one);
-            to.SetTextureOffset(toSlot, Vector2.zero);
         }
     }
 }
