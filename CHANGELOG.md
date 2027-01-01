@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.62.0
+- New feature **CharcoalHearth** (`[CharcoalHearth]`): the game's charcoal kiln looks like a round hearth of rough stones,
+  with an arched doorway you can see the fire through. Only the look changes: cost, speed, contents and saved kilns stay
+  as they are. The model was made with ChatGPT.
+
 ## 0.61.0
 - New feature **SmelterLook** (`[SmelterLook]`): the game's smelter gets a new model with dark weathered stones, iron
   frames around the ore and coal openings and a tray for the bars. Only the look changes: cost, speed, contents and your
