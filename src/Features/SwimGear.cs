@@ -37,7 +37,7 @@ namespace TheGodsForgotten
                 "Keep weapons, shields and tools in your hands while swimming, and allow equipping them in water.");
             AllowAttacks = config.Bind(Section, "AllowAttacks", true,
                 "Allow attacking while swimming: swinging weapons, axes and pickaxes, and drawing bows. " +
-                "Off = they stay in your hand but can't be used until you can stand. " +
+                "Off = they stay in your hand but can't be used in deep water, also not on the sea floor. " +
                 "Building with the hammer, hoe and cultivator works either way.");
 
             Plugin.Harmony.PatchAll(typeof(KeepPatch));
@@ -52,10 +52,11 @@ namespace TheGodsForgotten
             return c.IsSwimming();
         }
 
-        // Swimming out of your depth, with attacks in water switched off.
+        // Swimming out of your depth or walking on the sea floor after a dive, with attacks in water switched off.
         private static bool AttackBlocked(Humanoid h)
         {
-            return Enabled.Value && !AllowAttacks.Value && h is Player && h.IsSwimming() && !h.IsOnGround();
+            return Enabled.Value && !AllowAttacks.Value && h is Player && h.IsSwimming() &&
+                   (!h.IsOnGround() || Swimming.UnderWater(h));
         }
 
         [HarmonyPatch]

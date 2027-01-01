@@ -19,7 +19,7 @@ namespace TheGodsForgotten
         internal static bool CanUseHotkeys()
         {
             if (Player.m_localPlayer == null || Typing()) return false;
-            if (InventoryGui.IsVisible() || Minimap.IsOpen() || Menu.IsVisible()) return false;
+            if (InventoryGui.IsVisible() || Minimap.IsOpen() || Menu.IsVisible() || PortalHubMenu.BlocksInput) return false;
             return true;
         }
 
