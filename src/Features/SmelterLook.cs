@@ -18,8 +18,9 @@ namespace TheGodsForgotten
     // where the game's are, so the spots you use, the fire, the smoke and the shapes you bump into stay the game's own.
     // The saved world is never touched.
     //
-    // The model was made by ChatGPT (workshop issue 56, version V05c). It is an asset bundle, tgf_charred_basalt, with one
-    // object in it: three levels of detail (22,000, 10,500 and 5,000 triangles) that share two 1024 pictures.
+    // The model was made by ChatGPT (workshop issue 56, version V07, "Mineral Grain"). It is an asset bundle, tgf_charred_basalt, with one
+    // object in it: three levels of detail (22,000, 10,500 and 5,000 triangles) that share two pictures
+    // (2048 for the colours, 1024 for the small bumps).
     // If the bundle is missing or can't be used, smelters keep the game's look.
     [Feature(990)]
     internal static class SmelterLook
@@ -30,7 +31,7 @@ namespace TheGodsForgotten
         private const int PieceLayer = 10;   // the game's "piece" layer, which its own stones are on
 
         internal static ConfigEntry<bool> Enabled, NewIcon;
-        internal static ConfigEntry<float> FireLight, StoneShine;
+        internal static ConfigEntry<float> FireLight, StoneShine, StoneBumps;
 
         internal static void Init(ConfigFile config)
         {
@@ -45,6 +46,9 @@ namespace TheGodsForgotten
             StoneShine = config.Bind(Section, "StoneShine", 0.035f,
                 new ConfigDescription("How shiny its stones are: 0 is dull, 1 is like a mirror. The game's smelter is 0.25. Needs a restart.",
                     new AcceptableValueRange<float>(0f, 1f)));
+            StoneBumps = config.Bind(Section, "StoneBumps", 0.4f,
+                new ConfigDescription("How deep the small bumps and cracks in its stones look: 0 is smooth, 1 is rough. Needs a restart.",
+                    new AcceptableValueRange<float>(0f, 2f)));
             Plugin.Harmony.PatchAll(typeof(Patches));
         }
 
@@ -97,7 +101,7 @@ namespace TheGodsForgotten
             if (!Enabled.Value || _broken || !go.name.StartsWith(SmelterPrefab, StringComparison.Ordinal)) return;
             if (Utils.GetPrefabName(go) != SmelterPrefab || go.transform.Find(LookName) != null) return;
             GameObject look = null;
-            var hidden = new List<Renderer>();
+            var undo = new List<Action>();   // puts the game's look back if something goes wrong halfway
             try
             {
                 Smelter smelter = go.GetComponent<Smelter>();
@@ -114,22 +118,29 @@ namespace TheGodsForgotten
                 {
                     if (stones == null) continue;
                     foreach (MeshRenderer r in stones.GetComponentsInChildren<MeshRenderer>(true))
-                        if (r.enabled) { r.enabled = false; hidden.Add(r); }
+                    {
+                        if (!r.enabled) continue;
+                        MeshRenderer stone = r;
+                        undo.Add(() => stone.enabled = true);
+                        stone.enabled = false;
+                    }
                 }
-                FitFire(smelter);
+                FitFire(smelter, undo);
                 // Its layer of snow is a flat sheet for a wider top than ours has, and would stick out all around.
+                MeshRenderer snow = wear.m_snow;
+                undo.Add(() => wear.m_snow = snow);
                 wear.m_snow = null;
             }
             catch (Exception ex)
             {
-                foreach (Renderer r in hidden) r.enabled = true;
+                foreach (Action a in undo) a();
                 if (look != null) UnityEngine.Object.DestroyImmediate(look);
                 GiveUp(ex);
             }
         }
 
         // What you see while it burns. All of it stays the game's, apart from three small things.
-        private static void FitFire(Smelter smelter)
+        private static void FitFire(Smelter smelter, List<Action> undo)
         {
             if (smelter.m_enabledObject == null) return;
             Transform fire = smelter.m_enabledObject.transform;
@@ -138,13 +149,26 @@ namespace TheGodsForgotten
             foreach (string part in new[] { "Cube (1)", "flare (3)" })
             {
                 Transform t = fire.Find(part);
-                if (t != null) t.gameObject.SetActive(false);
+                if (t == null || !t.gameObject.activeSelf) continue;
+                undo.Add(() => t.gameObject.SetActive(true));
+                t.gameObject.SetActive(false);
             }
             // The glowing coals in the middle, seen through the front. A little smaller, or two corners stick out.
             Transform coals = fire.Find("Cube");
-            if (coals != null) coals.localScale *= CoalSize;
-            if (FireLight.Value != 1f)
-                foreach (Light light in fire.GetComponentsInChildren<Light>(true)) light.intensity *= FireLight.Value;
+            if (coals != null)
+            {
+                Vector3 size = coals.localScale;
+                undo.Add(() => coals.localScale = size);
+                coals.localScale = size * CoalSize;
+            }
+            if (FireLight.Value == 1f) return;
+            foreach (Light l in fire.GetComponentsInChildren<Light>(true))
+            {
+                Light light = l;
+                float bright = light.intensity;
+                undo.Add(() => light.intensity = bright);
+                light.intensity = bright * FireLight.Value;
+            }
         }
 
         private const float CoalSize = 0.9f;
@@ -246,7 +270,7 @@ namespace TheGodsForgotten
                         SetPicture(to, "_EmissionMap", Texture2D.blackTexture);   // nothing on it glows
                         SetNumber(to, "_Metallic", iron ? 0.52f : 0f);
                         SetNumber(to, "_Glossiness", iron ? 0.21f : StoneShine.Value);
-                        SetNumber(to, "_BumpScale", 0.85f);
+                        SetNumber(to, "_BumpScale", StoneBumps.Value);
                         if (to.HasProperty("_Color")) to.SetColor("_Color", Color.white);
                         made[from] = to;
                     }

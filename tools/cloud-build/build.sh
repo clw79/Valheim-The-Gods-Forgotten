@@ -26,6 +26,7 @@ done
 # Files packed into the DLL (kept in step with the EmbeddedResource lines in the csproj):
 #  - every file directly in src/Assets, as <name>.Assets.<file name>
 #  - only the JPGs in the picture folders, as <name>.Assets.<folder>.<file name>
+#  - the map pins (PNGs and pins.txt), as <name>.Assets.MapPins.<file name>
 # An array, so file names with spaces work.
 res=()
 for f in src/Assets/*; do
@@ -35,6 +36,9 @@ for d in StartScreens LoadingScreens CharacterScreen; do
   for f in src/Assets/$d/*.jpg src/Assets/$d/*.jpeg; do
     [ -f "$f" ] && res+=("-resource:$f,$NAME.Assets.$d.$(basename "$f")")
   done
+done
+for f in src/Assets/MapPins/*.png src/Assets/MapPins/pins.txt; do
+  [ -f "$f" ] && res+=("-resource:$f,$NAME.Assets.MapPins.$(basename "$f")")
 done
 
 dotnet "$CSC" -nologo -nostdlib -noconfig -langversion:7.3 -target:library -optimize \
