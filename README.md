@@ -285,6 +285,20 @@ Config section `[OreSupport]`.
   food that grows back is added by itself (`FindOthers`), and `MorePlants` adds anything else you can pick.
   In multiplayer, everyone needs the mod to see these plants.
 
+### Craft from nearby chests
+Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, reforging,
+building and planting.
+- `Range` (20 m) sets how far away storage is used, measured from the crafting station, or from you when you build or
+  craft by hand. `ForCrafting` and `ForBuilding` switch the two apart.
+- Your bag is used first, then the closest chest. Everything a player built that opens like a chest counts, and so do
+  carts and ships (`CartsAndShips`).
+- Personal chests of others and storage behind a ward you're not on are left alone, and so is a chest someone has open.
+  When you play with others, a chest that another player's game is looking after at that moment doesn't count either.
+- Gear in chests is never used up by a recipe (`KeepGear`): carry the weapon you want to use.
+- It turns itself off when AzuCraftyBoxes or CraftFromContainers is installed.
+
+Config section `[CraftFromChests]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).

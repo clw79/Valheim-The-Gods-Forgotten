@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.0
+- New feature **CraftFromChests** (`[CraftFromChests]`): crafting, upgrading, reforging and building use the materials
+  in chests, carts and ships within 20 m (`Range`) as well as your bag.
+
 ## 0.39.0
 - New feature **EasyPlanting** (`[EasyPlanting]`): plant a grid of crops in one click, sized with the arrow keys and lined
   up with your existing rows. `Shift+E` harvests everything ripe within 10 m.
