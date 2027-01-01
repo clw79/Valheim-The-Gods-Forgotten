@@ -35,6 +35,7 @@ namespace TheGodsForgotten
                 // so put the tier's stamina into those two lines ourselves.
                 __result = ScaleNumber(__result, "$item_staminause: <color=orange>", item.m_shared.m_attack.m_attackStamina, t.StaminaMul);
                 __result = ScaleNumber(__result, "$item_staminahold: <color=orange>", item.m_shared.m_attack.m_drawStaminaDrain, t.StaminaMul);
+                if (item == _preview) return;   // the Upgrade tab: the name above it already says the tier
                 string line = "\n" + ColouredName(t) + Effects(item, t);
                 string desc = item.m_shared.m_description ?? "";
                 if (!appending && desc.Length > 0 && __result.StartsWith(desc))
