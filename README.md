@@ -613,6 +613,33 @@ Config section `[CraftSeveral]`.
 - It replaces the game's own "Craft x 5" on Shift (`ReplaceCraftX5`). Several weapons each get their own quality tier.
 - `MaxAmount`, `CapToAffordable` and `ControlsWidth` set the limits and the room for the buttons.
 
+### Missing building pieces
+21 pieces the game's hammer lacks, from the mod MissingPieces by BentoG and OrianaVenture. Each sits next to the game's piece
+it belongs with. Costs are the same as in that mod, and you get everything back when you take a piece down.
+
+| Pieces | Cost each |
+|---|---|
+| Upper half and upper quarter wood wall | 1 wood |
+| Triangular wood floor, two kinds | 1 wood |
+| Narrow (1 m) wood stair | 1 wood |
+| Finer wood ladder | 3 wood |
+| Flat 2 m roof, thatch | 2 wood |
+| Flat 2 m roof, shingle | 2 wood, 1 tar |
+| Left and right roof edges at 26° and 45°, thatch | 1 wood |
+| Left and right roof edges at 26° and 45°, shingle | 1 wood, 1 tar |
+| Stone ramp 1x1 and 2x1, stone floor 1x1 | 2 stone |
+| Stone stair corner | 6 stone |
+| Wooden drawer | 10 fine wood, 2 iron, 1 coal |
+
+- **Wooden drawer:** a chest with 24 slots (`DrawerRows`) that you can stack. Use opens it, Shift + Use changes the text on the
+  front.
+- **Settings:** section `[MissingPieces]`. `LeaveOut` takes pieces off the hammer, and `[MissingPieces - Costs]` changes what
+  they cost.
+- Jotunn isn't needed. With the original MissingPieces mod installed, this feature stays out of its way. The pieces have the
+  same names, so what you built with that mod should stay when you remove it. Back up your world first.
+- Pieces you built stay when you switch the feature off. A version before 0.72.0 removes them from the world, with what is in
+  the drawers. In multiplayer, everyone needs the mod.
+
 ### More hearth sizes
 Config section `[HearthSizes]`.
 - The hammer has three more hearths, right after the normal one (which is about 4x3): 4x4 for 20 stone, 4x2 for 10 and
