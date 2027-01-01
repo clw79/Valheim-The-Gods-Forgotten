@@ -154,7 +154,8 @@ namespace TheGodsForgotten
                     Plugin.Log.LogWarning("StonePickaxe: '" + part.Trim() + "' is not an item and an amount, so it can't be made.");
                     return;
                 }
-                parts.Add(new Piece.Requirement { m_resItem = drop, m_amount = amount, m_amountPerLevel = 0 });
+                // The game's stone pickaxe has one quality level. If that ever changes, upgrades must not be free.
+                parts.Add(new Piece.Requirement { m_resItem = drop, m_amount = amount, m_amountPerLevel = amount });
             }
             if (parts.Count == 0)
             {
