@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.71.0
+- Ten new loading screen pictures, each with a game tip: reforging, runic imbuing, Runic Essence from trophies, shared station
+  upgrades, resource collectors, ore and ingot racks, the wood rack, portals, map pins and the new food. With the four from
+  before there are now 14, shown in turn (`[LoadingScreens]` `Mode`, `Slideshow`, `SlideSeconds`).
+
 ## 0.68.0
 - New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
   water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.
