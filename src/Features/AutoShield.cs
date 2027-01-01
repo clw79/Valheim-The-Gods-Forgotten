@@ -38,7 +38,7 @@ namespace TheGodsForgotten
             Enabled = config.Bind(Section, "Enabled", true,
                 "When you equip a one-handed weapon and your off hand is empty, also equip a shield from your hotbar.");
             SearchWholeInventory = config.Bind(Section, "SearchWholeInventory", false,
-                "Also look for a shield anywhere in your bag, not just the hotbar.");
+                "Also look for a shield anywhere in your bag and the extra slots, not just the hotbar.");
             PreferLastShield = config.Bind(Section, "PreferLastShield", true,
                 "Pick the shield you used last if it's there. Otherwise the leftmost shield on the hotbar is used.");
             KeepTorch = config.Bind(Section, "KeepTorch", true,
