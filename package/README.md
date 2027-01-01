@@ -252,6 +252,14 @@ Config section `[OreSupport]`.
 - **Deep digging** (`[DeepDigging]`): dig down to 32 m below the original ground instead of 8 m (`MaxDigDepth`), and
   choose how high ground can be raised (`MaxRaiseHeight`, 8 m as normal). In multiplayer, every player needs the mod to
   see deep holes.
+- **Hoe modes** (`[FlatLevel]`): with Level ground selected on the hoe, `F7` steps through four modes (`StartMode` sets the
+  first one). **Flat** makes completely flat ground: your first swing sets the height and every later swing uses it. **Slope**
+  makes an even ramp: swing where it starts, swing where it ends (at least 3 m away), then swing over the ground between.
+  **Smooth** follows the lie of the land and takes the bumps out (`SmoothStrength`). **Normal** is the game's own levelling.
+  `PageUp` / `PageDown` move the height, or the end of the slope you set last, by 0.25 m (`AdjustStep`). Hold the
+  Alternative placement key (Left Shift) to take the height you point at, or to start a new slope. A new height or slope also
+  starts 40 m away (`ForgetDistance`). `SizeMultiplier`, `EdgeWidth` (0 = sharp edge), `SquareShape` and `HeightSnap` change
+  the result. The limits on how far ground can be raised or dug still count.
 - **Area repair** (`[AreaRepair]`): one hammer repair fixes every damaged piece within 10 m (`Radius`). Wards and the
   needed crafting station still count (`RequireStation`), and the hammer wears once per swing (`DurabilityPerPiece`).
 - **Station repair** (`[StationRepair]`): opening a crafting station repairs everything it can repair, worn or in your
@@ -268,6 +276,80 @@ how many you carry.
 
 Config section `[AmmoTag]`.
 
+### Smart storage
+- **Sort**: an open chest has a Sort tab on its right side. It joins piles of the same item and puts everything in order.
+  Right-click the tab to sort by type, name, weight or value (`SortBy`). Take All is a tab below it (`TakeAllTab`),
+  and the chest's weight is a tab of the same size above it.
+- **Shift+click** an item in your bag and it goes to a chest that already holds that item: the open chest first, then the
+  closest one within 15 m (`ShiftClickRange`). If no chest holds it, the click splits the stack as usual. Alt+Shift+click
+  always splits.
+- **Throw things at a chest**: what you throw on the ground within 4 m of a chest (`PickUpRange`) goes into it after 5
+  seconds (`PickUpDelay`). A chest that already holds the item goes first, then the closest one with room; turn on
+  `OnlyMatching` to allow only the first kind. Loot and other things lying around are left alone, unless you turn
+  `OnlyThrown` off.
+- Personal chests of others and chests behind a ward you're not on are left alone. An open chest takes nothing from the
+  ground until you close it, and nothing is ever sent to the Obliterator.
+
+Config section `[SmartStorage]`.
+
+### Cooking stations empty themselves
+Finished food comes off the wooden and iron cooking stations by itself and goes into the nearest chest within 15 m
+(`Range`) that already holds the same food. So put one cooked piece in a chest to choose where that food goes.
+- With no such chest, or no room, the food lands on the ground. Turn on `AnyChest` to use any chest with room instead.
+- Food on these stations no longer burns, also when you walk away and come back later.
+- While the right chest is open, the food waits on the station until you close it.
+- You still get the Cooking skill, and the chance of extra food, for what you put on (`KeepSkill`).
+- The stone oven can join in (`StoneOven`, off to begin with).
+
+Config section `[CookingAutomation]`.
+
+### Salvaging gear
+Crafting stations have a third tab, **Salvage**. It lists the gear in your bag that the station makes and shows what you
+get back; pick one and press Salvage. You get 50% of what the item cost, upgrades included (`ReturnPercent`), rounded
+down for each material.
+- Worn gear isn't listed, so you can't break down what you have on. Upgraded gear, and gear with a quality tier better
+  than Common, asks first (`AskFirst`).
+- It takes two seconds (`Seconds`), and Cancel stops it before anything is lost. Materials that don't fit in your bag
+  land in front of you.
+- Gear is salvaged at the station that makes it (`RequireRightStation`). Gear made by hand, like a club, is salvaged
+  where it is upgraded.
+- Off to begin with: arrows and other things that stack (`IncludeStackables`), food (`IncludeFood`), and getting less
+  back for damaged gear (`ScaleByDurability`).
+
+Config section `[Salvage]`.
+
+### Planting and harvesting
+- **Easy planting** (`[EasyPlanting]`): plant a whole grid in one click. With a plant selected on the cultivator, the
+  arrow keys set the size: `Up` / `Down` for rows, `Right` / `Left` for columns, up to 10 x 10 (`MaxGridSize`). Plants
+  are placed just far enough apart to grow (`ExtraSpacing` adds more), and line up with crops already planted nearby
+  (`SnapToCrops`, hold Left Shift to place freely). Spots where a plant wouldn't grow are red and skipped. Each plant
+  costs its seed, gives its Farming skill and wears the cultivator (`UseDurability`).
+- **Harvest the area** (also `[EasyPlanting]`): `Shift+E` harvests everything ripe within 10 m (`HarvestRadius`): crops,
+  berries, mushrooms, stones, flint, branches and honey (`HarvestBeehives`). It works with empty hands or with the
+  cultivator out. `SameKindOnly` takes only what you look at, `SkipItems` leaves things alone (dragon eggs by default),
+  and `ReplantOnHarvest` (off) plants crops again from the seeds you carry.
+- **Plant everything** (`[PlantEverything]`): the cultivator also plants raspberry, blueberry and cloudberry bushes, red,
+  yellow and blue mushrooms, thistle, dandelions, fiddleheads and smoke puffs. Their seeds drop half the time when you
+  pick them (`SeedDropChance`). Ancient, autumn birch, Yggdrasil and Ashwood saplings, and spots for loose branches,
+  stones and flint, cost materials. Each plant has its own switch in `[PlantEverything.Plants]`. Plants keep to their home
+  biome (`BiomeRules`). Dig a grown one up again with the cultivator and the middle mouse button (`DigUp`). Other wild
+  food that grows back is added by itself (`FindOthers`), and `MorePlants` adds anything else you can pick.
+  In multiplayer, everyone needs the mod to see these plants.
+
+### Craft from nearby chests
+Materials in storage near you count as if you carried them, for crafting, cooking at a cauldron, upgrading, reforging,
+building and planting.
+- `Range` (20 m) sets how far away storage is used, measured from the crafting station, or from you when you build or
+  craft by hand. `ForCrafting` and `ForBuilding` switch the two apart.
+- Your bag is used first, then the closest chest. Everything a player built that opens like a chest counts, and so do
+  carts and ships (`CartsAndShips`).
+- Personal chests of others and storage behind a ward you're not on are left alone, and so is a chest someone has open.
+  When you play with others, a chest that another player's game is looking after at that moment doesn't count either.
+- Gear in chests is never used up by a recipe (`KeepGear`): carry the weapon you want to use.
+- It turns itself off when AzuCraftyBoxes or CraftFromContainers is installed.
+
+Config section `[CraftFromChests]`.
+
 ### Stamina and floating items
 - **Free tool stamina** (`[FreeToolStamina]`): building, repairing, hoeing and planting cost no stamina. Each has its
   own switch (`Building`, `Repairing`, `Hoeing`, `Planting`).
@@ -275,6 +357,55 @@ Config section `[AmmoTag]`.
   animals count too, so stalking prey still costs stamina (`AnimalsCount`).
 - **Floating items** (`[FloatingItems]`): dropped items float on water, except stone and metal ones and gear made from
   them (`SinkKeywords`, `CheckRecipes`). Changes here need a restart.
+
+### Inventory tabs and favourites
+Config section `[InventoryTabs]`. Three tabs beside the inventory, in one column with the armour and weight tabs.
+All five have the same size, colours and spacing, and stay between the top and bottom of the window.
+- **Sort** joins piles of the same item and puts your bag in order. Right-click the tab to sort by type, name, weight or
+  value (`SortBy`). The hotbar stays as it is (`SortHotbar`).
+- **Store** (quick stack) puts your items into chests that already hold the same item: the open chest first, then the
+  closest ones within 15 m (`StoreRange`). Worn items, favourites and the hotbar (`StoreHotbar`) stay with you, and nothing is
+  ever sent to the Obliterator.
+- **Trash:** pick up an item, click the tab and answer Yes (`AskBeforeTrash`), and it is destroyed. Click the tab again with
+  empty hands to get the last one back, until you close the inventory (`TrashUndo`). Worn and favourite items are refused.
+- **Favourites:** hold Alt and click an item to mark it with a star, and again to unmark it (`FavouriteKey`). It counts for
+  every item of that kind, also ones you pick up later, and is saved with your character. The game's own "Place stacks"
+  leaves favourites with you too (`ProtectFromPlaceStacks`).
+- `SortKey` and `StoreKey` can be set to use Sort and Store from the keyboard. `TabOffset`, `BadgeSize` and `BadgeOffset`
+  change the look, and each tab has its own switch.
+
+### Extra slots
+Config section `[ExtraSlots]`. A panel beside the inventory with 21 more slots.
+- **Worn gear:** helmet, cape, chest, legs and two utility items (`WornSlots`). Putting something on moves it into its slot,
+  taking it off moves it back to your bag, and dropping it on the slot puts it on.
+- **Two utility items** at once, such as the belt and the wishbone (`SecondUtility`). You can't wear two of the same, and only
+  one of them shows on your character.
+- **Meads, food and arrows** have three slots each, plus three for **keys** and three for **any item** (`MeadSlots`,
+  `FoodSlots`, `ArrowSlots`, `KeySlots`, `ItemSlots`). Bows and crossbows take from the arrow slots first.
+- **Picking things up:** arrows and keys go to their slots first (`ArrowsToSlots`, `KeysToSlots`). Other things go to your
+  bag, and into a slot they fit when it is full (`UseWhenFull`). "Place stacks" leaves the slots alone.
+- **Hotkeys** (`Hotkeys`): Alt+1 to 3 loads arrows, Alt+4 to 6 eats food, Alt+7 to 9 drinks mead.
+- **HUD panel:** its small diamonds show the food and mead slots with how many you have. When you eat, the diamond counts
+  down, then shows the slot again. Mead shows only once it is in a mead slot (`HudDiamonds`).
+- **Look:** `ShowNames`, `ShowPictures`, `DimWrongSlots`, `PanelOffset`, `PanelScale`.
+- Items in the slots weigh the same and are saved with your character. When you die they go into your grave, and back into
+  their slots when you empty it.
+- **Before you remove the mod or go back to a version before 0.46.0:** move your things from the slots into your bag or a
+  chest. Otherwise the game drops them at your feet the next time you enter a world, worn armour included. If you only
+  switch this feature off, they move to free places in your bag first, and only what doesn't fit is dropped.
+- It stays off when Realms Reforged, ExtraSlots, AzuExtendedPlayerInventory or EquipmentAndQuickSlots is installed.
+
+### Ore Rack and Ingot Rack
+Config sections `[OreRack]` and `[IngotRack]`. Both are on the hammer's Furniture tab, need a workbench nearby and open
+like a chest with 24 slots (`Width`, `Height`). They cost 20 wood and 6 or 8 bronze nails (`Recipe`).
+- **Ore Rack:** takes only ore and scrap (`OreOnly`). The 4 closest smelters and blast furnaces within 8 m take their ore
+  from it, the top left slot first (`FeedSmelters`, `MaxSmelters`, `LinkRange`). They still need coal.
+- **Ingot Rack:** takes only metal bars (`BarsOnly`). Bars from the 3 closest smelters and blast furnaces within 8 m go
+  straight onto it (`CollectBars`, `MaxSmelters`, `LinkRange`). When it's full, they drop as usual.
+- The ore and bars you see grow with what is stored (`ShowContents`), and looking at a rack lists the amounts
+  (`ShowAmounts`). Glowing lines show which smelters a rack works with.
+- Ore and metals from game updates and other mods work by themselves. Add other items with `AlsoAccepts`.
+- `Enabled` turns a rack off. Racks you built then stay as plain chests. In multiplayer, everyone needs the mod.
 
 ### Swimming and diving
 - **Swimming** (`[Swimming]`): you swim faster as your Swim skill grows, up to twice as fast at skill 100
@@ -338,6 +469,7 @@ Forsaken power displays. Config section `[HudPanel]`; changes apply right away.
   `EmptyFlash`).
 - **Small diamonds:** the three foods you have eaten with their time left (`ShowFood`), and in a second row above them up
   to three kinds of mead you carry, hotbar first, with how many or the time until you can drink that kind again (`ShowMeads`).
+  With `[ExtraSlots]` on, they show your food and mead slots instead (see Extra slots).
   `SmallDiamondSize` sets their size, and `TwoRows` off puts all six in one long row.
 - `Position`, `Scale`, `BarNumberSize`, `SmallNumberSize`, `NumberColor` and `NumberShade` change the look. `MoveChat` keeps the chat window above
   the panel. `HideGameBars` off shows the game's own displays as well.
@@ -354,6 +486,76 @@ apply right away.
   It hides while a boss's health bar or a raid's name is at the top (`HideForBars`).
 - **Pickup notices** (`[HudPickups]`): what you pick up, in the lower right corner. More of the same item adds to its
   plate. `Seconds` and `MaxPlates` set how long and how many.
+
+### Map pins
+Config section `[MapPins]`. A panel on the big map with 136 hand-drawn pins in nine groups.
+- **Place one:** click a tab, click a pin, then double-click the map. Type a name or leave it empty. Clicking a pin on
+  the map still crosses it off, and right-clicking still removes it.
+- **Hide a group:** right-click its tab to hide or show those pins on the map. Graves always stay visible.
+- **The game's own markers** get the same look (`RedrawGamePins`): its five pins, bosses, your bed and grave, and traders.
+- **Move the panel:** drag it anywhere on the map. It stays where you leave it. Click its title to fold it. To put it
+  back, set `PanelOffset` to 0, 0. `PanelPosition` picks the corner it starts from, `Columns` and `ButtonSize` its size.
+- **Search:** type in the "Search pins" box to show only pins whose name, picture or group has that text. Enter moves the
+  map to the next one, nearest first. Closing the map clears the search. `SearchBox` turns the box off.
+- The panel replaces the game's whole legend: pin buttons, switches and key hints (`HideGameLegend`). "Visible to other
+  players" and "Other players' maps" (once you have shared map data) are lines in the panel. Middle-click still pings.
+- `HiddenIcons` leaves pins out of the panel.
+- `DarkOutline` puts a thin dark edge around the pins, so they stand out on snow and mist.
+- Pins are saved with your map and shared through cartography tables. Players without the mod see them as plain dots.
+
+### Worn map edge
+Config section `[MapEdge]`. The big map gets the torn, yellowed edges of an old paper map. `Size` sets how wide the edge
+is and `Opacity` how solid. Pins, names and the panel stay on top of it.
+
+### Backpack
+Config section `[Backpack]`. A backpack you wear, with its own storage.
+- **Make it** at the workbench, and put it on like a belt. While you wear it, its window shows under your inventory, or
+  under the chest when one is open. The window has a Sort tab (right-click changes the order),
+  a Take All tab that moves everything to your bag (what doesn't fit stays), and a weight tab.
+- **Upgrade it** four times on the workbench's Upgrade tab. What is in it stays in it.
+
+  | Level | Storage | Cost | Workbench |
+  |---|---|---|---|
+  | 1 | 2 x 8 | 10 leather scraps, 6 deer hide | 1 |
+  | 2 | 3 x 8 | 8 troll hide, 2 bronze, 6 bone fragments | 2 |
+  | 3 | 4 x 8 | 10 ancient bark, 4 iron, 4 troll hide | 3 |
+  | 4 | 5 x 8 | 6 wolf pelts, 4 silver, 10 leather scraps | 4 |
+  | 5 | 6 x 8 | 4 lox pelts, 10 linen thread, 5 black metal | 5 |
+
+  `Level1Rows` to `Level5Rows`, `Level1Cost` to `Level5Cost` and `Station` change this.
+- **Its slot:** with the extra slots, the second Utility slot is the Backpack slot, so you can wear a belt too.
+  Switch `OwnSlot` off to wear two other utility items instead, such as the belt and the wishbone.
+  Without them it takes the game's one utility place.
+- **Moving things:** drag them, or Ctrl+click: from your bag into the backpack (`CtrlClick`), and from the backpack into
+  the open chest or your bag. A backpack can't go inside a backpack. A gamepad can't reach the backpack's window yet.
+- **Crafting:** crafting, upgrading, reforging and building also use the materials in the backpack you wear
+  (`CraftFromBackpack`). Your bag goes first, then the backpack, then chests nearby if `[CraftFromChests]` is on. Gear in it is never used up.
+- **Weight:** things in it weigh a quarter of normal (`WeightCut`), whether you wear it or carry it.
+- **Portals:** ore and metal in it stop you, as they do in your bag (`PortalRules`).
+- **What is in it goes where the backpack goes:** into your grave, a chest, onto the ground or to another player. A backpack
+  with things in it can't be salvaged or trashed.
+- **Before you remove the mod or go back to a version before 0.48.0:** empty your backpacks. Without the mod the game doesn't
+  know the item and removes it. A backpack you carry comes back with everything in it when you return to 0.48.0 or later,
+  but one in a chest, in a grave or on the ground may be gone for good.
+- The pictures and the model are stand-ins. It doesn't show on your back yet.
+
+### Clearing old items off the ground
+Config section `[GroundCleaner]`. Items left on the ground are cleared away after 30 minutes, to cut lag.
+- **How long:** `Minutes`, in world time, so sleeping through a night counts as the whole night. Things that already lay
+  there when you installed this get the full time too. Look at an item to see how long it has left (`ShowTimeLeft`).
+- **When you come back to a place**, everything there stays at least 5 minutes more (`ReturnMinutes`). An item also stays
+  while a player is within 10 m of it (`PlayerDistance`).
+- **In your base too** (`InBase`). The game never clears anything there. Outside a base it does after an hour.
+- **Never cleared, not even by the game:**
+  - what a boss dropped, and items that only bosses drop (`KeepBossDrops`);
+  - upgraded gear and gear with a quality tier (`KeepUpgraded`);
+  - quest items, and the items used to call bosses, such as dragon eggs (`KeepItems`, add your own);
+  - anything with something saved on it, such as a backpack with things in it.
+- **Left to the game's own one-hour rule:** plain gear (`KeepGear`), eggs, fish, items stuck in tar, and food near an animal
+  that eats it (`AnimalFoodRange`). Arrows and bolts count as ordinary items.
+- Graves, chests and food you placed on a table are not items on the ground, so they are never touched.
+- **A cleared item is gone for good.** In multiplayer each player's game clears the items it looks after, so everyone
+  should use the same settings.
 
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
