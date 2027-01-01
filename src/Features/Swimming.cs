@@ -211,6 +211,12 @@ namespace TheGodsForgotten
             return _diving && DepthNow(c) > _surfaceDepth + 0.3f;
         }
 
+        // For other features: is this the local player, under water on a dive?
+        internal static bool UnderWater(Character c)
+        {
+            return IsLocal(c) && Submerged(c);
+        }
+
         private static void StopDive()
         {
             _diving = false;

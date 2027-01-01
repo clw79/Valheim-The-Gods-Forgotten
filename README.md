@@ -563,6 +563,16 @@ like a chest with 24 slots (`Width`, `Height`). They cost 20 wood and 6 or 8 bro
 - **Under water** (`[UnderwaterView]`): the view gets a water-coloured fog. `FogColor`, `FogDensity` and `Brightness`
   change how it looks.
 
+### Weapons and tools in water
+Weapons, shields and tools stay in your hands while you swim, and you can equip them, fight, chop and build there.
+Works with gear from other mods too. The normal game puts everything away as soon as you swim.
+- **Attacking in water** (`AllowAttacks`): turn it off to keep your gear in hand without being able to attack in deep
+  water, also on the sea floor. Building works either way.
+- Attacks use stamina as always. With `[Swimming]` on you get it back while you tread water, but not in the middle of an
+  attack, while you swim along or under water. At 0 stamina you start to drown.
+
+Config section `[SwimGear]`.
+
 ### Trees grow back
 Leave the stump of a felled tree in the ground and it turns into a sapling after about 3 in-game days (`StumpDays`),
 then into the same tree again about 2 days later (`SaplingDays`). Each stump differs a little (`RandomVariance`), and

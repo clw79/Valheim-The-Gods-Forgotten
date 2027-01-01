@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.68.0
+- New feature **SwimGear** (`[SwimGear]`): weapons, shields and tools stay in your hands while you swim, can be equipped in
+  water and can be used there. `AllowAttacks` off keeps them in hand without letting you attack in deep water.
+
 ## 0.67.0
 - New feature **PortalHub** (`[PortalHub]`): a list of portals. Walk into any portal and pick where to go from a list of every named
   portal, with distances. Portals no longer need matching names, names can be 32 characters long (`NameLength`), and
