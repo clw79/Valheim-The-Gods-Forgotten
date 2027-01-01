@@ -205,7 +205,7 @@ namespace TheGodsForgotten
                 slot.Root.SetActive(used);
                 if (!used) continue;
                 Cost c = _cost[i];
-                int have = player.GetInventory().CountItems(c.Name);
+                int have = Materials.Count(player.GetInventory(), c.Name);
                 slot.Icon.sprite = c.Item.m_itemData.GetIcon();
                 slot.Name.text = Localization.instance.Localize(c.Name);
                 slot.Count.text = have + " / " + c.Amount;

@@ -142,7 +142,7 @@ namespace TheGodsForgotten
             // A recipe that takes any one of its ingredients: the first one you have enough of.
             if (recipe.m_requireOnlyOneIngredient && list.Count > 1)
             {
-                Cost pick = list.Find(c => bag != null && bag.CountItems(c.Name) >= c.Amount) ?? list[0];
+                Cost pick = list.Find(c => bag != null && Materials.Count(bag, c.Name) >= c.Amount) ?? list[0];
                 list.Clear();
                 list.Add(pick);
             }
@@ -206,7 +206,7 @@ namespace TheGodsForgotten
         {
             if (IsFree(player)) return true;
             foreach (Cost c in cost)
-                if (player.GetInventory().CountItems(c.Name) < c.Amount) return false;
+                if (Materials.Count(player.GetInventory(), c.Name) < c.Amount) return false;
             return true;
         }
 
@@ -218,7 +218,7 @@ namespace TheGodsForgotten
         {
             Inventory bag = player.GetInventory();
             if (!IsFree(player))
-                foreach (Cost c in cost) bag.RemoveItem(c.Name, c.Amount);
+                foreach (Cost c in cost) Materials.Take(bag, c.Name, c.Amount);
 
             float worn = item.GetDurabilityPercentage();
             QualityTiers.Tier tier = QualityTiers.Roll(ExceptFor(item));
