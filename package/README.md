@@ -790,6 +790,15 @@ dual axes that use the same swing (`Animations`), and can be switched on for eve
 
 Config section `[DualAxeCombo]`.
 
+### Auto shield
+When you take out a one-handed weapon and your off hand is empty, a shield from your hotbar goes on your arm too. It
+picks the shield you used last (`PreferLastShield`), otherwise the leftmost one. It can also look through your whole bag
+and the extra slots (`SearchWholeInventory`, off). A torch in your off hand stays there (`KeepTorch`), and broken shields
+are passed over (`SkipBrokenShields`). Drawing sheathed weapons gives you back exactly what you were holding. It only
+affects your own character, so other players don't need it.
+
+Config section `[AutoShield]`.
+
 ## Install
 Install with a mod manager (Thunderstore / r2modman), or copy `TheGodsForgotten.dll` into
 `BepInEx/plugins/TheGodsForgotten/`.

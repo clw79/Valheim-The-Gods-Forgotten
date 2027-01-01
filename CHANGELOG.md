@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.64.0
+- New feature **AutoShield** (`[AutoShield]`): taking out a one-handed weapon with an empty off hand also puts on a shield
+  from your hotbar: the one you used last (`PreferLastShield`), otherwise the leftmost. It can look through your whole
+  bag and the extra slots too (`SearchWholeInventory`, off). A torch in your off hand stays there (`KeepTorch`), and
+  broken shields are passed over (`SkipBrokenShields`).
+
 ## 0.63.0
 - New feature **DualAxeCombo** (`[DualAxeCombo]`): dual axes swing right, left, right instead of repeating the first
   right-hand swing. You can wait up to 0.8 seconds between swings (`ComboWindow`, normally 0.2), and hitting a tree no
