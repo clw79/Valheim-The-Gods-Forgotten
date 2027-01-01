@@ -11,7 +11,7 @@ when you enter a world, respawn or teleport. You get a different picture each ti
 at random, or always the same one (Fixed). The Valheim logo is hidden on the main menu, since the
 pictures carry their own title. The loading tips and progress stay on top.
 While a loading screen stays up, the loading pictures play as a slideshow, fading from one to the
-next every 8 seconds (`Slideshow`, `SlideSeconds`, `SlideFadeSeconds`). Each picture carries a game tip.
+next every 8 seconds (`Slideshow`, `SlideSeconds`, `SlideFadeSeconds`). There are 14 loading pictures, each with a game tip.
 The game's first screen (the big orange VALHEIM logo while the game starts) shows The Gods Forgotten
 title picture instead, and the black "Loading..." screen after you pick a world shows the loading
 picture, so there's no plain Valheim screen in between. Loading spinners and "Loading..." text turn blue.
